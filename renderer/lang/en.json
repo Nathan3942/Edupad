@@ -532,5 +532,8 @@
 	"capsuleDeplacee": "Capsule moved: position {position} of {total}",
 	"capsuleDeplaceeColonne": "Capsule moved to column {colonne}: position {position} of {total}",
 	"instructionsOrganiser": "Alt + arrow keys to move the capsule",
-	"instructionsOrganiserColonnes": "Alt + up or down arrow to move the capsule within the column, Alt + left or right arrow to change column"
+	"instructionsOrganiserColonnes": "Alt + up or down arrow to move the capsule within the column, Alt + left or right arrow to change column",
+	"reinitialiserMotDePasse": "Reset password",
+	"motDePasseReinitialise": "Your password has been changed. You can now log in with this new password.",
+	"lienReinitialisationInvalide": "This reset link is invalid or has expired. Please make a new request from the home page."
 }

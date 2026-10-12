@@ -106,7 +106,7 @@ function verifierClassementCompte (classement) {
 	return valeursClassementCompte.includes(classement)
 }
 
-const champsSecretsMasques = ['motdepasse', 'motdepassetemp']
+const champsSecretsMasques = ['motdepasse']
 const masqueSecret = '*****'
 
 function masquerSecrets (donnees) {
@@ -445,35 +445,6 @@ function genererPseudo () {
 	const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 	const nom = caracteres.charAt(Math.floor(Math.random() * caracteres.length)) + caracteres.charAt(Math.floor(Math.random() * caracteres.length)) + Math.floor(Math.random() * (9999 - 1000) + 1000)
 	return nom
-}
-
-function genererMotDePasse (longueur) {
-	function rand (max) {
-		return Math.floor(Math.random() * max)
-	}
-	function verifierMotDePasse (motdepasse, regex, caracteres) {
-		if (!regex.test(motdepasse)) {
-			const nouveauCaractere = caracteres.charAt(rand(caracteres.length))
-			const position = rand(motdepasse.length + 1)
-			motdepasse = motdepasse.slice(0, position) + nouveauCaractere + motdepasse.slice(position)
-		}
-		return motdepasse
-	}
-	const caracteres = '123456789abcdefghijklmnopqrstuvwxyz'.split('')
-	const caracteresSpeciaux = '!#$@*'
-	const specialRegex = /[!#$@*]/
-	const majuscules = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-	const majusculesRegex = /[A-Z]/
-	let motdepasse = ''
-	let index
-	while (motdepasse.length < longueur) {
-		index = rand(caracteres.length)
-		motdepasse += caracteres[index]
-		caracteres.splice(index, 1)
-	}
-	motdepasse = verifierMotDePasse(motdepasse, specialRegex, caracteresSpeciaux)
-	motdepasse = verifierMotDePasse(motdepasse, majusculesRegex, majuscules)
-	return motdepasse  
 }
 
 function verifierEmail (email) {
@@ -908,7 +879,6 @@ export {
 	definirAccesLecture,
 	supprimerSession,
 	genererPseudo,
-	genererMotDePasse,
 	verifierEmail,
 	verifierFormatEmail,
 	cacheMxDomaines,

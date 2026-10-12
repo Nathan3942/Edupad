@@ -15,7 +15,15 @@ const t = {
 		informationsCapsule: 'Informations de la capsule',
 		capsuleSansTitre: 'Capsule sans titre',
 		par: 'par',
-		fluxRSS: 'Flux RSS du pad'
+		fluxRSS: 'Flux RSS du pad',
+		emailActivationSujet: 'Activation de votre compte Digipad',
+		emailActivationTexte: '<p>Vous avez créé un compte Digipad ayant pour identifiant : <strong>{identifiant}</strong></p><p>Cliquez sur ce lien pour activer votre compte : <a href="{lien}" target="_blank">{lien}</a>.</p><p>Veuillez ignorer ce message si vous n\'êtes pas à l\'origine de cette création de compte.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Nouveau compte Digipad',
+		emailNouveauCompteTexte: '<p>Vous avez créé un compte Digipad ayant pour identifiant : <strong>{identifiant}</strong></p><p>Conservez bien cet identifiant, il est nécessaire pour vous connecter à votre compte.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Réinitialisation de votre mot de passe Digipad',
+		emailReinitialisationTexte: '<p>Une demande de réinitialisation du mot de passe a été effectuée pour le compte Digipad ayant pour identifiant : <strong>{identifiant}</strong></p><p>Cliquez sur ce lien pour choisir un nouveau mot de passe : <a href="{lien}" target="_blank">{lien}</a>.</p><p>Ce lien est valable une heure et ne peut être utilisé qu\'une seule fois.</p><p>Veuillez ignorer ce message si vous n\'êtes pas à l\'origine de cette demande, votre mot de passe actuel reste inchangé.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Identifiant Digipad',
+		emailIdentifiantTexte: '<p>Voici l\'identifiant associé à votre compte Digipad : <strong>{identifiant}</strong></p>'
 	},
 	de: {
 		fermer: 'Schließen',
@@ -33,7 +41,15 @@ const t = {
 		informationsCapsule: 'Informationen zum Beitrag',
 		capsuleSansTitre: 'Kapsel ohne Titel',
 		par: 'von',
-		fluxRSS: 'RSS-Feed des Pads'
+		fluxRSS: 'RSS-Feed des Pads',
+		emailActivationSujet: 'Aktivierung Ihres Digipad-Kontos',
+		emailActivationTexte: '<p>Sie haben ein Digipad-Konto mit dem Benutzernamen <strong>{identifiant}</strong> erstellt.</p><p>Klicken Sie auf diesen Link, um Ihr Konto zu aktivieren: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Bitte ignorieren Sie diese Nachricht, wenn Sie dieses Konto nicht erstellt haben.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Neues Digipad-Konto',
+		emailNouveauCompteTexte: '<p>Sie haben ein Digipad-Konto mit dem Benutzernamen <strong>{identifiant}</strong> erstellt.</p><p>Bewahren Sie diesen Benutzernamen gut auf, Sie benötigen ihn für die Anmeldung bei Ihrem Konto.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Zurücksetzen Ihres Digipad-Passworts',
+		emailReinitialisationTexte: '<p>Für das Digipad-Konto mit dem Benutzernamen <strong>{identifiant}</strong> wurde das Zurücksetzen des Passworts angefordert.</p><p>Klicken Sie auf diesen Link, um ein neues Passwort zu wählen: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Dieser Link ist eine Stunde lang gültig und kann nur einmal verwendet werden.</p><p>Bitte ignorieren Sie diese Nachricht, wenn Sie diese Anfrage nicht gestellt haben, Ihr aktuelles Passwort bleibt unverändert.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Digipad-Benutzername',
+		emailIdentifiantTexte: '<p>Hier ist der Benutzername, der mit Ihrem Digipad-Konto verknüpft ist: <strong>{identifiant}</strong></p>'
 	},
 	en: {
 		fermer: 'Close',
@@ -51,7 +67,15 @@ const t = {
 		informationsCapsule: 'Information of the capsule',
 		capsuleSansTitre: 'Untitled capsule',
 		par: 'by',
-		fluxRSS: 'RSS feed for the pad'
+		fluxRSS: 'RSS feed for the pad',
+		emailActivationSujet: 'Activate your Digipad account',
+		emailActivationTexte: '<p>You have created a Digipad account with the username: <strong>{identifiant}</strong></p><p>Click this link to activate your account: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Please ignore this message if you did not create this account.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'New Digipad account',
+		emailNouveauCompteTexte: '<p>You have created a Digipad account with the username: <strong>{identifiant}</strong></p><p>Keep this username safe, you will need it to log in to your account.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Reset your Digipad password',
+		emailReinitialisationTexte: '<p>A password reset was requested for the Digipad account with the username: <strong>{identifiant}</strong></p><p>Click this link to choose a new password: <a href="{lien}" target="_blank">{lien}</a>.</p><p>This link is valid for one hour and can only be used once.</p><p>Please ignore this message if you did not make this request, your current password remains unchanged.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Digipad username',
+		emailIdentifiantTexte: '<p>Here is the username associated with your Digipad account: <strong>{identifiant}</strong></p>'
 	},
 	es: {
 		fermer: 'Cerrar',
@@ -69,7 +93,15 @@ const t = {
 		informationsCapsule: 'Información de la cápsula',
 		capsuleSansTitre: 'Cápsula sin título',
 		par: 'por',
-		fluxRSS: 'FRSS del pad'
+		fluxRSS: 'FRSS del pad',
+		emailActivationSujet: 'Activación de tu cuenta de Digipad',
+		emailActivationTexte: '<p>Has creado una cuenta de Digipad con el nombre de usuario: <strong>{identifiant}</strong></p><p>Haz clic en este enlace para activar tu cuenta: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Ignora este mensaje si no has creado esta cuenta.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Nueva cuenta de Digipad',
+		emailNouveauCompteTexte: '<p>Has creado una cuenta de Digipad con el nombre de usuario: <strong>{identifiant}</strong></p><p>Guarda bien este nombre de usuario, lo necesitarás para iniciar sesión en tu cuenta.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Restablecimiento de tu contraseña de Digipad',
+		emailReinitialisationTexte: '<p>Se ha solicitado restablecer la contraseña de la cuenta de Digipad con el nombre de usuario: <strong>{identifiant}</strong></p><p>Haz clic en este enlace para elegir una nueva contraseña: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Este enlace es válido durante una hora y solo puede utilizarse una vez.</p><p>Ignora este mensaje si no has realizado esta solicitud, tu contraseña actual no se modificará.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Nombre de usuario de Digipad',
+		emailIdentifiantTexte: '<p>Este es el nombre de usuario asociado a tu cuenta de Digipad: <strong>{identifiant}</strong></p>'
 	},
 	hr: {
 		fermer: 'Zatvori',
@@ -87,7 +119,15 @@ const t = {
 		informationsCapsule: 'Informacije o objavi',
 		capsuleSansTitre: 'Nezaslovljena kapsula',
 		par: 'po',
-		fluxRSS: 'RSS feed za podlogu'
+		fluxRSS: 'RSS feed za podlogu',
+		emailActivationSujet: 'Aktivacija vašeg Digipad računa',
+		emailActivationTexte: '<p>Izradili ste Digipad račun s korisničkim imenom: <strong>{identifiant}</strong></p><p>Kliknite na ovu poveznicu kako biste aktivirali svoj račun: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Zanemarite ovu poruku ako niste vi izradili ovaj račun.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Novi Digipad račun',
+		emailNouveauCompteTexte: '<p>Izradili ste Digipad račun s korisničkim imenom: <strong>{identifiant}</strong></p><p>Sačuvajte ovo korisničko ime, potrebno vam je za prijavu u račun.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Poništavanje lozinke za Digipad',
+		emailReinitialisationTexte: '<p>Zatraženo je poništavanje lozinke za Digipad račun s korisničkim imenom: <strong>{identifiant}</strong></p><p>Kliknite na ovu poveznicu kako biste odabrali novu lozinku: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Ova poveznica vrijedi jedan sat i može se upotrijebiti samo jednom.</p><p>Zanemarite ovu poruku ako niste vi poslali ovaj zahtjev, vaša trenutačna lozinka ostaje nepromijenjena.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Korisničko ime za Digipad',
+		emailIdentifiantTexte: '<p>Ovo je korisničko ime povezano s vašim Digipad računom: <strong>{identifiant}</strong></p>'
 	},
 	it: {
 		fermer: 'Chiudi',
@@ -105,8 +145,21 @@ const t = {
 		informationsCapsule: 'Informazioni della capsula',
 		capsuleSansTitre: 'Capsula senza titolo',
 		par: 'di',
-		fluxRSS: 'Feed RSS del pad'
+		fluxRSS: 'Feed RSS del pad',
+		emailActivationSujet: 'Attivazione del tuo account Digipad',
+		emailActivationTexte: '<p>Hai creato un account Digipad con il nome utente: <strong>{identifiant}</strong></p><p>Fai clic su questo link per attivare il tuo account: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Ignora questo messaggio se non hai creato tu questo account.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Nuovo account Digipad',
+		emailNouveauCompteTexte: '<p>Hai creato un account Digipad con il nome utente: <strong>{identifiant}</strong></p><p>Conserva con cura questo nome utente, ti servirà per accedere al tuo account.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Reimpostazione della password Digipad',
+		emailReinitialisationTexte: '<p>È stata richiesta la reimpostazione della password per l\'account Digipad con il nome utente: <strong>{identifiant}</strong></p><p>Fai clic su questo link per scegliere una nuova password: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Questo link è valido per un\'ora e può essere utilizzato una sola volta.</p><p>Ignora questo messaggio se non hai effettuato tu questa richiesta, la tua password attuale resta invariata.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Nome utente Digipad',
+		emailIdentifiantTexte: '<p>Ecco il nome utente associato al tuo account Digipad: <strong>{identifiant}</strong></p>'
 	}
+}
+
+export function traduire (langue, cle, valeurs = {}) {
+	const texte = t[langue]?.[cle] ?? t.fr[cle]
+	return texte.replace(/\{(\w+)\}/g, (balise, nom) => Object.hasOwn(valeurs, nom) ? valeurs[nom] : balise)
 }
 
 export default t

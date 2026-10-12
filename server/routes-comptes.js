@@ -2,14 +2,14 @@ import v from 'voca'
 import dayjs from 'dayjs'
 import bcrypt from 'bcrypt'
 import { renderPage } from 'vike/server'
-import { randomBytes } from 'crypto'
+import { traduire } from './lang.js'
+import { randomBytes, createHash } from 'crypto'
 import { etat } from './etat.js'
 import {
 	champsPadsClient,
 	nettoyerPads,
 	supprimerDoublons,
 	supprimerSession,
-	genererMotDePasse,
 	verifierEmail,
 	verifierFormatEmail,
 	verifierDomaineEmail,
@@ -52,6 +52,11 @@ export default function enregistrerRoutesComptes ({
 		envoyerEmail
 	} = fonctions
 
+	function definirLangueEmail (req) {
+		if (req.session && langues.includes(req.session.langue)) return req.session.langue
+		return langueParDefaut
+	}
+
 	app.post('/api/inscription', limiteInscription, limiteInscriptionEmail, async (req, res) => {
 		if (creationCompte !== 1) return res.status(403).send('non_autorise')
 		try {
@@ -86,8 +91,8 @@ export default function enregistrerRoutesComptes ({
 				const message = {
 					from: process.env.EMAIL_ADDRESS,
 					to: email,
-					subject: 'Activation de votre compte Digipad',
-					html: '<p>Vous avez créé un compte Digipad ayant pour identifiant : <strong>' + v.escapeHtml(identifiant) + '</strong></p><p>Cliquez sur ce lien pour activer votre compte : <a href="' + hote + '/activation/' + codeActivation + '" target="_blank">' + hote + '/activation/' + codeActivation + '</a>.</p><p>Veuillez ignorer ce message si vous n\'êtes pas à l\'origine de cette création de compte.</p><p>La Digitale</p>'
+					subject: traduire(langue, 'emailActivationSujet'),
+					html: traduire(langue, 'emailActivationTexte', { identifiant: v.escapeHtml(identifiant), lien: hote + '/activation/' + codeActivation })
 				}
 				try {
 					await envoyerEmail(message, { adresseValidee: true })
@@ -117,8 +122,8 @@ export default function enregistrerRoutesComptes ({
 				const message = {
 					from: process.env.EMAIL_ADDRESS,
 					to: email,
-					subject: 'Nouveau compte Digipad',
-					html: '<p>Vous avez créé un compte Digipad ayant pour identifiant : <strong>' + v.escapeHtml(identifiant) + '</strong></p><p>Conservez bien cet identifiant, il est nécessaire pour vous connecter à votre compte.</p><p>La Digitale</p>'
+					subject: traduire(langue, 'emailNouveauCompteSujet'),
+					html: traduire(langue, 'emailNouveauCompteTexte', { identifiant: v.escapeHtml(identifiant) })
 				}
 				try {
 					await envoyerEmail(message, { adresseValidee: true })
@@ -202,18 +207,9 @@ export default function enregistrerRoutesComptes ({
 			if (motdepasse.trim() !== '' && donneesUtilisateur.hasOwnProperty('motdepasse') && donneesUtilisateur.motdepasse.trim() !== '') {
 				comparaison = await bcrypt.compare(motdepasse, donneesUtilisateur.motdepasse)
 			}
-			let comparaisonTemp = false
-			if (donneesUtilisateur.hasOwnProperty('motdepassetemp') && donneesUtilisateur.motdepassetemp.trim() !== '' && motdepasse.trim() !== '') {
-				comparaisonTemp = await bcrypt.compare(motdepasse, donneesUtilisateur.motdepassetemp)
-			}
-			if (comparaison === false && comparaisonTemp === false) return res.status(401).send('erreur_connexion')
+			if (comparaison === false) return res.status(401).send('erreur_connexion')
 			await reinitialiserEchecsConnexion(identifiant, ipConnexion)
-			let hashSession = donneesUtilisateur.motdepasse
-			if (comparaisonTemp === true) {
-				hashSession = await bcrypt.hash(motdepasse, 10)
-				await db.HSET('utilisateurs:' + identifiant, 'motdepasse', hashSession)
-				await db.HDEL('utilisateurs:' + identifiant, 'motdepassetemp')
-			}
+			const hashSession = donneesUtilisateur.motdepasse
 			const nom = donneesUtilisateur.nom
 			const langue = donneesUtilisateur.langue
 			let email = ''
@@ -237,33 +233,65 @@ export default function enregistrerRoutesComptes ({
 		}
 	})
 
+	const dureeLienReinitialisation = 3600
+
+	function obtenirCleReinitialisation (jeton) {
+		if (typeof jeton !== 'string' || !/^[a-f0-9]{64}$/.test(jeton)) return null
+		return 'reinitialisations:' + createHash('sha256').update(jeton).digest('hex')
+	}
+
+	function definirEmailCompte (identifiant, donneesUtilisateur) {
+		if (donneesUtilisateur.hasOwnProperty('email') && donneesUtilisateur.email !== '') return donneesUtilisateur.email.toLowerCase()
+		return identifiant.toLowerCase()
+	}
+
+	async function recupererReinitialisation (jeton) {
+		const cle = obtenirCleReinitialisation(jeton)
+		if (cle === null) return null
+		let donnees = await db.HGETALL(cle)
+		donnees = donnees ? { ...donnees } : {}
+		if (!donnees.identifiant || !donnees.email) return null
+		let donneesUtilisateur = await db.HGETALL('utilisateurs:' + donnees.identifiant)
+		donneesUtilisateur = donneesUtilisateur ? { ...donneesUtilisateur } : {}
+		if (Object.keys(donneesUtilisateur).length === 0 || definirEmailCompte(donnees.identifiant, donneesUtilisateur) !== donnees.email) return null
+		return { cle, identifiant: donnees.identifiant }
+	}
+
 	app.post('/api/mot-de-passe-oublie', limiteAuth, async (req, res) => {
 		try {
 			if (typeof req.body.identifiant !== 'string' || typeof req.body.email !== 'string') return res.status(400).send('erreur')
 			const identifiant = req.body.identifiant.trim()
-			let email = req.body.email.toLowerCase().trim()
+			const email = req.body.email.toLowerCase().trim()
 			const utilisateurExiste = await db.EXISTS('utilisateurs:' + identifiant)
 			if (utilisateurExiste === 1) {
 				let donneesUtilisateur = await db.HGETALL('utilisateurs:' + identifiant)
 				donneesUtilisateur = donneesUtilisateur ? { ...donneesUtilisateur } : {}
 				if ((donneesUtilisateur.hasOwnProperty('email') && donneesUtilisateur.email.toLowerCase() === email) || (verifierEmail(identifiant) === true)) {
-					if (!donneesUtilisateur.hasOwnProperty('email') || (donneesUtilisateur.hasOwnProperty('email') && donneesUtilisateur.email === '')) {
-						email = identifiant
-					}
-					const motdepasse = genererMotDePasse(12)
+					const emailCompte = definirEmailCompte(identifiant, donneesUtilisateur)
+					const jeton = randomBytes(32).toString('hex')
+					const cle = obtenirCleReinitialisation(jeton)
+					const cleUtilisateur = 'reinitialisations-utilisateurs:' + identifiant
+					const lien = hote + '/reinitialisation/' + jeton
+					const langue = definirLangueEmail(req)
 					const message = {
 						from: process.env.EMAIL_ADDRESS,
-						to: email,
-						subject: 'Mot de passe Digipad',
-						html: '<p>Votre nouveau mot de passe :<br>' + motdepasse + '</p><p>Identifiant :<br>' + identifiant + '</p>'
+						to: emailCompte,
+						subject: traduire(langue, 'emailReinitialisationSujet'),
+						html: traduire(langue, 'emailReinitialisationTexte', { identifiant: v.escapeHtml(identifiant), lien })
 					}
 					try {
-						const hash = await bcrypt.hash(motdepasse, 10)
-						await db.HSET('utilisateurs:' + identifiant, 'motdepassetemp', hash)
+						const ancienneCle = await db.GET(cleUtilisateur)
+						const transaction = db.multi()
+						if (ancienneCle) transaction.UNLINK(ancienneCle)
+						await transaction
+							.HSET(cle, ['identifiant', identifiant, 'email', emailCompte])
+							.EXPIRE(cle, dureeLienReinitialisation)
+							.SET(cleUtilisateur, cle, { EX: dureeLienReinitialisation })
+							.exec()
 						try {
 							await envoyerEmail(message)
 						} catch (err) {
-							await db.HDEL('utilisateurs:' + identifiant, 'motdepassetemp')
+							await db.UNLINK([cle, cleUtilisateur])
 							throw err
 						}
 					} catch (err) {
@@ -278,6 +306,66 @@ export default function enregistrerRoutesComptes ({
 		}
 	})
 
+	app.get('/reinitialisation/:code', async (req, res, next) => {
+		if (etat.maintenance === true) return res.redirect(302, '/maintenance')
+		try {
+			const reinitialisation = await recupererReinitialisation(req.params.code)
+			let langue = langueParDefaut
+			if (req.session.hasOwnProperty('langue') && req.session.langue !== '') {
+				langue = req.session.langue
+			}
+			const pageContextInit = {
+				urlOriginal: req.originalUrl,
+				params: req.query,
+				hote: hote,
+				langues: langues,
+				langue: langue,
+				lienValide: reinitialisation !== null
+			}
+			const pageContext = await renderPage(pageContextInit)
+			if (pageContext.errorWhileRendering) {
+				if (!pageContext.httpResponse) throw pageContext.errorWhileRendering
+			}
+			const { httpResponse } = pageContext
+			if (!httpResponse) return next()
+			const { body, statusCode, headers, earlyHints } = httpResponse
+			if (earlyHints103 === true && res.writeEarlyHints) {
+				res.writeEarlyHints({ link: earlyHints.map(e => e.earlyHintLink) })
+			}
+			if (headers) {
+				headers.forEach(([name, value]) => res.setHeader(name, value))
+			}
+			res.setHeader('Cache-Control', 'no-store')
+			res.setHeader('Referrer-Policy', 'no-referrer')
+			res.status(statusCode).send(body)
+		} catch (err) {
+			console.error(err.stack)
+			res.redirect(302, '/')
+		}
+	})
+
+	app.post('/api/reinitialiser-mot-de-passe', limiteAuth, async (req, res) => {
+		if (etat.maintenance === true) return res.status(503).send('maintenance')
+		try {
+			const motdepasse = typeof req.body.motdepasse === 'string' ? req.body.motdepasse.trim() : ''
+			if (!verifierNouveauMotDePasse(motdepasse)) return res.status(400).send('motdepasse_trop_court')
+			const reinitialisation = await recupererReinitialisation(req.body.code)
+			if (reinitialisation === null) return res.status(400).send('lien_invalide')
+			const { cle, identifiant } = reinitialisation
+			const hash = await bcrypt.hash(motdepasse, 10)
+			if (await db.UNLINK(cle) !== 1) return res.status(400).send('lien_invalide')
+			await db.multi()
+				.HSET('utilisateurs:' + identifiant, 'motdepasse', hash)
+				.UNLINK('reinitialisations-utilisateurs:' + identifiant)
+				.exec()
+			await reinitialiserEchecsConnexion(identifiant, req.ip)
+			res.status(200).send('motdepasse_modifie')
+		} catch (err) {
+			console.error(err.stack)
+			res.status(500).send('erreur')
+		}
+	})
+
 	app.post('/api/identifiant-oublie', limiteAuth, async (req, res) => {
 		try {
 			if (typeof req.body.email !== 'string') return res.status(400).send('erreur')
@@ -288,11 +376,12 @@ export default function enregistrerRoutesComptes ({
 				let donneesEmail = await db.HGETALL('emails:' + email)
 				donneesEmail = donneesEmail ? { ...donneesEmail } : {}
 				if (donneesEmail.hasOwnProperty('identifiant')) {
+					const langue = definirLangueEmail(req)
 					const message = {
 						from: process.env.EMAIL_ADDRESS,
 						to: email,
-						subject: 'Identifiant Digipad',
-						html: '<p>Voici l\'identifiant associé à votre compte Digipad : <strong>' + v.escapeHtml(donneesEmail.identifiant) + '</strong></p>'
+						subject: traduire(langue, 'emailIdentifiantSujet'),
+						html: traduire(langue, 'emailIdentifiantTexte', { identifiant: v.escapeHtml(donneesEmail.identifiant) })
 					}
 					try {
 						await envoyerEmail(message)

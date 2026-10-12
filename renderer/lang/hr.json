@@ -532,5 +532,8 @@
 	"capsuleDeplacee": "Kapsula premještena: položaj {position} od {total}",
 	"capsuleDeplaceeColonne": "Kapsula premještena u stupac {colonne}: položaj {position} od {total}",
 	"instructionsOrganiser": "Alt + strelice za premještanje kapsule",
-	"instructionsOrganiserColonnes": "Alt + strelica gore ili dolje za premještanje kapsule u stupcu, Alt + strelica lijevo ili desno za promjenu stupca"
+	"instructionsOrganiserColonnes": "Alt + strelica gore ili dolje za premještanje kapsule u stupcu, Alt + strelica lijevo ili desno za promjenu stupca",
+	"reinitialiserMotDePasse": "Poništi lozinku",
+	"motDePasseReinitialise": "Vaša je lozinka promijenjena. Sada se možete prijaviti s novom lozinkom.",
+	"lienReinitialisationInvalide": "Ova poveznica za poništavanje lozinke nije valjana ili je istekla. Pošaljite novi zahtjev s početne stranice."
 }

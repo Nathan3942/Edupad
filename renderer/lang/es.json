@@ -532,5 +532,8 @@
 	"capsuleDeplacee": "Cápsula movida: posición {position} de {total}",
 	"capsuleDeplaceeColonne": "Cápsula movida a la columna {colonne}: posición {position} de {total}",
 	"instructionsOrganiser": "Alt + flechas para mover la cápsula",
-	"instructionsOrganiserColonnes": "Alt + flecha arriba o abajo para mover la cápsula en la columna, Alt + flecha izquierda o derecha para cambiar de columna"
+	"instructionsOrganiserColonnes": "Alt + flecha arriba o abajo para mover la cápsula en la columna, Alt + flecha izquierda o derecha para cambiar de columna",
+	"reinitialiserMotDePasse": "Restablecer la contraseña",
+	"motDePasseReinitialise": "Tu contraseña ha sido modificada. Ya puedes iniciar sesión con esta nueva contraseña.",
+	"lienReinitialisationInvalide": "Este enlace de restablecimiento no es válido o ha caducado. Por favor, realiza una nueva solicitud desde la página de inicio."
 }

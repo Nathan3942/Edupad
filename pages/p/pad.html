@@ -1,6 +1,6 @@
 <div id="page" :class="pad.affichage">
 	<a href="#pad" class="lien-evitement" @click.prevent="allerAuContenu">{{ $t('allerAuContenu') }}</a>
-	<div class="lecteur-ecran" aria-live="polite" aria-atomic="true">{{ annonce }}</div>
+	<div class="lecteur-ecran" aria-live="polite">{{ annonce }}</div>
 	<header :class="{'pleine-largeur': pad.listeUtilisateurs && pad.listeUtilisateurs === 'desactivee'}">
 		<span id="conteneur-logo">
 			<span id="logo" />
@@ -1008,7 +1008,7 @@
 	</div>
 
 	<div id="conteneur-diaporama" class="conteneur-modale" role="dialog" aria-modal="true" :aria-label="(donneesBloc.titre || definirAriaLabelBloc(donneesBloc)) + ' ' + $t('par') + ' ' + definirNom(donneesBloc)" v-if="modaleDiaporama">
-		<div class="lecteur-ecran" aria-live="polite" aria-atomic="true">{{ annonceDiapositive }}</div>
+		<div class="lecteur-ecran" aria-live="polite">{{ annonceDiapositive }}</div>
 		<div id="diapositive" class="modale-diapositive" :class="{'privee': donneesBloc.visibilite === 'privee'}" :style="{'border-color': donneesBloc.couleur}" v-show="!chargement">
 			<div class="en-tete">
 				<span class="titre"><span>{{ donneesBloc.titre }}</span> <span>{{ $t('par') }} {{ definirNom(donneesBloc) }}</span></span>
@@ -1165,23 +1165,23 @@
 	</div>
 
 	<div class="conteneur-modale" v-if="transcodage || progressionEnregistrement">
-		<div id="transcodage" class="modale" role="dialog" aria-modal="true">
+		<div id="transcodage" class="modale" role="dialog" aria-modal="true" aria-labelledby="texte-transcodage">
 			<div class="conteneur">
 				<div class="contenu">
 					<div class="conteneur-chargement">
 						<div class="chargement" />
 					</div>
-					<span class="patienter">{{ $t('transcodage') }}</span>
+					<span id="texte-transcodage" class="patienter">{{ $t('transcodage') }}</span>
 				</div>
 			</div>
 		</div>
 	</div>
 
 	<div id="conteneur-message" class="conteneur-modale" v-if="modaleConfirmation">
-		<div class="modale" role="dialog" aria-modal="true">
+		<div class="modale" role="alertdialog" aria-modal="true" aria-labelledby="texte-confirmation">
 			<div class="conteneur">
 				<div class="contenu">
-					<div class="message" v-html="messageConfirmation" />
+					<div id="texte-confirmation" class="message" v-html="messageConfirmation" />
 					<div class="conteneur-interrupteur confirmation" v-if="typeConfirmation === 'vider-pad' && pad.affichage === 'colonnes'">
 						<span>{{ $t('suppressionColonnes') }}</span>
 						<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(suppressionColonnes) ? 'true' : 'false'" :aria-label="$t('suppressionColonnes')" @keydown.enter.space.prevent="activerInput('confirmation-supprimer-colonnes')">

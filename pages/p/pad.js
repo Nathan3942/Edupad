@@ -2732,10 +2732,11 @@ export default {
 			document.querySelector('#pad')?.focus()
 		},
 		annoncer (texte) {
+			clearTimeout(this.minuteurAnnonce)
 			this.annonce = ''
-			this.$nextTick(() => {
+			this.minuteurAnnonce = setTimeout(() => {
 				this.annonce = texte
-			})
+			}, 150)
 		},
 		verifierBlocVisible (bloc, colonne) {
 			if (this.admin || this.pad.affichage !== 'colonnes') return true
@@ -2838,10 +2839,11 @@ export default {
 			if (position > 0) {
 				texte = this.$t('libelleCible', { action: this.$t('capsulePosition', { position: position, total: blocs.length }), cible: texte })
 			}
+			clearTimeout(this.minuteurAnnonceDiapositive)
 			this.annonceDiapositive = ''
-			this.$nextTick(() => {
+			this.minuteurAnnonceDiapositive = setTimeout(() => {
 				this.annonceDiapositive = texte
-			})
+			}, 150)
 		},
 		afficherBlocURL () {
 			const params = this.$pageContext.pageProps.params
@@ -3042,10 +3044,11 @@ export default {
 		},
 		annoncerCommentaire (texte) {
 			if (this.modaleDiaporama) {
+				clearTimeout(this.minuteurAnnonceDiapositive)
 				this.annonceDiapositive = ''
-				this.$nextTick(() => {
+				this.minuteurAnnonceDiapositive = setTimeout(() => {
 					this.annonceDiapositive = texte
-				})
+				}, 150)
 			} else {
 				this.annoncer(texte)
 			}

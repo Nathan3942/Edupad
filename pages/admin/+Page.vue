@@ -138,7 +138,7 @@
 					<div class="conteneur-interrupteur">
 						<span>{{ $t('supprimerFichiersServeur') }}</span>
 						<label class="bouton-interrupteur" :tabindex="tabIndex" role="switch" :aria-checked="suppressionFichiers ? 'true' : 'false'" :aria-label="$t('supprimerFichiersServeur')" :aria-disabled="disabled" @keydown.enter.space.prevent="activerInput('suppression-fichier')">
-							<input id="suppression-fichier" type="checkbox" tabindex="-1" aria-hidden="true" :checked="suppressionFichiers" :disabled="disabled" @change="modifierSuppressionFichiers">
+							<input id="suppression-fichier" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="suppressionFichiers" :disabled="disabled" @change="modifierSuppressionFichiers">
 							<span class="barre" />
 						</label>
 					</div>
@@ -174,14 +174,14 @@
 		</div>
 
 		<div id="conteneur-message" class="conteneur-modale" v-if="modale !== ''">
-			<div class="modale" role="dialog" aria-modal="true">
+			<div class="modale" role="alertdialog" aria-modal="true" aria-labelledby="texte-confirmation">
 				<div class="conteneur">
 					<div class="contenu">
-						<div class="message" v-html="$t('confirmationRattacherPad')" v-if="modale === 'rattacher-pad'" />
-						<div class="message" v-html="$t('confirmationSupprimerPad')" v-else-if="modale === 'supprimer-pad'" />
-						<div class="message" v-html="$t('confirmationRattacherPad')" v-else-if="modale === 'transferer-pad'" />
-						<div class="message" v-html="$t('confirmationTransfererCompte')" v-else-if="modale === 'transferer-compte'" />
-						<div class="message" v-html="$t('confirmationSupprimerCompteAdmin')" v-else-if="modale === 'supprimer-compte'" />
+						<div class="message" id="texte-confirmation" v-html="$t('confirmationRattacherPad')" v-if="modale === 'rattacher-pad'" />
+						<div class="message" id="texte-confirmation" v-html="$t('confirmationSupprimerPad')" v-else-if="modale === 'supprimer-pad'" />
+						<div class="message" id="texte-confirmation" v-html="$t('confirmationRattacherPad')" v-else-if="modale === 'transferer-pad'" />
+						<div class="message" id="texte-confirmation" v-html="$t('confirmationTransfererCompte')" v-else-if="modale === 'transferer-compte'" />
+						<div class="message" id="texte-confirmation" v-html="$t('confirmationSupprimerCompteAdmin')" v-else-if="modale === 'supprimer-compte'" />
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="fermerModale">{{ $t('non') }}</button>
 							<button type="button" class="bouton" :disabled="disabledModale" @click="rattacherPad" v-if="modale === 'rattacher-pad'">{{ $t('oui') }}</button>
@@ -907,9 +907,7 @@ export default {
 }
 
 #conteneur .bouton-interrupteur input {
-	opacity: 0;
-	width: 0;
-	height: 0;
+	display: none;
 }
 
 #conteneur .bouton-interrupteur .barre {

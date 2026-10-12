@@ -6,7 +6,7 @@
 			</span>
 			<span id="titre" role="heading" aria-level="1">{{ $t('monCompte') }}</span>
 		</header>
-		<div class="lecteur-ecran" aria-live="polite" aria-atomic="true">{{ annonce }}</div>
+		<div class="lecteur-ecran" aria-live="polite">{{ annonce }}</div>
 
 		<nav id="nav">
 			<button type="button" id="compte" :disabled="disabled" :title="$t('parametresCompte')" :aria-label="$t('parametresCompte')" @click="gererMenu"><i class="material-icons" aria-hidden="true">account_circle</i></button>
@@ -100,12 +100,12 @@
 				</div>
 				<div id="afficher">
 					<div class="rechercher" role="search" :aria-label="$t('rechercher')">
-						<label for="champ-rechercher" :title="$t('rechercher')" :aria-label="$t('rechercher')"><i class="material-icons" aria-hidden="true">search</i></label>
-						<input id="champ-rechercher" type="search" :value="requete" :disabled="disabled" :placeholder="$t('rechercher')" @input="requete = $event.target.value">
+						<label for="champ-rechercher" :title="$t('rechercher')"><i class="material-icons" aria-hidden="true">search</i></label>
+						<input id="champ-rechercher" :aria-label="$t('rechercher')" type="search" :value="requete" :disabled="disabled" :placeholder="$t('rechercher')" @input="requete = $event.target.value">
 					</div>
 					<div class="classer">
-						<label for="champ-classer" :title="$t('classer')" :aria-label="$t('classer')"><i class="material-icons" aria-hidden="true">sort</i></label>
-						<select id="champ-classer" :disabled="disabled" @change="modifierClassement($event.target.value)">
+						<label for="champ-classer" :title="$t('classer')"><i class="material-icons" aria-hidden="true">sort</i></label>
+						<select id="champ-classer" :aria-label="$t('classer')" :disabled="disabled" @change="modifierClassement($event.target.value)">
 							<option value="date-asc" :selected="classement === 'date-asc'">{{ $t('dateAsc') }}</option>
 							<option value="date-desc" :selected="classement === 'date-desc'">{{ $t('dateDesc') }}</option>
 							<option value="alpha-asc" :selected="classement === 'alpha-asc'">{{ $t('alphaAsc') }}</option>
@@ -339,7 +339,7 @@
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="creerPad" v-if="!chargementModale">{{ $t('creer') }}</button>
 							<div class="conteneur-chargement" v-else>
-								<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+								<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 							</div>
 						</div>
 					</div>
@@ -387,7 +387,7 @@
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="transfererPad" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
-								<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+								<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 							</div>
 						</div>
 					</div>
@@ -411,7 +411,7 @@
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="transfererCompte" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
-								<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+								<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 							</div>
 						</div>
 					</div>
@@ -432,7 +432,7 @@
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="supprimerCompte" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
-								<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+								<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 							</div>
 						</div>
 					</div>
@@ -451,21 +451,21 @@
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerCommentaires') }}</span>
 							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.commentaires ? 'true' : 'false'" :aria-label="$t('importerCommentaires')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-commentaires')">
-								<input id="parametre-commentaires" type="checkbox" tabindex="-1" aria-hidden="true" :checked="parametresImport.commentaires" :disabled="disabledModale" @change="modifierParametresImport($event, 'commentaires')">
+								<input id="parametre-commentaires" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.commentaires" :disabled="disabledModale" @change="modifierParametresImport($event, 'commentaires')">
 								<span class="barre" />
 							</label>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerEvaluations') }}</span>
 							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.evaluations ? 'true' : 'false'" :aria-label="$t('importerEvaluations')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-evaluations')">
-								<input id="parametre-evaluations" type="checkbox" tabindex="-1" aria-hidden="true" :checked="parametresImport.evaluations" :disabled="disabledModale" @change="modifierParametresImport($event, 'evaluations')">
+								<input id="parametre-evaluations" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.evaluations" :disabled="disabledModale" @change="modifierParametresImport($event, 'evaluations')">
 								<span class="barre" />
 							</label>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerActivite') }}</span>
 							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.activite ? 'true' : 'false'" :aria-label="$t('importerActivite')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-activite')">
-								<input id="parametre-activite" type="checkbox" tabindex="-1" aria-hidden="true" :checked="parametresImport.activite" :disabled="disabledModale" @change="modifierParametresImport($event, 'activite')">
+								<input id="parametre-activite" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.activite" :disabled="disabledModale" @change="modifierParametresImport($event, 'activite')">
 								<span class="barre" />
 							</label>
 						</div>
@@ -473,7 +473,7 @@
 						<input id="importer-pad" type="file" :disabled="disabledModale" style="display: none" accept=".zip" @change="importerPad" v-if="progressionImport === 0">
 						<div class="conteneur-chargement progression" v-if="progressionImport > 0">
 							<progress class="barre-progression" max="100" :value="progressionImport" :aria-label="$t('importerPad')" />
-							<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+							<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 						</div>
 					</div>
 				</div>
@@ -495,7 +495,7 @@
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="ajouterPad" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
-								<div class="chargement" role="status"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
+								<div class="chargement"><span class="lecteur-ecran">{{ $t('chargementEnCours') }}</span></div>
 							</div>
 						</div>
 					</div>
@@ -672,6 +672,12 @@ export default {
 		}
 	},
 	watch: {
+		chargementModale (valeur) {
+			if (valeur) this.annoncer(this.$t('chargementEnCours'))
+		},
+		progressionImport (valeur, ancienne) {
+			if (valeur > 0 && !(ancienne > 0)) this.annoncer(this.$t('chargementEnCours'))
+		},
 		onglet (onglet) {
 			this.rafraichirFonds()
 			let pads = []
@@ -2005,10 +2011,11 @@ export default {
 			}
 		},
 		annoncer (texte) {
+			clearTimeout(this.minuteurAnnonce)
 			this.annonce = ''
-			this.$nextTick(() => {
+			this.minuteurAnnonce = setTimeout(() => {
 				this.annonce = texte
-			})
+			}, 150)
 		},
 		gererFocus () {
 			this.$nextTick(() => {
@@ -2096,7 +2103,7 @@ export default {
 }
 
 #deconnexion {
-	color: #c9372c;
+	color: #ff5c5c;
 	margin-bottom: 3rem;
 }
 
@@ -2603,9 +2610,7 @@ export default {
 }
 
 .modale .bouton-interrupteur input {
-	opacity: 0;
-	width: 0;
-	height: 0;
+	display: none;
 }
 
 .modale .bouton-interrupteur .barre {

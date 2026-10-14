@@ -2987,13 +2987,27 @@ export default {
 				}
 				this.initialiserChampCouleur(editeur, 'couleur-texte-commentaire-modifie')
 				editeur.content.focus()
-				const range = document.createRange()
-				range.selectNodeContents(editeur.content)
-				range.collapse(false)
-				const selection = window.getSelection()
-				selection.removeAllRanges()
-				selection.addRange(range)
+				this.placerCurseurFin(editeur.content)
 			})
+		},
+		placerCurseurFin (element) {
+			let noeud = element
+			while (noeud.lastChild && noeud.lastChild.nodeType === 1 && noeud.lastChild.nodeName !== 'BR') {
+				noeud = noeud.lastChild
+			}
+			const range = document.createRange()
+			if (noeud.lastChild && noeud.lastChild.nodeName === 'BR') {
+				range.setStartBefore(noeud.lastChild)
+			} else if (noeud.lastChild && noeud.lastChild.nodeType === 3) {
+				range.setStart(noeud.lastChild, noeud.lastChild.length)
+			} else {
+				range.selectNodeContents(noeud)
+				range.collapse(false)
+			}
+			range.collapse(true)
+			const selection = window.getSelection()
+			selection.removeAllRanges()
+			selection.addRange(range)
 		},
 		annulerModifierCommentaire () {
 			const id = this.commentaireId

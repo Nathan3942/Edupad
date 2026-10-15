@@ -88,7 +88,7 @@ export default {
 			this.analyseurAudio = null
 		}
 		if (this.contexte) {
-			this.contexte.close()
+			this.contexte.close().catch(() => {})
 			this.contexte = null
 		}
 		if (this.intervalle) {
@@ -155,7 +155,7 @@ export default {
 						this.analyseurAudio = null
 					}
 					if (this.contexte) {
-						this.contexte.close()
+						this.contexte.close().catch(() => {})
 						this.contexte = null
 					}
 					if (this.animationFrameId) {
@@ -219,7 +219,7 @@ export default {
 					this.analyseurAudio = null
 				}
 				if (this.contexte) {
-					this.contexte.close()
+					this.contexte.close().catch(() => {})
 					this.contexte = null
 				}
 				if (this.intervalle) {

@@ -1554,7 +1554,7 @@ export default function creerFonctions ({
 				if (donneesBloc.hasOwnProperty('vignette') && definirVignettePersonnalisee(donneesBloc.vignette) === true) {
 					await supprimerFichierSansEchec(pad, path.basename(donneesBloc.vignette))
 				}
-				await supprimerEtherpad([donneesBloc.iframe, donneesBloc.media])
+				await supprimerEtherpad(pad, [donneesBloc.iframe, donneesBloc.media])
 				await db.multi()
 					.UNLINK('pad-' + pad + ':' + blocId)
 					.ZREM('blocs:' + pad, blocId)
@@ -1726,12 +1726,13 @@ export default function creerFonctions ({
 				return []
 			}
 		}, tailleLotTransaction)
-		await supprimerEtherpad(urls.flat())
+		await supprimerEtherpad(pad, urls.flat())
 	}
 
-	async function supprimerEtherpad (urls) {
+	async function supprimerEtherpad (pad, urls) {
 		if (!etherpad || etherpad === '' || !etherpadApi || etherpadApi === '') return
-		const identifiants = [...new Set(urls.map((url) => extraireIdentifiantEtherpad(url)).filter((etherpadId) => etherpadId !== ''))]
+		const prefixe = 'pad-' + pad + '-'
+		const identifiants = [...new Set(urls.map((url) => extraireIdentifiantEtherpad(url)).filter((etherpadId) => etherpadId.startsWith(prefixe)))]
 		for (const etherpadId of identifiants) {
 			try {
 				const reponse = await axios.get(etherpad + '/api/1/deletePad?apikey=' + etherpadApi + '&padID=' + etherpadId, { timeout: 5000 })
@@ -1757,6 +1758,14 @@ export default function creerFonctions ({
 		} catch {
 			return { statut: 'echec' }
 		}
+	}
+
+	async function copierEtherpad (pad, iframe, media) {
+		const etherpadIdSource = extraireIdentifiantEtherpad(iframe)
+		if (etherpadIdSource === '') return { iframe, media }
+		const copie = await dupliquerEtherpad(pad, etherpadIdSource)
+		if (copie.statut !== 'copie') return { iframe: '', media: '' }
+		return { iframe: etherpad + '/p/' + copie.destinationId, media: etherpad + '/p/' + copie.destinationId }
 	}
 
 	async function dupliquerBloc (pad, donneesBloc, contenusANettoyer, acces) {
@@ -1950,6 +1959,7 @@ export default function creerFonctions ({
 		supprimerEtherpadBlocs,
 		supprimerEtherpad,
 		dupliquerEtherpad,
+		copierEtherpad,
 		dupliquerBloc,
 		definirScoreDuplication,
 		definirScoreMaximum,

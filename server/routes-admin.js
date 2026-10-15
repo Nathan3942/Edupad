@@ -416,7 +416,7 @@ export default function enregistrerRoutesAdmin ({
 								if (bloc.hasOwnProperty('vignette') && definirVignettePersonnalisee(bloc.vignette) === true) {
 									await supprimerFichierSansEchec(pad, path.basename(bloc.vignette))
 								}
-								await supprimerEtherpad([bloc.iframe, bloc.media])
+								await supprimerEtherpad(pad, [bloc.iframe, bloc.media])
 								await db.multi()
 									.UNLINK('pad-' + pad + ':' + blocId)
 									.ZREM('blocs:' + pad, blocId)

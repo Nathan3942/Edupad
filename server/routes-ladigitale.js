@@ -35,8 +35,6 @@ export default function enregistrerRoutesLadigitale ({
 	langueParDefaut,
 	stockage,
 	db,
-	etherpad,
-	etherpadApi,
 	televerserTemp,
 	limiteImportApi,
 	fonctions
@@ -52,7 +50,7 @@ export default function enregistrerRoutesLadigitale ({
 		realignerACLFichiers,
 		televerserFichierArchive,
 		verifierEspaceDisque,
-		extraireIdentifiantEtherpad,
+		copierEtherpad,
 		verifierHoteBloque
 	} = fonctions
 
@@ -246,18 +244,7 @@ export default function enregistrerRoutesLadigitale ({
 					if (blocSource.hasOwnProperty('vignette') && definirVignettePersonnalisee(blocSource.vignette)) {
 						vignette = path.basename(blocSource.vignette)
 					}
-					let iframe = blocSource.hasOwnProperty('iframe') ? blocSource.iframe : ''
-					let media = blocSource.hasOwnProperty('media') ? blocSource.media : ''
-					const etherpadId = extraireIdentifiantEtherpad(blocSource.iframe)
-					if (etherpadId !== '') {
-						const destinationId = 'pad-' + padId + '-' + randomBytes(8).toString('hex')
-						const urlCopie = etherpad + '/api/1.2.14/copyPad?apikey=' + etherpadApi + '&sourceID=' + etherpadId + '&destinationID=' + destinationId
-						const copieEtherpadReussie = await axios.get(urlCopie, { timeout: 5000 }).then(() => true).catch(() => false)
-						if (copieEtherpadReussie) {
-							iframe = etherpad + '/p/' + destinationId
-							media = etherpad + '/p/' + destinationId
-						}
-					}
+					const { iframe, media } = await copierEtherpad(padId, blocSource.iframe || '', blocSource.media || '')
 					const champsBloc = ['id', blocSource.id, 'bloc', nouveauBlocId, 'titre', blocSource.titre, 'texte', blocSource.texte, 'media', media, 'alt', assainirTexteAlternatif(blocSource.alt), 'iframe', iframe, 'type', blocSource.type, 'source', blocSource.source, 'vignette', vignette, 'etiquettes', JSON.stringify(assainirEtiquettes(blocSource.etiquettes)), 'date', date, 'identifiant', blocSource.identifiant, 'commentaires', 0, 'evaluations', 0, 'colonne', blocSource.colonne, 'visibilite', blocSource.visibilite]
 					return { index, nouveauBlocId, champsBloc }
 				}, tailleLotTransaction)
@@ -383,9 +370,10 @@ export default function enregistrerRoutesLadigitale ({
 						vignette = path.basename(bloc.vignette)
 					}
 					const visibilite = bloc.hasOwnProperty('visibilite') ? bloc.visibilite : 'visible'
+					const { iframe, media } = await copierEtherpad(id, assainirIframe(bloc.iframe), bloc.media)
 					const blocId = 'bloc-id-' + Date.now() + randomBytes(8).toString('hex')
 					await db.multi()
-						.HSET('pad-' + id + ':' + blocId, ['id', bloc.id, 'bloc', blocId, 'titre', bloc.titre, 'texte', assainirHTML(bloc.texte), 'media', bloc.media, 'alt', assainirTexteAlternatif(bloc.alt), 'iframe', assainirIframe(bloc.iframe), 'type', bloc.type, 'source', bloc.source, 'vignette', vignette, 'etiquettes', JSON.stringify(assainirEtiquettes(bloc.etiquettes)), 'date', date, 'identifiant', bloc.identifiant, 'commentaires', commentaires, 'evaluations', evaluations, 'colonne', bloc.colonne, 'visibilite', visibilite])
+						.HSET('pad-' + id + ':' + blocId, ['id', bloc.id, 'bloc', blocId, 'titre', bloc.titre, 'texte', assainirHTML(bloc.texte), 'media', media, 'alt', assainirTexteAlternatif(bloc.alt), 'iframe', iframe, 'type', bloc.type, 'source', bloc.source, 'vignette', vignette, 'etiquettes', JSON.stringify(assainirEtiquettes(bloc.etiquettes)), 'date', date, 'identifiant', bloc.identifiant, 'commentaires', commentaires, 'evaluations', evaluations, 'colonne', bloc.colonne, 'visibilite', visibilite])
 						.ZADD('blocs:' + id, [{ score: indexBloc, value: blocId }])
 						.exec()
 					// Gestion des commentaires

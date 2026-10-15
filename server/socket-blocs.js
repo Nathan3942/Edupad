@@ -530,7 +530,7 @@ export default function creerGestionnairesBlocs ({
 				if (donneesBloc.hasOwnProperty('vignette') && definirVignettePersonnalisee(donneesBloc.vignette) === true) {
 					await supprimerFichierSansEchec(pad, path.basename(donneesBloc.vignette))
 				}
-				await supprimerEtherpad([donneesBloc.iframe, donneesBloc.media])
+				await supprimerEtherpad(pad, [donneesBloc.iframe, donneesBloc.media])
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
 				await db.multi()

@@ -1,6 +1,5 @@
 import path from 'path'
 import fs from 'fs-extra'
-import axios from 'axios'
 import dayjs from 'dayjs'
 import bcrypt from 'bcrypt'
 import { randomBytes, timingSafeEqual } from 'crypto'
@@ -45,8 +44,6 @@ export default function enregistrerRoutesPads ({
 	bucket,
 	db,
 	dureeSession,
-	etherpad,
-	etherpadApi,
 	creationPadSansCompte,
 	limitePadsParCompte,
 	limitePadSansCompte,
@@ -72,7 +69,7 @@ export default function enregistrerRoutesPads ({
 		definirParametresSupprimerS3,
 		televerserFichierArchive,
 		verifierEspaceDisque,
-		extraireIdentifiantEtherpad,
+		copierEtherpad,
 		supprimerEtherpadBlocs,
 		verifierLimiteEchecsCode,
 		compterEchecsCode,
@@ -408,16 +405,7 @@ export default function enregistrerRoutesPads ({
 				infosBloc = infosBloc ? { ...infosBloc } : {}
 				if (!infosBloc || Object.keys(infosBloc).length === 0) return null
 				// Traitement spécifique Etherpad
-				const etherpadIdSource = extraireIdentifiantEtherpad(infosBloc.iframe)
-				if (etherpadIdSource !== '') {
-					const etherpadIdDestination = 'pad-' + nId + '-' + randomBytes(8).toString('hex')
-					const urlCopie = etherpad + '/api/1.2.14/copyPad?apikey=' + etherpadApi + '&sourceID=' + etherpadIdSource + '&destinationID=' + etherpadIdDestination
-					const copieEtherpadReussie = await axios.get(urlCopie, { timeout: 5000 }).then(() => true).catch(() => false)
-					if (copieEtherpadReussie) {
-						infosBloc.iframe = etherpad + '/p/' + etherpadIdDestination
-						infosBloc.media = etherpad + '/p/' + etherpadIdDestination
-					}
-				}
+				Object.assign(infosBloc, await copierEtherpad(nId, infosBloc.iframe, infosBloc.media))
 				if (infosBloc.vignette && definirVignettePersonnalisee(infosBloc.vignette) === true) {
 					infosBloc.vignette = path.basename(infosBloc.vignette)
 				}
@@ -543,9 +531,10 @@ export default function enregistrerRoutesPads ({
 							bloc.vignette = path.basename(bloc.vignette)
 						}
 						const visibilite = bloc.visibilite || 'visible'
+						const { iframe, media } = await copierEtherpad(id, assainirIframe(bloc.iframe), bloc.media)
 						const blocId = 'bloc-id-' + Date.now() + randomBytes(8).toString('hex')
 						const pipelineBloc = db.multi()
-						pipelineBloc.HSET('pad-' + id + ':' + blocId, ['id', bloc.id, 'bloc', blocId, 'titre', bloc.titre, 'texte', assainirHTML(bloc.texte), 'media', bloc.media, 'alt', assainirTexteAlternatif(bloc.alt), 'iframe', assainirIframe(bloc.iframe), 'type', bloc.type, 'source', bloc.source, 'vignette', bloc.vignette, 'etiquettes', JSON.stringify(assainirEtiquettes(bloc.etiquettes)), 'date', date, 'identifiant', bloc.identifiant, 'commentaires', nombreCommentaires, 'evaluations', nombreEvaluations, 'colonne', bloc.colonne, 'visibilite', visibilite])
+						pipelineBloc.HSET('pad-' + id + ':' + blocId, ['id', bloc.id, 'bloc', blocId, 'titre', bloc.titre, 'texte', assainirHTML(bloc.texte), 'media', media, 'alt', assainirTexteAlternatif(bloc.alt), 'iframe', iframe, 'type', bloc.type, 'source', bloc.source, 'vignette', bloc.vignette, 'etiquettes', JSON.stringify(assainirEtiquettes(bloc.etiquettes)), 'date', date, 'identifiant', bloc.identifiant, 'commentaires', nombreCommentaires, 'evaluations', nombreEvaluations, 'colonne', bloc.colonne, 'visibilite', visibilite])
 						pipelineBloc.ZADD('blocs:' + id, [{ score: indexBloc, value: blocId }])
 						if (parametres.commentaires === true && Array.isArray(bloc.listeCommentaires)) {
 							bloc.listeCommentaires.forEach(commentaire => {

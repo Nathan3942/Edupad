@@ -661,12 +661,13 @@
 }
 
 #ajouter-lien button.supprimer {
+	color: #fff;
 	background: #c9372c;
 	margin-top: 1.5rem;
 }
 
 #ajouter-lien button.supprimer:hover {
-	background: #ff372d;
+	background: #a52a21;
 }
 
 #ajouter-lien .chargement {
@@ -688,11 +689,12 @@
 
 #media .supprimer {
 	margin-top: 15px;
+	color: #fff;
 	background: #c9372c;
 }
 
 #media .supprimer:hover {
-	background: #ff372d;
+	background: #a52a21;
 }
 
 #media .supprimer + .convertir {

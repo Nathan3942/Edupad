@@ -62,6 +62,7 @@ export default function enregistrerRoutesPads ({
 		supprimerPad,
 		verifierAdmin,
 		verifierAdminUtilisateur,
+		compterPadsCrees,
 		definirVignettePersonnalisee,
 		definirUrlFond,
 		copierFichiersPad,
@@ -117,7 +118,7 @@ export default function enregistrerRoutesPads ({
 			if (!donneesUtilisateur.hasOwnProperty('motdepasse')) return res.status(500).send('erreur_creation')
 			const motdepasseCorrect = comparerHash(req.session.motdepasse, donneesUtilisateur.motdepasse)
 			if (!motdepasseCorrect) return res.status(401).send('non_connecte')
-			const nombrePads = await db.SCARD('pads-crees:' + identifiant)
+			const nombrePads = await compterPadsCrees(identifiant)
 			if (!Number.isInteger(nombrePads)) return res.status(500).send('erreur_creation')
 			if (nombrePads >= limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 			const titre = req.body.titre
@@ -201,7 +202,7 @@ export default function enregistrerRoutesPads ({
 					if (!donneesUtilisateur.hasOwnProperty('motdepasse')) return res.status(500).send('erreur')
 					const motdepasseCorrect = comparerHash(req.session.motdepasse, donneesUtilisateur.motdepasse)
 					if (!motdepasseCorrect) return res.status(401).send('non_connecte')
-					const nombrePads = await db.SCARD('pads-crees:' + identifiant)
+					const nombrePads = await compterPadsCrees(identifiant)
 					if (!Number.isInteger(nombrePads)) return res.status(500).send('erreur')
 					if (nombrePads >= limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 				}
@@ -374,7 +375,7 @@ export default function enregistrerRoutesPads ({
 			if (!verifierIdentifiantPad(padSource)) return res.status(500).send('erreur_duplication')
 			const admin = await verifierAdminUtilisateur(padSource, identifiant, req.session.motdepasse)
 			if (!admin) return res.status(401).send('non_connecte')
-			const nombrePads = await db.SCARD('pads-crees:' + identifiant)
+			const nombrePads = await compterPadsCrees(identifiant)
 			if (!Number.isInteger(nombrePads)) return res.status(500).send('erreur_duplication')
 			if (nombrePads >= limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 			if (!await verifierEspaceDisque()) return res.status(507).send('erreur_espace_disque')
@@ -496,7 +497,7 @@ export default function enregistrerRoutesPads ({
 			let donneesUtilisateur = await db.HGETALL('utilisateurs:' + identifiant)
 			donneesUtilisateur = donneesUtilisateur ? { ...donneesUtilisateur } : {}
 			if (!donneesUtilisateur.hasOwnProperty('motdepasse') || !comparerHash(req.session.motdepasse, donneesUtilisateur.motdepasse)) return res.status(401).send('non_connecte')
-			const nombrePads = await db.SCARD('pads-crees:' + identifiant)
+			const nombrePads = await compterPadsCrees(identifiant)
 			if (!Number.isInteger(nombrePads)) return res.status(500).send('erreur_import')
 			if (nombrePads >= limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 			televerserTemp(req, res, async (err) => {
@@ -703,7 +704,7 @@ export default function enregistrerRoutesPads ({
 				if (utilisateurExiste === 0) return res.status(404).send('utilisateur_inexistant')
 				if (utilisateurExiste !== 1) return res.status(500).send('erreur')
 				if (!admin) {
-					const padsDestination = await db.SCARD('pads-crees:' + nouvelIdentifiant)
+					const padsDestination = await compterPadsCrees(nouvelIdentifiant)
 					if (!Number.isInteger(padsDestination)) return res.status(500).send('erreur')
 					if (padsDestination + 1 > limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 				}

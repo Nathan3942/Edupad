@@ -31,6 +31,7 @@ export default function enregistrerRoutesAdmin ({
 }) {
 	const {
 		recupererDonneesPadJSON,
+		compterPadsCrees,
 		definirVignettePersonnalisee,
 		definirParametresSupprimerS3,
 		supprimerFichierSansEchec,
@@ -225,7 +226,7 @@ export default function enregistrerRoutesAdmin ({
 				const padsCorbeille = await db.SMEMBERS('pads-supprimes:' + identifiant)
 				if (!padsCorbeille) return res.status(500).send('erreur')
 				if (!admin) {
-					const padsDestination = await db.SCARD('pads-crees:' + nouvelIdentifiant)
+					const padsDestination = await compterPadsCrees(nouvelIdentifiant)
 					if (!Number.isInteger(padsDestination)) return res.status(500).send('erreur')
 					if (padsDestination + pads.length > limitePadsParCompte) return res.status(403).json({ message: 'limite_atteinte', limite: limitePadsParCompte })
 				}

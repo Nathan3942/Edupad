@@ -287,6 +287,24 @@ export default function creerFonctions ({
 		}))
 	}
 
+	async function compterPadsCrees (identifiant) {
+		const pads = await db.SMEMBERS('pads-crees:' + identifiant)
+		if (!Array.isArray(pads)) return null
+		if (pads.length === 0) return 0
+		const orphelins = []
+		const existants = await Promise.all(pads.map(async (pad) => {
+			const padExiste = await db.EXISTS('pads:' + pad)
+			if (padExiste === 1) return true
+			if (padExiste === 0 && verifierIdentifiantPad(pad) && await fs.pathExists(path.join(__dirname, '..', '/static/pads/pad-' + pad + '.json'))) return true
+			if (padExiste === 0) orphelins.push(pad.toString())
+			return false
+		}))
+		if (orphelins.length > 0) {
+			await db.SREM('pads-crees:' + identifiant, orphelins)
+		}
+		return existants.filter(Boolean).length
+	}
+
 	async function recupererDonneesAuteur (identifiant) {
 		const recupererDonnees = async (cleRedis) => {
 			const pads = await db.SMEMBERS(cleRedis)
@@ -1892,6 +1910,7 @@ export default function creerFonctions ({
 		ajouterPadDansDb,
 		recupererDonneesUtilisateur,
 		recupererDonneesAuteur,
+		compterPadsCrees,
 		recupererDonneesPad,
 		recupererDonneesPadProtege,
 		recupererNomUtilisateur,

@@ -80,7 +80,7 @@ async function render (pageContext) {
 				<script src="/js/flex-images.js"></script>
 				<script src="/js/panzoom.js"></script>
 				<script src="/js/recordrtc.js"></script>
-				<script src="/js/pell.js"></script>
+				<script src="/js/pell.js?v=1792775920225"></script>
 			</body>
 		</html>`
 	return {

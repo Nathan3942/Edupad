@@ -10,6 +10,7 @@ import 'dayjs/locale/fr'
 import 'dayjs/locale/hr'
 import 'dayjs/locale/it'
 import 'dayjs/locale/de'
+import 'dayjs/locale/eu'
 import localizedFormat from 'dayjs/plugin/localizedFormat'
 import relativeTime from 'dayjs/plugin/relativeTime'
 dayjs.extend(localizedFormat)
@@ -81,6 +82,9 @@ function createPageApp (pageContext) {
 			break
 		case 'it':
 			dateFormattee = dayjs(new Date(date)).locale('it').format('L') + ' alle ' + dayjs(new Date(date)).locale('it').format('LT')
+			break
+		case 'eu':
+			dateFormattee = dayjs(new Date(date)).locale('eu').format('L') + ' - ' + dayjs(new Date(date)).locale('eu').format('LT')
 			break
 		case 'de':
 			dateFormattee = dayjs(new Date(date)).locale('de').format('L') + ' um ' + dayjs(new Date(date)).locale('de').format('LT')

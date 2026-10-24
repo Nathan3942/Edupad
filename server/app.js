@@ -53,7 +53,7 @@ async function demarrerServeur () {
 	}
 	const hoteWs = hote.replace(/^https:\/\//, 'wss://').replace(/^http:\/\//, 'ws://')
 	const hoteTeleversement = process.env.UPLOAD_HOST || hote
-	const langues = ['fr', 'es', 'it', 'de', 'en', 'hr']
+	const langues = ['fr', 'es', 'it', 'de', 'en', 'hr', 'eu']
 	let langueParDefaut = 'fr'
 	if (process.env.VITE_DEFAULT_LANGUAGE && langues.includes(process.env.VITE_DEFAULT_LANGUAGE)) {
 		langueParDefaut = process.env.VITE_DEFAULT_LANGUAGE

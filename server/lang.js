@@ -154,6 +154,32 @@ const t = {
 		emailReinitialisationTexte: '<p>È stata richiesta la reimpostazione della password per l\'account Digipad con il nome utente: <strong>{identifiant}</strong></p><p>Fai clic su questo link per scegliere una nuova password: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Questo link è valido per un\'ora e può essere utilizzato una sola volta.</p><p>Ignora questo messaggio se non hai effettuato tu questa richiesta, la tua password attuale resta invariata.</p><p>La Digitale</p>',
 		emailIdentifiantSujet: 'Nome utente Digipad',
 		emailIdentifiantTexte: '<p>Ecco il nome utente associato al tuo account Digipad: <strong>{identifiant}</strong></p>'
+	},
+	eu: {
+		fermer: 'Itxi',
+		afficherDansVisionneuse: 'Erakutsi ikustailean',
+		ouvrirDocumentNouvelOnglet: 'Ireki dokumentua fitxa berri batean',
+		telecharger: 'Deskargatu',
+		ouvrirLienNouvelOnglet: 'Ireki esteka fitxa berri batean',
+		plier: 'Tolestu/zabaldu',
+		normaliser: 'Normalizatu',
+		maximiser: 'Maximizatu',
+		etoiles: 'izar',
+		etoile: 'izar',
+		evaluations: 'ebaluazio',
+		afficherCommentaires: 'Erakutsi iruzkinak',
+		informationsCapsule: 'Kapsularen informazioa',
+		capsuleSansTitre: 'Izenbururik gabeko kapsula',
+		par: 'egilea:',
+		fluxRSS: 'Pad-aren RSS jarioa',
+		emailActivationSujet: 'Digipad kontua aktibatzea',
+		emailActivationTexte: '<p>Digipad kontu bat sortu duzu, identifikatzaile honekin: <strong>{identifiant}</strong></p><p>Egin klik esteka honetan zure kontua aktibatzeko: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Ez egin kasurik mezu honi zuk ez baduzu kontu hau sortu.</p><p>La Digitale</p>',
+		emailNouveauCompteSujet: 'Digipad kontu berria',
+		emailNouveauCompteTexte: '<p>Digipad kontu bat sortu duzu, identifikatzaile honekin: <strong>{identifiant}</strong></p><p>Gorde ondo identifikatzaile hau, zure kontuan saioa hasteko beharrezkoa da.</p><p>La Digitale</p>',
+		emailReinitialisationSujet: 'Digipad pasahitza berrezartzea',
+		emailReinitialisationTexte: '<p>Pasahitza berrezartzeko eskaera bat egin da identifikatzaile hau duen Digipad konturako: <strong>{identifiant}</strong></p><p>Egin klik esteka honetan pasahitz berri bat aukeratzeko: <a href="{lien}" target="_blank">{lien}</a>.</p><p>Esteka honek ordubeteko balioa du eta behin bakarrik erabil daiteke.</p><p>Ez egin kasurik mezu honi zuk ez baduzu eskaera hau egin; zure egungo pasahitzak bere horretan jarraituko du.</p><p>La Digitale</p>',
+		emailIdentifiantSujet: 'Digipad identifikatzailea',
+		emailIdentifiantTexte: '<p>Hona hemen zure Digipad kontuari lotutako identifikatzailea: <strong>{identifiant}</strong></p>'
 	}
 }
 

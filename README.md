@@ -330,3 +330,5 @@ Traduction en espagnol par [Fernando S. Delgado Trujillo](https://gitlab.com/fer
 Traduction en croate par [Ksenija Lekić](https://gitlab.com/Ksenija66L)
 
 Traduction en allemand par Alexander Weller (ZUM.de)
+
+Traduction en basque par [Eder Etxebarria](https://translate.codeberg.org/user/eder@betxepare.eus/)

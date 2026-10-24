@@ -4,6 +4,7 @@ import fr from './fr.json'
 import hr from './hr.json'
 import it from './it.json'
 import de from './de.json'
+import eu from './eu.json'
 
 export default {
 	en,
@@ -11,5 +12,6 @@ export default {
 	fr,
 	hr,
 	it,
-	de
+	de,
+	eu
 }

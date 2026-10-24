@@ -8,6 +8,7 @@ import 'dayjs/locale/fr.js'
 import 'dayjs/locale/de.js'
 import 'dayjs/locale/hr.js'
 import 'dayjs/locale/it.js'
+import 'dayjs/locale/eu.js'
 import localizedFormat from 'dayjs/plugin/localizedFormat.js'
 import { promises as dnsPromises } from 'dns'
 import { URL } from 'url'
@@ -795,6 +796,13 @@ function formaterDate (donnees, langue) {
 			dateFormattee = 'Creazione attivata ' + dayjs(new Date(donnees.date)).locale('it').format('L') + ' alle ' + dayjs(new Date(donnees.date)).locale('it').format('LT') + ' di ' + donnees.nom + '. Modifica attivata ' + dayjs(new Date(donnees.modifie)).locale('it').format('L') + ' alle ' + dayjs(new Date(donnees.modifie)).locale('it').format('LT') + '.'
 		} else {
 			dateFormattee = 'Creazione attivata ' + dayjs(new Date(donnees.date)).locale('it').format('L') + ' alle ' + dayjs(new Date(donnees.date)).locale('it').format('LT') + ' di ' + donnees.nom + '.'
+		}
+		break
+	case 'eu':
+		if (donnees.hasOwnProperty('modifie')) {
+			dateFormattee = 'Sortua: ' + dayjs(new Date(donnees.date)).locale('eu').format('L') + ' - ' + dayjs(new Date(donnees.date)).locale('eu').format('LT') + ' (' + donnees.nom + '). Aldatua: ' + dayjs(new Date(donnees.modifie)).locale('eu').format('L') + ' - ' + dayjs(new Date(donnees.modifie)).locale('eu').format('LT') + '.'
+		} else {
+			dateFormattee = 'Sortua: ' + dayjs(new Date(donnees.date)).locale('eu').format('L') + ' - ' + dayjs(new Date(donnees.date)).locale('eu').format('LT') + ' (' + donnees.nom + ').'
 		}
 		break
 	case 'de':

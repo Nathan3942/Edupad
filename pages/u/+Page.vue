@@ -1,5 +1,6 @@
 <template>
 	<div id="page" v-if="identifiant !== '' && statut === 'utilisateur'">
+		<a href="#contenu" class="lien-evitement" @click.prevent="allerAuContenu">{{ $t('allerAuContenuPrincipal') }}</a>
 		<header>
 			<span id="conteneur-logo">
 				<span id="logo" />
@@ -8,27 +9,48 @@
 		</header>
 		<div class="lecteur-ecran" aria-live="polite">{{ annonce }}</div>
 
-		<nav id="nav">
-			<button type="button" id="compte" :disabled="disabled" :title="$t('parametresCompte')" :aria-label="$t('parametresCompte')" @click="gererMenu"><i class="material-icons" aria-hidden="true">account_circle</i></button>
-			<button type="button" id="deconnexion" :disabled="disabled" :title="$t('deconnexion')" :aria-label="$t('deconnexion')" @click="deconnexion"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+		<nav id="nav" :aria-label="$t('menuCompte')">
+			<ul>
+				<li>
+					<button type="button" id="compte" :disabled="disabled" :title="$t('parametresCompte')" :aria-label="$t('parametresCompte')" @click="gererMenu"><i class="material-icons" aria-hidden="true">account_circle</i></button>
+				</li>
+				<li>
+					<button type="button" id="deconnexion" :disabled="disabled" :title="$t('deconnexion')" :aria-label="$t('deconnexion')" @click="deconnexion"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+				</li>
+			</ul>
 		</nav>
 
 		<div id="menu-utilisateur" class="menu gauche" v-if="menu" role="dialog" aria-modal="true" :aria-label="$t('parametresCompte')" :inert="menuInerte || null">
 			<div class="en-tete">
-				<span class="titre">{{ $t('parametresCompte') }}</span>
+				<h2 class="titre">{{ $t('parametresCompte') }}</h2>
 				<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenu"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="contenu ascenseur">
 				<div class="conteneur" role="group" aria-labelledby="libelle-langue">
 					<label id="libelle-langue">{{ $t('langue') }}</label>
-					<div id="langues">
-						<button type="button" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
-						<button type="button" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
-						<button type="button" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
-						<button type="button" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
-						<button type="button" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
-						<button type="button" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
-					</div>
+					<ul id="langues">
+						<li>
+							<button type="button" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
+						</li>
+						<li>
+							<button type="button" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
+						</li>
+						<li>
+							<button type="button" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
+						</li>
+						<li>
+							<button type="button" title="Euskaraz" aria-label="EU, Euskaraz" lang="eu" :aria-pressed="langue === 'eu' ? 'true' : 'false'" :class="{'selectionne': langue === 'eu'}" @click="modifierLangue('eu')">EU</button>
+						</li>
+						<li>
+							<button type="button" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
+						</li>
+						<li>
+							<button type="button" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
+						</li>
+						<li>
+							<button type="button" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
+						</li>
+					</ul>
 				</div>
 				<div class="conteneur">
 					<label for="identifiant">{{ $t('identifiant') }}</label>
@@ -57,232 +79,234 @@
 			</div>
 		</div>
 
-		<div id="onglets" class="ascenseur" role="group" :aria-label="$t('onglets')">
-			<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-crees'}" :aria-pressed="onglet === 'pads-crees' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsCrees'), cible: padsCrees.length })" @click="modifierOnglet('pads-crees')">
-				<span>{{ $t('padsCrees') }}</span>
-				<span class="badge" aria-hidden="true">{{ padsCrees.length }}</span>
-			</button>
-			<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-rejoints'}" :aria-pressed="onglet === 'pads-rejoints' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsRejoints'), cible: padsRejoints.length })" @click="modifierOnglet('pads-rejoints')">
-				<span>{{ $t('padsRejoints') }}</span>
-				<span class="badge" aria-hidden="true">{{ padsRejoints.length }}</span>
-			</button>
-			<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-admins'}" :aria-pressed="onglet === 'pads-admins' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsAdmins'), cible: padsAdmins.length })" @click="modifierOnglet('pads-admins')">
-				<span>{{ $t('padsAdmins') }}</span>
-				<span class="badge" aria-hidden="true">{{ padsAdmins.length }}</span>
-			</button>
-			<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-favoris'}" :aria-pressed="onglet === 'pads-favoris' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('favoris'), cible: padsFavoris.length })" @click="modifierOnglet('pads-favoris')">
-				<span>{{ $t('favoris') }}</span>
-				<span class="badge" aria-hidden="true">{{ padsFavoris.length }}</span>
-			</button>
-			<div class="conteneur-onglet" v-for="(item, indexItem) in dossiers" :key="'dossier_' + indexItem">
-				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === item.id}" :aria-pressed="onglet === item.id ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: item.nom, cible: item.pads.length })" @click="modifierOnglet(item.id)" @dragover="gererDrag" @dragcenter="gererDrag" @drop="glisserDeplacerPad($event, item.id)">
-					<span>{{ item.nom }}</span>
-					<span class="badge" aria-hidden="true">{{ item.pads.length }}</span>
+		<div id="contenu" tabindex="-1">
+			<div id="onglets" class="ascenseur" role="group" :aria-label="$t('onglets')">
+				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-crees'}" :aria-pressed="onglet === 'pads-crees' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsCrees'), cible: padsCrees.length })" @click="modifierOnglet('pads-crees')">
+					<span>{{ $t('padsCrees') }}</span>
+					<span class="badge" aria-hidden="true">{{ padsCrees.length }}</span>
 				</button>
-				<div class="menu-dossier">
-					<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('modifierDossier'), cible: item.nom })" :aria-label="$t('libelleCible', { action: $t('modifierDossier'), cible: item.nom })" @click="afficherModaleModifierDossier($event, item.id)"><i class="material-icons" aria-hidden="true">edit</i></button>
-					<button type="button" class="bouton supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerDossier'), cible: item.nom })" :aria-label="$t('libelleCible', { action: $t('supprimerDossier'), cible: item.nom })" @click="afficherModaleConfirmation($event, item.id, 'supprimer-dossier')"><i class="material-icons" aria-hidden="true">delete</i></button>
+				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-rejoints'}" :aria-pressed="onglet === 'pads-rejoints' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsRejoints'), cible: padsRejoints.length })" @click="modifierOnglet('pads-rejoints')">
+					<span>{{ $t('padsRejoints') }}</span>
+					<span class="badge" aria-hidden="true">{{ padsRejoints.length }}</span>
+				</button>
+				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-admins'}" :aria-pressed="onglet === 'pads-admins' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('padsAdmins'), cible: padsAdmins.length })" @click="modifierOnglet('pads-admins')">
+					<span>{{ $t('padsAdmins') }}</span>
+					<span class="badge" aria-hidden="true">{{ padsAdmins.length }}</span>
+				</button>
+				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-favoris'}" :aria-pressed="onglet === 'pads-favoris' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('favoris'), cible: padsFavoris.length })" @click="modifierOnglet('pads-favoris')">
+					<span>{{ $t('favoris') }}</span>
+					<span class="badge" aria-hidden="true">{{ padsFavoris.length }}</span>
+				</button>
+				<div class="conteneur-onglet" v-for="(item, indexItem) in dossiers" :key="'dossier_' + indexItem">
+					<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === item.id}" :aria-pressed="onglet === item.id ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: item.nom, cible: item.pads.length })" @click="modifierOnglet(item.id)" @dragover="gererDrag" @dragcenter="gererDrag" @drop="glisserDeplacerPad($event, item.id)">
+						<span>{{ item.nom }}</span>
+						<span class="badge" aria-hidden="true">{{ item.pads.length }}</span>
+					</button>
+					<div class="menu-dossier">
+						<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('modifierDossier'), cible: item.nom })" :aria-label="$t('libelleCible', { action: $t('modifierDossier'), cible: item.nom })" @click="afficherModaleModifierDossier($event, item.id)"><i class="material-icons" aria-hidden="true">edit</i></button>
+						<button type="button" class="bouton supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerDossier'), cible: item.nom })" :aria-label="$t('libelleCible', { action: $t('supprimerDossier'), cible: item.nom })" @click="afficherModaleConfirmation($event, item.id, 'supprimer-dossier')"><i class="material-icons" aria-hidden="true">delete</i></button>
+					</div>
 				</div>
+				<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-corbeille'}" :aria-pressed="onglet === 'pads-corbeille' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('corbeille'), cible: padsCorbeille.length })" @click="modifierOnglet('pads-corbeille')">
+					<span>{{ $t('corbeille') }}</span>
+					<span class="badge" aria-hidden="true">{{ padsCorbeille.length }}</span>
+				</button>
+				<button type="button" class="bouton-ajouter" :disabled="disabled" @click="afficherModaleAjouterDossier">{{ $t('ajouterDossier') }}</button>
 			</div>
-			<button type="button" class="onglet" :disabled="disabled" :class="{'actif': onglet === 'pads-corbeille'}" :aria-pressed="onglet === 'pads-corbeille' ? 'true' : 'false'" :aria-label="$t('libelleCible', { action: $t('corbeille'), cible: padsCorbeille.length })" @click="modifierOnglet('pads-corbeille')">
-				<span>{{ $t('corbeille') }}</span>
-				<span class="badge" aria-hidden="true">{{ padsCorbeille.length }}</span>
-			</button>
-			<button type="button" class="bouton-ajouter" :disabled="disabled" @click="afficherModaleAjouterDossier">{{ $t('ajouterDossier') }}</button>
-		</div>
 
-		<div id="pads" class="ascenseur" :class="affichage">
-			<div class="section">
-				<div id="boutons">
-					<button type="button" id="bouton-creer" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleCreerPad">{{ $t('creerPad') }}</button>
-					<button type="button" id="bouton-importer" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleImporterPad">{{ $t('importerPad') }}</button>
-					<button type="button" id="bouton-ajouter" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleAjouterPad" v-if="creationPadSansCompte === 1">{{ $t('ajouterPad') }}</button>
-				</div>
-				<div id="afficher">
-					<div class="rechercher" role="search" :aria-label="$t('rechercher')">
-						<label for="champ-rechercher" :title="$t('rechercher')"><i class="material-icons" aria-hidden="true">search</i></label>
-						<input id="champ-rechercher" :aria-label="$t('rechercher')" type="search" :value="requete" :disabled="disabled" :placeholder="$t('rechercher')" @input="requete = $event.target.value">
+			<div id="pads" class="ascenseur" :class="affichage">
+				<div class="section">
+					<div id="boutons">
+						<button type="button" id="bouton-creer" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleCreerPad">{{ $t('creerPad') }}</button>
+						<button type="button" id="bouton-importer" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleImporterPad">{{ $t('importerPad') }}</button>
+						<button type="button" id="bouton-ajouter" :disabled="disabled" :class="{'desactive': padsCrees.length >= limite}" @click="afficherModaleAjouterPad" v-if="creationPadSansCompte === 1">{{ $t('ajouterPad') }}</button>
 					</div>
-					<div class="classer">
-						<label for="champ-classer" :title="$t('classer')"><i class="material-icons" aria-hidden="true">sort</i></label>
-						<select id="champ-classer" :aria-label="$t('classer')" :disabled="disabled" @change="modifierClassement($event.target.value)">
-							<option value="date-asc" :selected="classement === 'date-asc'">{{ $t('dateAsc') }}</option>
-							<option value="date-desc" :selected="classement === 'date-desc'">{{ $t('dateDesc') }}</option>
-							<option value="alpha-asc" :selected="classement === 'alpha-asc'">{{ $t('alphaAsc') }}</option>
-							<option value="alpha-desc" :selected="classement === 'alpha-desc'">{{ $t('alphaDesc') }}</option>
-						</select>
-					</div>
-					<div class="afficher">
-						<button type="button" :disabled="disabled" :title="$t('affichageListe')" :aria-label="$t('affichageListe')" :aria-pressed="affichage === 'liste' ? 'true' : 'false'" @click="modifierAffichage('liste')"><i class="material-icons" aria-hidden="true">view_list</i></button>
-						<button type="button" :disabled="disabled" :title="$t('affichageMosaique')" :aria-label="$t('affichageMosaique')" :aria-pressed="affichage === 'mosaique' ? 'true' : 'false'" @click="modifierAffichage('mosaique')"><i class="material-icons" aria-hidden="true">view_module</i></button>
-					</div>
-				</div>
-				<div id="actions-dossier" v-if="onglet !== 'pads-crees' && onglet !== 'pads-rejoints' && onglet !== 'pads-admins' && onglet !== 'pads-favoris' && onglet !== 'pads-corbeille'">
-					<div class="conteneur" role="group" aria-labelledby="libelle-actionsDossier">
-						<label id="libelle-actionsDossier">{{ $t('actionsDossier') }}</label>
-						<button type="button" class="bouton" :disabled="disabled" :title="$t('modifierDossier')" :aria-label="$t('modifierDossier')" @click="afficherModaleModifierDossier($event, onglet)"><i class="material-icons" aria-hidden="true">edit</i></button>
-						<button type="button" class="bouton supprimer" :disabled="disabled" :title="$t('supprimerDossier')" :aria-label="$t('supprimerDossier')" @click="afficherModaleConfirmation($event, onglet, 'supprimer-dossier')"><i class="material-icons" aria-hidden="true">delete</i></button>
-					</div>
-				</div>
-				<div id="actions-corbeille" v-else-if="onglet === 'pads-corbeille'">
-					<button type="button" :disabled="disabled || padsCorbeille.length === 0" @click="afficherModaleConfirmation($event, '', 'vider-corbeille')">{{ $t('viderCorbeille') }}</button>
-				</div>
-				<div class="pads" v-if="pads.length > 0 && requete === ''">
-					<template v-for="pad in pads" :key="'pad_' + pad.id">
-						<div :id="'pad-' + pad.id" class="pad liste" v-if="affichage === 'liste'">
-							<a class="fond" tabindex="-1" aria-hidden="true" :href="'/p/' + pad.id + '/' + pad.token" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)">
-								<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
-							</a>
-							<a class="meta" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
-								<span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>
-								<span class="titre">{{ pad.titre }}</span>
-								<span class="lecteur-ecran" v-if="pad.acces === 'prive'">, {{ $t('prive') }}</span>
-								<span class="dossier" v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</span>
-								<span class="date">&nbsp;-&nbsp;{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
-								<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
-								<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
-								<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
-								<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
-							</a>
-							<div class="actions" v-if="pad.identifiant === identifiant">
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
-								<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
-								<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
-								<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
-								<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
-							</div>
-							<div class="actions" v-else>
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
-								<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
-							</div>
+					<div id="afficher">
+						<div class="rechercher" role="search" :aria-label="$t('rechercher')">
+							<label for="champ-rechercher" :title="$t('rechercher')"><i class="material-icons" aria-hidden="true">search</i></label>
+							<input id="champ-rechercher" :aria-label="$t('rechercher')" type="search" :value="requete" :disabled="disabled" :placeholder="$t('rechercher')" @input="requete = $event.target.value">
 						</div>
-
-						<div :id="'pad-' + pad.id" class="pad mosaique" v-else>
-							<a class="conteneur" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
-								<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
-								<div class="meta">
-									<span class="titre"><span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>{{ pad.titre }} <small v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</small></span>
-									<span class="date">{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
+						<div class="classer">
+							<label for="champ-classer" :title="$t('classer')"><i class="material-icons" aria-hidden="true">sort</i></label>
+							<select id="champ-classer" :aria-label="$t('classer')" :disabled="disabled" @change="modifierClassement($event.target.value)">
+								<option value="date-asc" :selected="classement === 'date-asc'">{{ $t('dateAsc') }}</option>
+								<option value="date-desc" :selected="classement === 'date-desc'">{{ $t('dateDesc') }}</option>
+								<option value="alpha-asc" :selected="classement === 'alpha-asc'">{{ $t('alphaAsc') }}</option>
+								<option value="alpha-desc" :selected="classement === 'alpha-desc'">{{ $t('alphaDesc') }}</option>
+							</select>
+						</div>
+						<div class="afficher">
+							<button type="button" :disabled="disabled" :title="$t('affichageListe')" :aria-label="$t('affichageListe')" :aria-pressed="affichage === 'liste' ? 'true' : 'false'" @click="modifierAffichage('liste')"><i class="material-icons" aria-hidden="true">view_list</i></button>
+							<button type="button" :disabled="disabled" :title="$t('affichageMosaique')" :aria-label="$t('affichageMosaique')" :aria-pressed="affichage === 'mosaique' ? 'true' : 'false'" @click="modifierAffichage('mosaique')"><i class="material-icons" aria-hidden="true">view_module</i></button>
+						</div>
+					</div>
+					<div id="actions-dossier" v-if="onglet !== 'pads-crees' && onglet !== 'pads-rejoints' && onglet !== 'pads-admins' && onglet !== 'pads-favoris' && onglet !== 'pads-corbeille'">
+						<div class="conteneur" role="group" aria-labelledby="libelle-actionsDossier">
+							<label id="libelle-actionsDossier">{{ $t('actionsDossier') }}</label>
+							<button type="button" class="bouton" :disabled="disabled" :title="$t('modifierDossier')" :aria-label="$t('modifierDossier')" @click="afficherModaleModifierDossier($event, onglet)"><i class="material-icons" aria-hidden="true">edit</i></button>
+							<button type="button" class="bouton supprimer" :disabled="disabled" :title="$t('supprimerDossier')" :aria-label="$t('supprimerDossier')" @click="afficherModaleConfirmation($event, onglet, 'supprimer-dossier')"><i class="material-icons" aria-hidden="true">delete</i></button>
+						</div>
+					</div>
+					<div id="actions-corbeille" v-else-if="onglet === 'pads-corbeille'">
+						<button type="button" :disabled="disabled || padsCorbeille.length === 0" @click="afficherModaleConfirmation($event, '', 'vider-corbeille')">{{ $t('viderCorbeille') }}</button>
+					</div>
+					<div class="pads" v-if="pads.length > 0 && requete === ''">
+						<template v-for="pad in pads" :key="'pad_' + pad.id">
+							<div :id="'pad-' + pad.id" class="pad liste" v-if="affichage === 'liste'">
+								<a class="fond" tabindex="-1" aria-hidden="true" :href="'/p/' + pad.id + '/' + pad.token" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)">
+									<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
+								</a>
+								<a class="meta" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
+									<span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>
+									<span class="titre">{{ pad.titre }}</span>
+									<span class="lecteur-ecran" v-if="pad.acces === 'prive'">, {{ $t('prive') }}</span>
+									<span class="dossier" v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</span>
+									<span class="date">&nbsp;-&nbsp;{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
 									<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
 									<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
 									<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
 									<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
+								</a>
+								<div class="actions" v-if="pad.identifiant === identifiant">
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
+									<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
+									<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
+									<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
+									<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
 								</div>
-							</a>
-							<div class="actions" v-if="pad.identifiant === identifiant">
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
-								<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
-								<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
-								<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
-								<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
+								<div class="actions" v-else>
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
+									<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
+								</div>
 							</div>
-							<div class="actions" v-else>
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
-								<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
-							</div>
-						</div>
-					</template>
-				</div>
-				<div class="vide" v-else-if="pads.length === 0 && requete === ''">
-					<span v-if="onglet === 'pads-crees'">{{ $t('aucunPadCree') }}</span>
-					<span v-else-if="onglet === 'pads-rejoints'">{{ $t('aucunPadRejoint') }}</span>
-					<span v-else-if="onglet === 'pads-favoris'">{{ $t('aucunFavori') }}</span>
-					<span v-else>{{ $t('aucunPadDossier') }}</span>
-				</div>
-				<div class="pads" v-else-if="resultats.length > 0 && requete !== ''">
-					<template v-for="pad in resultats" :key="'resultats_' + pad.id">
-						<div :id="'pad-' + pad.id" class="pad liste" v-if="affichage === 'liste'">
-							<a class="fond" tabindex="-1" aria-hidden="true" :href="'/p/' + pad.id + '/' + pad.token" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)">
-								<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
-							</a>
-							<a class="meta" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
-								<span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>
-								<span class="titre">{{ pad.titre }}</span>
-								<span class="lecteur-ecran" v-if="pad.acces === 'prive'">, {{ $t('prive') }}</span>
-								<span class="dossier" v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</span>
-								<span class="date">&nbsp;-&nbsp;{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
-								<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
-								<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
-								<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
-								<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
-							</a>
-							<div class="actions" v-if="pad.identifiant === identifiant">
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
-								<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
-								<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
-								<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
-								<button type="button" class="restaurer" :disabled="disabled"  :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
-							</div>
-							<div class="actions" v-else>
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
-								<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
-							</div>
-						</div>
 
-						<div :id="'pad-' + pad.id" class="pad mosaique" v-else>
-							<a class="conteneur" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
-								<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
-								<div class="meta">
-									<span class="titre"><span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>{{ pad.titre }} <small v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</small></span>
-									<span class="date">{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
+							<div :id="'pad-' + pad.id" class="pad mosaique" v-else>
+								<a class="conteneur" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
+									<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
+									<div class="meta">
+										<span class="titre"><span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>{{ pad.titre }} <small v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</small></span>
+										<span class="date">{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
+										<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
+										<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
+										<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
+										<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
+									</div>
+								</a>
+								<div class="actions" v-if="pad.identifiant === identifiant">
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
+									<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
+									<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
+									<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
+									<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
+								</div>
+								<div class="actions" v-else>
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
+									<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
+								</div>
+							</div>
+						</template>
+					</div>
+					<div class="vide" v-else-if="pads.length === 0 && requete === ''">
+						<span v-if="onglet === 'pads-crees'">{{ $t('aucunPadCree') }}</span>
+						<span v-else-if="onglet === 'pads-rejoints'">{{ $t('aucunPadRejoint') }}</span>
+						<span v-else-if="onglet === 'pads-favoris'">{{ $t('aucunFavori') }}</span>
+						<span v-else>{{ $t('aucunPadDossier') }}</span>
+					</div>
+					<div class="pads" v-else-if="resultats.length > 0 && requete !== ''">
+						<template v-for="pad in resultats" :key="'resultats_' + pad.id">
+							<div :id="'pad-' + pad.id" class="pad liste" v-if="affichage === 'liste'">
+								<a class="fond" tabindex="-1" aria-hidden="true" :href="'/p/' + pad.id + '/' + pad.token" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)">
+									<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
+								</a>
+								<a class="meta" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
+									<span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>
+									<span class="titre">{{ pad.titre }}</span>
+									<span class="lecteur-ecran" v-if="pad.acces === 'prive'">, {{ $t('prive') }}</span>
+									<span class="dossier" v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</span>
+									<span class="date">&nbsp;-&nbsp;{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
 									<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
 									<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
 									<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
 									<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
+								</a>
+								<div class="actions" v-if="pad.identifiant === identifiant">
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
+									<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
+									<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
+									<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
+									<button type="button" class="restaurer" :disabled="disabled"  :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
 								</div>
-							</a>
-							<div class="actions" v-if="pad.identifiant === identifiant">
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
-								<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
-								<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
-								<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
-								<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
+								<div class="actions" v-else>
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
+									<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
+								</div>
 							</div>
-							<div class="actions" v-else>
-								<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
-								<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
-								<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
-								<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
-								<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
+
+							<div :id="'pad-' + pad.id" class="pad mosaique" v-else>
+								<a class="conteneur" :class="{'fond-personnalise': !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#'}" :style="definirFond(pad)" :href="'/p/' + pad.id + '/' + pad.token" @dragstart="definirIdPad($event, pad.id)">
+									<span class="prive" :title="$t('prive')" v-if="pad.acces === 'prive'"><i class="material-icons" aria-hidden="true">lock</i><span class="lecteur-ecran">{{ $t('prive') }}</span></span>
+									<div class="meta">
+										<span class="titre"><span class="mise-a-jour" v-if="pad.hasOwnProperty('notification') && pad.notification.includes(identifiant)"><span class="lecteur-ecran">{{ $t('nouvelleActivite') }},</span></span>{{ pad.titre }} <small v-if="verifierDossierPad(pad.id) && (onglet === 'pads-crees' || onglet === 'pads-rejoints' || onglet === 'pads-admins' || onglet === 'pads-favoris')"> (<span aria-hidden="true">📁</span><span class="lecteur-ecran">{{ $t('dossier') }}</span> {{ verifierTitreDossier(pad.id) }})</small></span>
+										<span class="date">{{ $t('creeLe') }} {{ $formaterDate(pad.date, langue) }}</span>
+										<span class="auteur" v-if="pad.identifiant !== identifiant">&nbsp;{{ $t('par') }} {{ pad.identifiant }}</span>
+										<span class="vues" v-if="pad.hasOwnProperty('vues') && pad.vues > 1"> - {{ pad.vues }} {{ $t('vues') }}</span>
+										<span class="vues" v-else-if="pad.hasOwnProperty('vues') && pad.vues < 2"> - {{ pad.vues }} {{ $t('vue') }}</span>
+										<span class="vues" v-else-if="!pad.hasOwnProperty('vues')"> - 0 {{ $t('vue') }}</span>
+									</div>
+								</a>
+								<div class="actions" v-if="pad.identifiant === identifiant">
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else-if="favoris.includes(pad.id) && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0 && onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="dupliquer" :disabled="disabled" :title="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('dupliquerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'dupliquer')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">content_copy</i></button>
+									<button type="button" class="exporter" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadArchive'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">get_app</i></button>
+									<button type="button" class="exporter-web" :disabled="disabled" :title="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('exporterPadWeb'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'exporter-web')" v-if="onglet !== 'pads-corbeille'"><i class="material-icons" aria-hidden="true">web</i></button>
+									<button type="button" class="transferer" :disabled="disabled" :title="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('transfererProprietePad'), cible: pad.titre })" @click="afficherModaleTransferer(pad.id)" v-if="onglet !== 'pads-corbeille' && pad.transfertPropriete === 'active'"><i class="material-icons" aria-hidden="true">swap_horiz</i></button>
+									<button type="button" class="restaurer" :disabled="disabled" :title="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('restaurer'), cible: pad.titre })" @click="restaurerPad(pad)" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="onglet === 'pads-corbeille'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('mettreCorbeille'), cible: pad.titre })" @click="mettrePadCorbeille(pad)" v-else><i class="material-icons" aria-hidden="true">delete</i></button>
+								</div>
+								<div class="actions" v-else>
+									<button type="button" class="ajouter-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterFavori'), cible: pad.titre })" @click="ajouterFavori(pad)" v-if="!favoris.includes(pad.id)"><i class="material-icons" aria-hidden="true">star_outline</i></button>
+									<button type="button" class="supprimer-favori" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerFavori'), cible: pad.titre })" @click="supprimerFavori(pad.id)" v-else><i class="material-icons" aria-hidden="true">star</i></button>
+									<button type="button" class="deplacer" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('ajouterDansDossier'), cible: pad.titre })" @click="afficherModaleDeplacerPad(pad.id)" :class="{'actif': verifierDossierPad(pad.id)}" v-if="dossiers.length > 0"><i class="material-icons" aria-hidden="true">drive_file_move</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('supprimerPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer')" v-if="definirTypePad(pad.id) === 'pad-rejoint'"><i class="material-icons" aria-hidden="true">delete</i></button>
+									<button type="button" class="supprimer" :disabled="disabled" :title="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" :aria-label="$t('libelleCible', { action: $t('quitterPad'), cible: pad.titre })" @click="afficherModaleConfirmation($event, pad.id, 'supprimer-admin')" v-else-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">logout</i></button>
+									<span class="admin" role="img" :title="$t('admin')" :aria-label="$t('admin')" v-if="definirTypePad(pad.id) === 'pad-admin'"><i class="material-icons" aria-hidden="true">admin_panel_settings</i></span>
+								</div>
 							</div>
-						</div>
-					</template>
-				</div>
-				<div class="vide" v-else-if="resultats.length === 0 && requete !== ''">
-					{{ $t('aucunResultat') }}
+						</template>
+					</div>
+					<div class="vide" v-else-if="resultats.length === 0 && requete !== ''">
+						{{ $t('aucunResultat') }}
+					</div>
 				</div>
 			</div>
 		</div>
@@ -290,7 +314,7 @@
 		<div class="conteneur-modale" v-if="modale === 'mot-de-passe'">
 			<div id="modale-motdepasse" class="modale" role="dialog" aria-modal="true" :aria-label="$t('modifierMotDePasse')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('modifierMotDePasse') }}</span>
+					<h2 class="titre">{{ $t('modifierMotDePasse') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleMotDePasse"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -312,7 +336,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'email'">
 			<div id="modale-email" class="modale" role="dialog" aria-modal="true" :aria-label="$t('emailManquant')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('emailManquant') }}</span>
+					<h2 class="titre">{{ $t('emailManquant') }}</h2>
 					<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleEmail"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -329,7 +353,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'creer-pad'">
 			<div id="creation" class="modale" role="dialog" aria-modal="true" :aria-label="$t('creerPad')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('creerPad') }}</span>
+					<h2 class="titre">{{ $t('creerPad') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale || chargementModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleCreerPad"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -350,7 +374,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'deplacer-pad'">
 			<div id="deplacement" class="modale" role="dialog" aria-modal="true" :aria-label="$t('ajouterDansDossier')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('ajouterDansDossier') }}</span>
+					<h2 class="titre">{{ $t('ajouterDansDossier') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleDeplacerPad"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -376,7 +400,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'transferer-pad'">
 			<div id="transfert-propriete" class="modale" role="dialog" aria-modal="true" :aria-label="$t('transfererProprietePad')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('transfererProprietePad') }}</span>
+					<h2 class="titre">{{ $t('transfererProprietePad') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale || chargementModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleTransferer"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -398,7 +422,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'transferer-compte'">
 			<div id="transfert-propriete-compte" class="modale" role="dialog" aria-modal="true" :aria-label="$t('transfererProprieteCompte')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('transfererProprieteCompte') }}</span>
+					<h2 class="titre">{{ $t('transfererProprieteCompte') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale || chargementModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleTransfererCompte"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -421,7 +445,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'supprimer-compte'">
 			<div id="suppression-compte" class="modale" role="dialog" aria-modal="true" :aria-label="$t('supprimerCompte')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('supprimerCompte') }}</span>
+					<h2 class="titre">{{ $t('supprimerCompte') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale || chargementModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleSupprimerCompte"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -443,31 +467,31 @@
 		<div class="conteneur-modale" v-else-if="modale === 'importer-pad'">
 			<div id="import" class="modale" role="dialog" aria-modal="true" :aria-label="$t('importerPad')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('importerPad') }}</span>
+					<h2 class="titre">{{ $t('importerPad') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleImporterPad"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
 					<div class="contenu">
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerCommentaires') }}</span>
-							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.commentaires ? 'true' : 'false'" :aria-label="$t('importerCommentaires')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-commentaires')">
+							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.commentaires ? 'true' : 'false'" :aria-label="$t('importerCommentaires')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-commentaires')" @click="activerInput('parametre-commentaires')">
 								<input id="parametre-commentaires" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.commentaires" :disabled="disabledModale" @change="modifierParametresImport($event, 'commentaires')">
 								<span class="barre" />
-							</label>
+							</span>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerEvaluations') }}</span>
-							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.evaluations ? 'true' : 'false'" :aria-label="$t('importerEvaluations')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-evaluations')">
+							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.evaluations ? 'true' : 'false'" :aria-label="$t('importerEvaluations')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-evaluations')" @click="activerInput('parametre-evaluations')">
 								<input id="parametre-evaluations" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.evaluations" :disabled="disabledModale" @change="modifierParametresImport($event, 'evaluations')">
 								<span class="barre" />
-							</label>
+							</span>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerActivite') }}</span>
-							<label class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.activite ? 'true' : 'false'" :aria-label="$t('importerActivite')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-activite')">
+							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.activite ? 'true' : 'false'" :aria-label="$t('importerActivite')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-activite')" @click="activerInput('parametre-activite')">
 								<input id="parametre-activite" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.activite" :disabled="disabledModale" @change="modifierParametresImport($event, 'activite')">
 								<span class="barre" />
-							</label>
+							</span>
 						</div>
 						<label for="importer-pad" class="bouton" :tabindex="tabIndexModale" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('importer-pad')" v-if="progressionImport === 0">{{ $t('selectionnerPad') }}</label>
 						<input id="importer-pad" type="file" :disabled="disabledModale" style="display: none" accept=".zip" @change="importerPad" v-if="progressionImport === 0">
@@ -483,7 +507,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'ajouter-pad'">
 			<div id="ajout-pad" class="modale" role="dialog" aria-modal="true" :aria-label="$t('ajouterPad')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('ajouterPad') }}</span>
+					<h2 class="titre">{{ $t('ajouterPad') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale || chargementModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleAjouterPad"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -506,7 +530,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'ajouter-dossier'">
 			<div id="ajout-dossier" class="modale" role="dialog" aria-modal="true" :aria-label="$t('ajouterDossier')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('ajouterDossier') }}</span>
+					<h2 class="titre">{{ $t('ajouterDossier') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleAjouterDossier"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -524,7 +548,7 @@
 		<div class="conteneur-modale" v-else-if="modale === 'modifier-dossier'">
 			<div id="modification-dossier" class="modale" role="dialog" aria-modal="true" :aria-label="$t('modifierDossier')">
 				<div class="en-tete">
-					<span class="titre">{{ $t('modifierDossier') }}</span>
+					<h2 class="titre">{{ $t('modifierDossier') }}</h2>
 					<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleModifierDossier"><i class="material-icons" aria-hidden="true">close</i></button>
 				</div>
 				<div class="conteneur">
@@ -774,6 +798,9 @@ export default {
 		document.removeEventListener('visibilitychange', this.rafraichirFondsVisibles, false)
 	},
 	methods: {
+		allerAuContenu () {
+			document.querySelector('#contenu')?.focus()
+		},
 		gererMenu () {
 			if (!this.menu) {
 				this.elementPrecedent = (document.activeElement || document.body)
@@ -2028,7 +2055,7 @@ export default {
 		piegerFocus (event, conteneur) {
 			if (!conteneur) return
 			const isVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-			const focusables = Array.from(conteneur.querySelectorAll('label.bouton-interrupteur, label.bouton, a[href], button, textarea, input:not([type="checkbox"]):not([type="file"]), select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && isVisible(el))
+			const focusables = Array.from(conteneur.querySelectorAll('span[role="switch"], span[role="button"], a[href], button, textarea, input:not([type="checkbox"]):not([type="file"]), select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && isVisible(el))
 			if (focusables.length === 0) return
 			const premier = focusables[0]
 			const dernier = focusables[focusables.length - 1]

@@ -1,29 +1,11 @@
 <template>
 	<div id="emojis" :class="definirClasses()">
-		<h5>{{ $t('emoticones') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(emoticone, indexEmoticone) in emoticones" @click="insererEmoji(emoticone)" :key="'emoticone_' + indexEmoticone">{{ emoticone }}</button>
-		</div>
-		<h5>{{ $t('gestesEtCorps') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(geste, indexGeste) in gestes" @click="insererEmoji(geste)" :key="'geste_' + indexGeste">{{ geste }}</button>
-		</div>
-		<h5>{{ $t('nature') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(nature, indexNature) in natures" @click="insererEmoji(nature)" :key="'nature_' + indexNature">{{ nature }}</button>
-		</div>
-		<h5>{{ $t('aliments') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(aliment, indexAliment) in aliments" @click="insererEmoji(aliment)" :key="'aliment_' + indexAliment">{{ aliment }}</button>
-		</div>
-		<h5>{{ $t('objets') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(objet, indexObjet) in objets" @click="insererEmoji(objet)" :key="'objet_' + indexObjet">{{ objet }}</button>
-		</div>
-		<h5>{{ $t('lieux') }}</h5>
-		<div class="categorie">
-			<button type="button" :disabled="disabled" v-for="(lieu, indexLieu) in lieux" @click="insererEmoji(lieu)" :key="'lieu_' + indexLieu">{{ lieu }}</button>
-		</div>
+		<template v-for="categorie in categories" :key="'categorie_' + categorie.nom">
+			<h3 :id="'emojis-' + categorie.nom">{{ $t(categorie.titre) }}</h3>
+			<div class="categorie" role="group" :aria-labelledby="'emojis-' + categorie.nom">
+				<button type="button" :disabled="disabled" :tabindex="index === positions[categorie.nom] ? 0 : -1" v-for="(emoji, index) in categorie.liste" @click="insererEmoji(emoji)" @keydown="naviguerEmojis($event, categorie, index)" :key="categorie.nom + '_' + index">{{ emoji }}</button>
+			</div>
+		</template>
 	</div>
 </template>
 
@@ -42,10 +24,55 @@ export default {
 			natures: ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🐔','🐧','🐦','🐤','🐣','🐥','🦆','🦅','🦉','🦇','🐺','🐗','🐴','🦄','🐝','🪱','🐛','🦋','🐌','🐞','🐜','🪰','🪲','🪳','🦟','🦗','🕷','🕸','🦂','🐢','🐍','🦎','🦖','🦕','🐙','🦑','🦐','🦞','🦀','🐡','🐠','🐟','🐬','🐳','🐋','🦈','🐊','🐅','🐆','🦓','🦍','🦧','🦣','🐘','🦛','🦏','🐪','🐫','🦒','🦘','🦬','🐃','🐂','🐄','🐎','🐖','🐏','🐑','🦙','🐐','🦌','🐕','🐩','🦮','🐕','🦺','🐈','🪶','🐓','🦃','🦤','🦚','🦜','🦢','🦩','🐇','🦝','🦨','🦡','🦫','🦦','🦥','🐁','🐀','🐿','🦔','🐾','🐉','🐲','🌵','🎄','🌲','🌳','🌴','🪵','🌱','🌿','🍀','🎍','🪴','🎋','🍃','🍂','🍁','🍄','🐚','🪨','🌾','💐','🌷','🌹','🥀','🌺','🌸','🌼','🌻','🌞','🌝','🌛','🌜','🌚','🌕','🌖','🌗','🌘','🌑','🌒','🌓','🌔','🌙','🌎','🌍','🌏','🪐','💫','⭐','🌟','✨','💥','🔥','🌈','⛅','⛄','💨','💧','💦','🌊'],
 			aliments: ['🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🥬','🥒','🫑','🌽','🥕','🫒','🧄','🧅','🥔','🍠','🥐','🥯','🍞','🥖','🥨','🧀','🥚','🍳','🧈','🥞','🧇','🥓','🥩','🍗','🍖','🌭','🍔','🍟','🍕','🫓','🥪','🥙','🧆','🌮','🌯','🫔','🥗','🥘','🫕','🥫','🍝','🍜','🍲','🍛','🍣','🍱','🥟','🦪','🍤','🍙','🍚','🍘','🍥','🥠','🥮','🍢','🍡','🍧','🍨','🍦','🥧','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','🌰','🥜','🍯','🥛','🍼','🫖','🍵','🧃','🥤','🧋','🍶','🍺','🍻','🥂','🍷','🥃','🍸','🍹','🧉','🍾','🧊','🥄','🍴','🥣','🥡','🥢','🧂'],
 			objets: ['🎍','💝','🎎','🎒','🎓','🎏','🎆','🎇','🎐','🎑','🎃','👻','🎅','🎄','🎁','🎋','🎉','🎊','🎈','🎌','🔮','🎥','📷','📹','📼','💿','📀','💽','💾','💻','📱','📞','📟','📠','📡','📺','📻','🔊','🔔','📢','📣','⏳','⌛','⏰','⌚','🔓','🔒','🔏','🔐','🔑','🔎','💡','🔦','🔌','🔋','🔍','🛀','🚽','🔧','🔩','🔨','🚪','🚬','💣','🔫','🔪','💊','💉','💰','💴','💵','💳','💸','📲','📧','📥','📤','📩','📨','📫','📪','📮','📦','📝','📄','📃','📑','📊','📈','📉','📜','📋','📅','📆','📇','📁','📂','📌','📎','📏','📐','📕','📗','📘','📙','📓','📔','📒','📚','📖','🔖','📛','📰','🎨','🎬','🎤','🎧','🎼','🎵','🎶','🎹','🎻','🎺','🎷','🎸','👾','🎮','🃏','🎴','🀄','🎲','🎯','🏈','🏀','⚽','⚾','🎾','🎱','🎳','⛳','🏁','🏆','🎿','🏂','🏊','🏄','🎣','🍵','🍶', '👑'],
-			lieux: ['🏠','🏡','🏫','🏢','🏣','🏥','🏦','🏪','🏩','🏨','💒','⛪','🏬','🌇','🌆','🏯','🏰','⛺','🏭','🗼','🗾','🗻','🌄','🌅','🌃','🗽','🌉','🎠','🎡','⛲','🎢','🚢','⛵','🚤','🚀','💺','🚉','🚄','🚅','🚇','🚃','🚌','🚙','🚗','🚕','🚚','🚨','🚓','🚒','🚑','🚲','💈','🚏','🎫','🚥','🚧','🔰','⛽','🏮','🎰','🗿','🎪','🎭','📍','🚩']
+			lieux: ['🏠','🏡','🏫','🏢','🏣','🏥','🏦','🏪','🏩','🏨','💒','⛪','🏬','🌇','🌆','🏯','🏰','⛺','🏭','🗼','🗾','🗻','🌄','🌅','🌃','🗽','🌉','🎠','🎡','⛲','🎢','🚢','⛵','🚤','🚀','💺','🚉','🚄','🚅','🚇','🚃','🚌','🚙','🚗','🚕','🚚','🚨','🚓','🚒','🚑','🚲','💈','🚏','🎫','🚥','🚧','🔰','⛽','🏮','🎰','🗿','🎪','🎭','📍','🚩'],
+			positions: { emoticones: 0, gestes: 0, natures: 0, aliments: 0, objets: 0, lieux: 0 }
+		}
+	},
+	computed: {
+		categories () {
+			return [
+				{ nom: 'emoticones', titre: 'emoticones', liste: this.emoticones },
+				{ nom: 'gestes', titre: 'gestesEtCorps', liste: this.gestes },
+				{ nom: 'natures', titre: 'nature', liste: this.natures },
+				{ nom: 'aliments', titre: 'aliments', liste: this.aliments },
+				{ nom: 'objets', titre: 'objets', liste: this.objets },
+				{ nom: 'lieux', titre: 'lieux', liste: this.lieux }
+			]
 		}
 	},
 	methods: {
+		naviguerEmojis (event, categorie, index) {
+			const nombre = categorie.liste.length
+			let cible
+			switch (event.key) {
+			case 'ArrowRight':
+			case 'ArrowDown':
+				cible = (index + 1) % nombre
+				break
+			case 'ArrowLeft':
+			case 'ArrowUp':
+				cible = (index - 1 + nombre) % nombre
+				break
+			case 'Home':
+				cible = 0
+				break
+			case 'End':
+				cible = nombre - 1
+				break
+			case 'Escape':
+				event.preventDefault()
+				event.stopPropagation()
+				this.$emit('fermer')
+				return
+			default:
+				return
+			}
+			event.preventDefault()
+			event.stopPropagation()
+			const boutons = event.currentTarget.parentElement.querySelectorAll('button')
+			this.positions[categorie.nom] = cible
+			boutons[cible].focus()
+		},
 		definirClasses () {
 			if (this.diaporama === true) {
 				return this.type + ' diaporama'
@@ -94,7 +121,7 @@ export default {
 	left: -1px;
 }
 
-#emojis h5 {
+#emojis h3 {
 	margin: 0 0 2px 0;
 	text-transform: uppercase;
 	font-size: 1rem;

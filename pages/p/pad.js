@@ -79,6 +79,7 @@ export default {
 			menu: '',
 			menuColonne: null,
 			menuCapsule: null,
+			infoCapsule: null,
 			commentaires: [],
 			commentaire: '',
 			commentaireId: '',
@@ -146,6 +147,7 @@ export default {
 			visionneusesEnCours: [],
 			urlVisionneuseDocument: '',
 			elementPrecedent: null,
+			elementPrecedentCommentaires: null,
 			hote: this.$pageContext.pageProps.hote,
 			hoteTeleversement: this.$pageContext.pageProps.hoteTeleversement,
 			userAgent: this.$pageContext.pageProps.userAgent,
@@ -308,6 +310,11 @@ export default {
 		}
 	},
 	watch: {
+		emojis (type) {
+			document.querySelectorAll('[data-action="emojis"]').forEach((bouton) => {
+				bouton.setAttribute('aria-expanded', (type !== '' && bouton.closest('#' + type) !== null) ? 'true' : 'false')
+			})
+		},
 		requete () {
 			clearTimeout(this.chronoRecherche)
 			this.chronoRecherche = setTimeout(() => {
@@ -587,6 +594,12 @@ export default {
 					})
 				}
 			}
+		},
+		fermerRecherche () {
+			this.recherche = false
+			this.$nextTick(() => {
+				document.querySelector('#recherche')?.focus()
+			})
 		},
 		definirNombreResultatsRecherche () {
 			if (this.pad.affichage !== 'colonnes') {
@@ -2252,6 +2265,7 @@ export default {
 										name: 'telecharger',
 										handler: () => {}
 									})
+									this.configurerBoutonTelecharger(panel, item.type === 'pdf' ? this.$t('telechargerPdfLecteurEcran') : this.$t('telecharger'))
 								} else if (item.type === 'embed') {
 									panel.addControl({
 										html: '<span class="material-icons">link</span>',
@@ -2292,6 +2306,7 @@ export default {
 										name: 'telecharger',
 										handler: () => {}
 									})
+									this.configurerBoutonTelecharger(panel, item.type === 'pdf' ? this.$t('telechargerPdfLecteurEcran') : this.$t('telecharger'))
 								}
 								if (panel.querySelector('.jsPanel-btn-smallify')) {
 									panel.querySelector('.jsPanel-btn-smallify').title = this.$t('plier')
@@ -2386,13 +2401,33 @@ export default {
 						})
 						this.panneaux.push(panneau)
 						this.$nextTick(() => {
-							document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-close')?.focus()
+							if (item.type === 'pdf' && document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-telecharger')) {
+								document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-telecharger').focus()
+							} else {
+								document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-close')?.focus()
+							}
 						})
 					} finally {
 						this.retirerVisionneuseEnCours(item.bloc)
 					}
 				})
 			}
+		},
+		configurerBoutonTelecharger (panel, libelle) {
+			const bouton = panel.querySelector('.jsPanel-btn-telecharger')
+			if (!bouton) return
+			const lien = bouton.querySelector('a')
+			lien.tabIndex = -1
+			lien.removeAttribute('aria-label')
+			bouton.title = libelle
+			bouton.ariaLabel = libelle
+			bouton.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault()
+					e.stopPropagation()
+					lien.click()
+				}
+			})
 		},
 		definirOptionsSnap () {
 			let snapOptions
@@ -3056,7 +3091,11 @@ export default {
 			this.$socket.emit('supprimercommentaire', bloc, this.pad.id, this.commentaireId, this.identifiant)
 			this.fermerModaleConfirmation()
 		},
-		annoncerCommentaire (texte) {
+		annoncerEvaluation (bloc, message) {
+			const item = this.blocs.find((element) => element.bloc === bloc)
+			this.annoncerMessage(item ? message + ' ' + this.definirLibelleEvaluations(item.evaluations) : message)
+		},
+		annoncerMessage (texte) {
 			if (this.modaleDiaporama) {
 				clearTimeout(this.minuteurAnnonceDiapositive)
 				this.annonceDiapositive = ''
@@ -3150,7 +3189,7 @@ export default {
 						pell.exec('unlink')
 					}
 				} },
-				{ name: 'emojis', title: this.$t('emoticones'), icon: '<i class="material-icons" aria-hidden="true">insert_emoticon</i>', result: () => { this.afficherEmojis(type) } },
+				{ name: 'emojis', controls: 'emojis', title: this.$t('emoticones'), icon: '<i class="material-icons" aria-hidden="true">insert_emoticon</i>', result: () => { this.afficherEmojis(type) } },
 				{ name: 'supprimer-formatage', title: this.$t('supprimerFormatage'), icon: '<i class="material-icons" aria-hidden="true">format_clear</i>', result: () => {
 					pell.exec('removeFormat')
 				} }
@@ -3167,12 +3206,24 @@ export default {
 			} else if (type === 'commentaire-modifie' && this.emojis === 'commentaire-modifie') {
 				this.emojis = ''
 			}
+			if (this.emojis !== '') {
+				this.$nextTick(() => {
+					document.querySelector('#emojis button[tabindex="0"]')?.focus()
+				})
+			}
+		},
+		fermerEmojis () {
+			document.querySelector('#' + this.emojis + ' [data-action="emojis"]')?.focus()
+			this.emojis = ''
 		},
 		insererEmoji (emoji) {
 			pell.exec('insertText', emoji)
 		},
 		fermerModaleCommentaires () {
 			document.querySelector('#discussion').removeEventListener('click', this.gererFocusCommentaires)
+			const bloc = this.bloc
+			const elementPrecedent = this.elementPrecedentCommentaires
+			this.elementPrecedentCommentaires = null
 			this.modale = ''
 			this.commentaires = []
 			this.commentaire = ''
@@ -3184,7 +3235,13 @@ export default {
 			this.emojis = ''
 			this.bloc = ''
 			this.titre = ''
-			this.gererFocus()
+			this.$nextTick(() => {
+				if (elementPrecedent && elementPrecedent.isConnected) {
+					elementPrecedent.focus()
+				} else {
+					document.querySelector('#' + bloc + ' .bouton-commentaires')?.focus()
+				}
+			})
 		},
 		verifierUtilisateurEvaluation (evaluations) {
 			if (evaluations && evaluations.length > 0) {
@@ -3213,6 +3270,16 @@ export default {
 			} else {
 				return 0
 			}
+		},
+		definirLibelleEvaluations (evaluations) {
+			if (!evaluations || evaluations.length === 0) {
+				return this.$t('aucuneEvaluationCapsule')
+			}
+			const libelle = this.$t(evaluations.length > 1 ? 'noteMoyenneEvaluations' : 'noteMoyenneEvaluation', { note: this.definirEvaluationCapsule(evaluations), nombre: evaluations.length })
+			if (this.verifierUtilisateurEvaluation(evaluations) === true) {
+				return libelle + '. ' + this.$t('capsuleEvalueeParVous')
+			}
+			return libelle
 		},
 		ouvrirModaleEvaluations (bloc, titre, evaluations) {
 			this.bloc = bloc
@@ -3442,7 +3509,7 @@ export default {
 				this.menu = 'activite'
 				this.$nextTick(() => {
 					setTimeout(() => {
-						document.querySelector('#menu-activite').classList.add('ouvert')
+						document.querySelector('#menu-activite')?.classList.add('ouvert')
 						document.querySelector('#menu-activite .fermer')?.focus()
 					}, 0)
 				})
@@ -3457,7 +3524,7 @@ export default {
 				this.menu = 'chat'
 				this.$nextTick(() => {
 					setTimeout(() => {
-						document.querySelector('#menu-conversation').classList.add('ouvert')
+						document.querySelector('#menu-conversation')?.classList.add('ouvert')
 						document.querySelector('#menu-conversation .fermer')?.focus()
 					}, 0)
 				})
@@ -3471,7 +3538,7 @@ export default {
 				this.menu = 'options'
 				this.$nextTick(() => {
 					setTimeout(() => {
-						document.querySelector('#menu-options').classList.add('ouvert')
+						document.querySelector('#menu-options')?.classList.add('ouvert')
 						document.querySelector('#menu-options .fermer')?.focus()
 					}, 0)
 				})
@@ -3485,7 +3552,7 @@ export default {
 				this.menu = 'utilisateurs'
 				this.$nextTick(() => {
 					setTimeout(() => {
-						document.querySelector('#menu-utilisateurs').classList.add('ouvert')
+						document.querySelector('#menu-utilisateurs')?.classList.add('ouvert')
 						document.querySelector('#menu-utilisateurs .fermer')?.focus()
 					}, 0)
 				})
@@ -4649,6 +4716,15 @@ export default {
 			if (this.menuCapsule !== null && capsule !== this.menuCapsule) {
 				this.fermerMenuCapsule()
 			}
+			if (this.infoCapsule !== null && !event.target.closest('.info')) {
+				this.fermerInfoCapsule()
+			}
+		},
+		gererInfoCapsule (bloc) {
+			this.infoCapsule = (this.infoCapsule === bloc) ? null : bloc
+		},
+		fermerInfoCapsule () {
+			this.infoCapsule = null
 		},
 		gererColler (event) {
 			if (event.clipboardData.files && event.clipboardData.files[0] && event.clipboardData.files[0].type.includes('image') && this.accesAutorise && !this.recherche && this.pad.fichiers === 'actives' && ((this.admin && this.action !== 'organiser') || (!this.admin && this.pad.contributions !== 'fermees')) && this.modale === '' && this.menu === '') {
@@ -4682,7 +4758,9 @@ export default {
 					}
 				}
 				if (event.key === 'Escape') {
-					if (this.editionCommentaire) {
+					if (this.emojis !== '') {
+						this.fermerEmojis()
+					} else if (this.editionCommentaire) {
 						this.annulerModifierCommentaire()
 					} else {
 						this.fermerModaleDiaporama()
@@ -4702,7 +4780,9 @@ export default {
 			} else if (event.key === 'Escape' && this.modale === 'admins') {
 				this.fermerModaleAdmins()
 			} else if (event.key === 'Escape' && this.modale === 'commentaires') {
-				if (this.editionCommentaire) {
+				if (this.emojis !== '') {
+					this.fermerEmojis()
+				} else if (this.editionCommentaire) {
 					this.annulerModifierCommentaire()
 				} else {
 					this.fermerModaleCommentaires()
@@ -4765,7 +4845,7 @@ export default {
 		piegerFocus (event, conteneur) {
 			if (!conteneur) return
 			const isVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-			const focusables = Array.from(conteneur.querySelectorAll('a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && isVisible(el))
+			const focusables = Array.from(conteneur.querySelectorAll('a[href], button, textarea, input, select, iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && (el.tabIndex >= 0 || el.hasAttribute('controls')) && isVisible(el))
 			if (focusables.length === 0) return
 			const premier = focusables[0]
 			const dernier = focusables[focusables.length - 1]
@@ -5259,7 +5339,7 @@ export default {
 					}
 					if (this.commentaireEnvoye === donnees.bloc && donnees.identifiant === this.identifiant) {
 						this.commentaireEnvoye = ''
-						this.annoncerCommentaire(donnees.visibilite === 'masquee' ? this.$t('commentaireEnModeration') : this.$t('commentaireAjoute'))
+						this.annoncerMessage(donnees.visibilite === 'masquee' ? this.$t('commentaireEnModeration') : this.$t('commentaireAjoute'))
 					}
 				}
 			})
@@ -5267,7 +5347,7 @@ export default {
 			this.$socket.on('modifiercommentaire', (donnees) => {
 				if (this.commentaireEnregistre !== '' && this.commentaireEnregistre === donnees.id) {
 					this.commentaireEnregistre = ''
-					this.annoncerCommentaire(this.$t('commentaireModifie'))
+					this.annoncerMessage(this.$t('commentaireModifie'))
 				}
 				if (!donnees.hasOwnProperty('texte')) {
 					if (this.verifierModaleCommentaires(donnees.bloc) && this.commentairesVisibles) {
@@ -5300,7 +5380,7 @@ export default {
 				this.commentaires = commentaires
 				if (this.commentaireSupprime !== '' && this.commentaireSupprime === donnees.id) {
 					this.commentaireSupprime = ''
-					this.annoncerCommentaire(this.$t('commentaireSupprime'))
+					this.annoncerMessage(this.$t('commentaireSupprime'))
 					this.$nextTick(() => {
 						document.querySelector('#commentaire .contenu-editeur-commentaire')?.focus()
 					})
@@ -5317,7 +5397,7 @@ export default {
 				}
 				if (type === 'discussion') {
 					this.chargement = false
-					this.elementPrecedent = (document.activeElement || document.body)
+					this.elementPrecedentCommentaires = (document.activeElement || document.body)
 					this.modale = 'commentaires'
 					this.$nextTick(() => {
 						this.genererEditeur()
@@ -5343,12 +5423,16 @@ export default {
 						})
 						this.blocs = blocs
 						this.activite.unshift({ id: donnees.activiteId, bloc: donnees.bloc, identifiant: donnees.identifiant, nom: donnees.nom, titre: donnees.titre, date: donnees.date, type: 'bloc-evalue' })
+						if (donnees.identifiant === this.identifiant) {
+							this.annoncerEvaluation(donnees.bloc, this.$t('evaluationEnregistree'))
+						}
 					}
 				}
 			})
 
 			this.$socket.on('modifierevaluation', (id, bloc, date, etoiles) => {
 				this.chargement = false
+				let evaluationUtilisateur = false
 				const blocs = this.blocs
 				blocs.forEach((item, index) => {
 					if (item.bloc === bloc) {
@@ -5357,24 +5441,33 @@ export default {
 							if (evaluation.id === id) {
 								evaluation.date = date
 								evaluation.etoiles = etoiles
+								evaluationUtilisateur = (evaluation.identifiant === this.identifiant)
 							}
 						})
 					}
 				})
 				this.blocs = blocs
+				if (evaluationUtilisateur) {
+					this.annoncerEvaluation(bloc, this.$t('evaluationEnregistree'))
+				}
 			})
 
 			this.$socket.on('supprimerevaluation', (id, bloc) => {
 				this.chargement = false
+				let evaluationUtilisateur = false
 				const blocs = this.blocs
 				blocs.forEach((item) => {
 					if (item.bloc === bloc) {
+						evaluationUtilisateur = item.evaluations.some((evaluation) => evaluation.id === id && evaluation.identifiant === this.identifiant)
 						item.evaluations = item.evaluations.filter((evaluation) => {
 							return evaluation.id !== id
 						})
 					}
 				})
 				this.blocs = blocs
+				if (evaluationUtilisateur) {
+					this.annoncerEvaluation(bloc, this.$t('evaluationSupprimee'))
+				}
 			})
 
 			this.$socket.on('modifiernom', (nom, identifiant) => {

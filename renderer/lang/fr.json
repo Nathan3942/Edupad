@@ -535,5 +535,15 @@
 	"instructionsOrganiserColonnes": "Alt + flèche haut ou bas pour déplacer la capsule dans la colonne, Alt + flèche gauche ou droite pour changer de colonne",
 	"reinitialiserMotDePasse": "Réinitialiser le mot de passe",
 	"motDePasseReinitialise": "Votre mot de passe a été modifié. Vous pouvez désormais vous connecter avec ce nouveau mot de passe.",
-	"lienReinitialisationInvalide": "Ce lien de réinitialisation n'est pas valide ou a expiré. Veuillez effectuer une nouvelle demande depuis la page d'accueil."
+	"lienReinitialisationInvalide": "Ce lien de réinitialisation n'est pas valide ou a expiré. Veuillez effectuer une nouvelle demande depuis la page d'accueil.",
+	"menuPad": "Menu du pad",
+	"menuCompte": "Menu du compte",
+	"allerAuContenuPrincipal": "Aller au contenu",
+	"noteMoyenneEvaluation": "Note moyenne : {note} sur 5, {nombre} évaluation",
+	"noteMoyenneEvaluations": "Note moyenne : {note} sur 5, {nombre} évaluations",
+	"capsuleEvalueeParVous": "Vous avez évalué cette capsule.",
+	"aucuneEvaluationCapsule": "Aucune évaluation",
+	"telechargerPdfLecteurEcran": "Télécharger le PDF, recommandé pour une lecture avec un lecteur d'écran",
+	"evaluationEnregistree": "Votre évaluation a été enregistrée.",
+	"evaluationSupprimee": "Votre évaluation a été supprimée."
 }

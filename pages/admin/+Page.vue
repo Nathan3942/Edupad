@@ -1,15 +1,31 @@
 <template>
 	<div id="page" v-if="acces">
 		<div id="accueil">
-			<div id="langues">
-				<button type="button" class="bouton" :disabled="disabled" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
-				<button type="button" class="bouton" :disabled="disabled" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
-				<button type="button" class="bouton" :disabled="disabled" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
-				<button type="button" class="bouton" :disabled="disabled" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
-				<button type="button" class="bouton" :disabled="disabled" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
-				<button type="button" class="bouton" :disabled="disabled" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
-			</div>
-			<div id="conteneur">
+			<a href="#conteneur" class="lien-evitement" @click.prevent="allerAuContenu">{{ $t('allerAuContenuPrincipal') }}</a>
+			<ul id="langues">
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Euskaraz" aria-label="EU, Euskaraz" lang="eu" :aria-pressed="langue === 'eu' ? 'true' : 'false'" :class="{'selectionne': langue === 'eu'}" @click="modifierLangue('eu')">EU</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
+				</li>
+				<li>
+					<button type="button" class="bouton" :disabled="disabled" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
+				</li>
+			</ul>
+			<div id="conteneur" tabindex="-1">
 				<h1>
 					<span>{{ $t('maintenance') }}</span>
 				</h1>
@@ -137,10 +153,10 @@
 				<div class="conteneur">
 					<div class="conteneur-interrupteur">
 						<span>{{ $t('supprimerFichiersServeur') }}</span>
-						<label class="bouton-interrupteur" :tabindex="tabIndex" role="switch" :aria-checked="suppressionFichiers ? 'true' : 'false'" :aria-label="$t('supprimerFichiersServeur')" :aria-disabled="disabled" @keydown.enter.space.prevent="activerInput('suppression-fichier')">
+						<span class="bouton-interrupteur" :tabindex="tabIndex" role="switch" :aria-checked="suppressionFichiers ? 'true' : 'false'" :aria-label="$t('supprimerFichiersServeur')" :aria-disabled="disabled" @keydown.enter.space.prevent="activerInput('suppression-fichier')" @click="activerInput('suppression-fichier')">
 							<input id="suppression-fichier" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="suppressionFichiers" :disabled="disabled" @change="modifierSuppressionFichiers">
 							<span class="barre" />
-						</label>
+						</span>
 					</div>
 				</div>
 				<div class="conteneur actions">
@@ -315,6 +331,9 @@ export default {
 		document.removeEventListener('keydown', this.gererClavier, false)
 	},
 	methods: {
+		allerAuContenu () {
+			document.querySelector('#conteneur')?.focus()
+		},
 		modifierLangue (langue) {
 			if (this.langue !== langue) {
 				this.chargement = true
@@ -757,7 +776,7 @@ export default {
 	position: fixed;
 	display: flex;
 	top: 1rem;
-	right: 0.5rem;
+	right: 1rem;
 	z-index: 10;
 }
 
@@ -780,6 +799,10 @@ export default {
     color: #fff;
     border: 1px solid #222;
     cursor: default;
+}
+
+#langues li:last-child button {
+    margin-right: 0;
 }
 
 #conteneur {
@@ -806,7 +829,8 @@ export default {
 	font-size: 0;
 }
 
-#conteneur .conteneur label {
+#conteneur .conteneur label,
+#conteneur .conteneur span:where([role="switch"]) {
     font-size: 14px;
     display: block;
 	margin-bottom: 10px;

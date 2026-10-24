@@ -323,6 +323,10 @@ header.pleine-largeur #titre {
 	-webkit-overflow-scrolling: touch;
 }
 
+#nav ul {
+	list-style: none;
+}
+
 #nav button {
 	position: relative;
 	width: 24px;
@@ -408,7 +412,8 @@ header.pleine-largeur #titre {
 
 .menu .contenu {
     margin: 0;
-	overflow: auto;
+	overflow-y: auto;
+	overflow-x: hidden;
 	-webkit-overflow-scrolling: touch;
     height: calc(100% - 5rem);
 }
@@ -421,7 +426,10 @@ header.pleine-largeur #titre {
 	font-size: 0;
 }
 
-.menu .conteneur label {
+.menu .conteneur label,
+.menu .conteneur span:where([role="button"]),
+.menu .conteneur span:where([role="radio"]),
+.menu .conteneur span:where([role="switch"]) {
 	font-size: 14px;
 	display: block;
 	margin-bottom: 10px;
@@ -441,23 +449,23 @@ header.pleine-largeur #titre {
 
 #langues {
 	display: flex;
+	list-style: none;
 	justify-content: flex-start;
 }
 
-#langues span,
 #langues button {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	width: 3.65rem;
-	height: 3.65rem;
+	width: 3.2rem;
+	height: 3.2rem;
+	font-size: 1.5rem;
 	border-radius: 50%;
 	border: 1px solid #ddd;
 	margin-right: 1rem;
 	cursor: pointer;
 }
 
-#langues span.selectionne,
 #langues button.selectionne {
 	background: #242f3d;
     color: #fff;
@@ -465,9 +473,42 @@ header.pleine-largeur #titre {
 	cursor: default;
 }
 
-#langues span:last-child,
-#langues button:last-child {
+#langues li:last-child button {
     margin-right: 0;
+}
+
+.menu #langues {
+	margin: -3px;
+	padding: 3px;
+	overflow-x: auto;
+}
+
+.menu #langues li {
+	flex-shrink: 0;
+}
+
+/* Lien d'évitement
+–––––––––––––––––––––––––––––––––––––––––––––––––– */
+.lien-evitement {
+	position: absolute;
+	top: 0.5rem;
+	left: 0.5rem;
+	z-index: 1000;
+	padding: 0.75rem 1rem;
+	background: #001d1d;
+	color: #fff;
+	font-size: 16px;
+	border-radius: 4px;
+	transform: translateY(-200%);
+}
+
+.lien-evitement:focus {
+	transform: none;
+}
+
+#contenu:focus,
+#conteneur:focus {
+	outline: none;
 }
 
 /* Boutons
@@ -529,7 +570,7 @@ header.pleine-largeur #titre {
 	text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
 }
 
-label.bouton-bleu {
+span:where([role="button"]).bouton-bleu {
 	font-size: 14px!important;
 	line-height: 38px!important;
     margin-bottom: 0;
@@ -928,6 +969,11 @@ label.bouton-bleu {
 	color: #5b5b5b;
 }
 
+.contenu-editeur:lang(eu):empty:before {
+	content: 'Testua gehitu…';
+	color: #5b5b5b;
+}
+
 .contenu-editeur:lang(hr):empty:before {
 	content: 'Dodavanje teksta…';
 	color: #5b5b5b;
@@ -990,6 +1036,11 @@ label.bouton-bleu {
 
 .contenu-editeur-commentaire:lang(es):empty:before {
 	content: 'Tu comentario…';
+	color: #5b5b5b;
+}
+
+.contenu-editeur-commentaire:lang(eu):empty:before {
+	content: 'Zure iruzkina…';
 	color: #5b5b5b;
 }
 
@@ -1061,15 +1112,13 @@ label.bouton-bleu {
 	opacity: 0;
 }
 
-.info:focus:before,
-.info:active:before {
+.info.ouvert:before {
 	visibility: visible;
 	opacity: 1;
 	bottom: 3rem;
 }
 
-.info:focus:after,
-.info:active:after {
+.info.ouvert:after {
 	visibility: visible;
 	opacity: 1;
 	bottom: 2.2rem;
@@ -1370,8 +1419,6 @@ label.bouton-bleu {
 @media print {
 	html,
 	body,
-	#__layout,
-	#__nuxt,
 	#app,
 	#page {
 		height: auto!important;

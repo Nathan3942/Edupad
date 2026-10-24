@@ -14,32 +14,60 @@
 	</header>
 
 	<div id="champ-recherche" role="search" :aria-label="$t('rechercherCapsules')" v-if="recherche">
-		<input id="champ-requete" type="search" maxlength="48" :disabled="disabled" :placeholder="$t('rechercherCapsules')" :aria-label="$t('rechercherCapsules')" @input="requete = $event.target.value">
-		<button type="button" :disabled="disabled" :title="$t('fermer')" :aria-label="$t('fermer')" @click="recherche = false"><i class="material-icons" aria-hidden="true">close</i></button>
+		<input id="champ-requete" type="search" maxlength="48" :disabled="disabled" :placeholder="$t('rechercherCapsules')" :aria-label="$t('rechercherCapsules')" @input="requete = $event.target.value" @keydown.esc="fermerRecherche">
+		<button type="button" :disabled="disabled" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerRecherche"><i class="material-icons" aria-hidden="true">close</i></button>
 	</div>
 
-	<nav id="nav">
-		<button type="button" id="compte" :disabled="disabled" :title="$t('compteUtilisateur')" :aria-label="$t('compteUtilisateur')" @click="allerCompte" v-if="statut === 'utilisateur' && !integration"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
-		<button type="button" id="accueil" :disabled="disabled" :title="$t('accueil')" :aria-label="$t('accueil')" @click="allerAccueil" v-else-if="!integration"><i class="material-icons" aria-hidden="true">home</i></button>
-		<button type="button" id="recherche" :disabled="disabled" :title="$t('recherche')" :aria-label="$t('recherche')" :class="{'active': recherche, 'desactive': action === 'organiser'}" @click="gererRecherche"><i class="material-icons" aria-hidden="true">search</i></button>
-		<button type="button" id="activite" :disabled="disabled" :title="$t('activitePad')" :aria-label="$t('activitePad')" @click="afficherActivite" v-if="accesAutorise && (!pad.registreActivite || (pad.registreActivite && pad.registreActivite === 'active'))"><i class="material-icons" aria-hidden="true">schedule</i></button>
-		<button type="button" id="chat" :disabled="disabled" :title="nouveauxMessagesChat > 0 ? $t('conversation') + ', ' + $t('nouveauxMessages', { nombre: nouveauxMessagesChat }) : $t('conversation')" :aria-label="nouveauxMessagesChat > 0 ? $t('conversation') + ', ' + $t('nouveauxMessages', { nombre: nouveauxMessagesChat }) : $t('conversation')" @click="afficherChat" v-if="accesAutorise && (!pad.conversation || (pad.conversation && pad.conversation === 'activee'))">
-			<i class="material-icons" aria-hidden="true">chat</i>
-			<span class="badge" aria-hidden="true" v-if="nouveauxMessagesChat > 0">{{ nouveauxMessagesChat }}</span>
-		</button>
-		<button type="button" id="motdepasse" :disabled="disabled" :title="$t('motDePassePad')" :aria-label="$t('motDePassePad')" @click="afficherModaleMotDePasse" v-if="pad.hasOwnProperty('motdepasse') && !admin && statut !== 'utilisateur'"><i class="material-icons" aria-hidden="true">vpn_key</i></button>
-		<button type="button" id="options" :disabled="disabled" :title="$t('parametresPad')" :aria-label="$t('parametresPad')" @click="afficherOptions" v-if="admin"><i class="material-icons" aria-hidden="true">settings</i></button>
-		<button type="button" id="options" :disabled="disabled" :title="$t('parametresPad')" :aria-label="$t('parametresPad')" @click="afficherOptions" v-else-if="!admin && statut !== 'utilisateur'"><i class="material-icons" aria-hidden="true">language</i></button>
-		<button type="button" id="organisation" :disabled="disabled || definirClasseOrganiser() === false" :title="$t('modeOrganiser')" :aria-label="$t('modeOrganiser')" :class="{'desactive': definirClasseOrganiser() === false}" @click="activerModeOrganiser" v-if="admin && action !== 'organiser'"><i class="material-icons" aria-hidden="true">sort</i></button>
-		<button type="button" id="organisation" class="actif" :disabled="disabled" :title="$t('finModeOrganiser')" :aria-label="$t('finModeOrganiser')" @click="desactiverModeOrganiser" v-else-if="admin && action === 'organiser'"><i class="material-icons" aria-hidden="true">sort</i></button>
-		<button type="button" id="diaporama" :disabled="disabled || blocs.length === 0" :title="$t('modeDiaporama')" :aria-label="$t('modeDiaporama')" :class="{'desactive': blocs.length === 0}" @click="afficherModaleDiaporama"><i class="material-icons" aria-hidden="true">slideshow</i></button>
-		<button type="button" id="deconnexion" :disabled="disabled" :title="$t('deconnexion')" :aria-label="$t('deconnexion')" @click="deconnexion" v-if="statut === 'utilisateur'"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
-		<button type="button" id="deconnexion" :disabled="disabled" :title="$t('seDeconnecterPad')" :aria-label="$t('seDeconnecterPad')" @click="afficherSeDeconnecterPad" v-else-if="admin"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+	<nav id="nav" :aria-label="$t('menuPad')">
+		<ul>
+			<li v-if="statut === 'utilisateur' && !integration">
+				<button type="button" id="compte" :disabled="disabled" :title="$t('compteUtilisateur')" :aria-label="$t('compteUtilisateur')" @click="allerCompte"><i class="material-icons" aria-hidden="true">arrow_back</i></button>
+			</li>
+			<li v-else-if="!integration">
+				<button type="button" id="accueil" :disabled="disabled" :title="$t('accueil')" :aria-label="$t('accueil')" @click="allerAccueil"><i class="material-icons" aria-hidden="true">home</i></button>
+			</li>
+			<li>
+				<button type="button" id="recherche" :disabled="disabled" :title="$t('recherche')" :aria-label="$t('recherche')" :aria-expanded="recherche ? 'true' : 'false'" :class="{'active': recherche, 'desactive': action === 'organiser'}" @click="gererRecherche"><i class="material-icons" aria-hidden="true">search</i></button>
+			</li>
+			<li v-if="accesAutorise && (!pad.registreActivite || (pad.registreActivite && pad.registreActivite === 'active'))">
+				<button type="button" id="activite" :disabled="disabled" :title="$t('activitePad')" :aria-label="$t('activitePad')" @click="afficherActivite"><i class="material-icons" aria-hidden="true">schedule</i></button>
+			</li>
+			<li v-if="accesAutorise && (!pad.conversation || (pad.conversation && pad.conversation === 'activee'))">
+				<button type="button" id="chat" :disabled="disabled" :title="nouveauxMessagesChat > 0 ? $t('conversation') + ', ' + $t('nouveauxMessages', { nombre: nouveauxMessagesChat }) : $t('conversation')" :aria-label="nouveauxMessagesChat > 0 ? $t('conversation') + ', ' + $t('nouveauxMessages', { nombre: nouveauxMessagesChat }) : $t('conversation')" @click="afficherChat">
+					<i class="material-icons" aria-hidden="true">chat</i>
+					<span class="badge" aria-hidden="true" v-if="nouveauxMessagesChat > 0">{{ nouveauxMessagesChat }}</span>
+				</button>
+			</li>
+			<li v-if="pad.hasOwnProperty('motdepasse') && !admin && statut !== 'utilisateur'">
+				<button type="button" id="motdepasse" :disabled="disabled" :title="$t('motDePassePad')" :aria-label="$t('motDePassePad')" @click="afficherModaleMotDePasse"><i class="material-icons" aria-hidden="true">vpn_key</i></button>
+			</li>
+			<li v-if="admin">
+				<button type="button" id="options" :disabled="disabled" :title="$t('parametresPad')" :aria-label="$t('parametresPad')" @click="afficherOptions"><i class="material-icons" aria-hidden="true">settings</i></button>
+			</li>
+			<li v-else-if="!admin && statut !== 'utilisateur'">
+				<button type="button" id="options" :disabled="disabled" :title="$t('parametresPad')" :aria-label="$t('parametresPad')" @click="afficherOptions"><i class="material-icons" aria-hidden="true">language</i></button>
+			</li>
+			<li v-if="admin && action !== 'organiser'">
+				<button type="button" id="organisation" :disabled="disabled || definirClasseOrganiser() === false" :title="$t('modeOrganiser')" :aria-label="$t('modeOrganiser')" :class="{'desactive': definirClasseOrganiser() === false}" @click="activerModeOrganiser"><i class="material-icons" aria-hidden="true">sort</i></button>
+			</li>
+			<li v-else-if="admin && action === 'organiser'">
+				<button type="button" id="organisation" class="actif" :disabled="disabled" :title="$t('finModeOrganiser')" :aria-label="$t('finModeOrganiser')" @click="desactiverModeOrganiser"><i class="material-icons" aria-hidden="true">sort</i></button>
+			</li>
+			<li>
+				<button type="button" id="diaporama" :disabled="disabled || blocs.length === 0" :title="$t('modeDiaporama')" :aria-label="$t('modeDiaporama')" :class="{'desactive': blocs.length === 0}" @click="afficherModaleDiaporama"><i class="material-icons" aria-hidden="true">slideshow</i></button>
+			</li>
+			<li v-if="statut === 'utilisateur'">
+				<button type="button" id="deconnexion" :disabled="disabled" :title="$t('deconnexion')" :aria-label="$t('deconnexion')" @click="deconnexion"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+			</li>
+			<li v-else-if="admin">
+				<button type="button" id="deconnexion" :disabled="disabled" :title="$t('seDeconnecterPad')" :aria-label="$t('seDeconnecterPad')" @click="afficherSeDeconnecterPad"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+			</li>
+		</ul>
 	</nav>
 
 	<div id="menu-activite" class="menu gauche" role="dialog" aria-modal="true" :inert="menuInerte || null" :aria-label="$t('activitePad')" v-if="menu === 'activite' && pad.registreActivite === 'active'">
 		<div class="en-tete">
-			<span class="titre">{{ $t('activitePad') }}</span>
+			<h2 class="titre">{{ $t('activitePad') }}</h2>
 			<span class="action">
 				<button type="button" class="reinitialiser" :title="$t('reinitialiserActivite')" :aria-label="$t('reinitialiserActivite')" @click="afficherReinitialiserActivite" v-if="admin && activite.length > 0"><i class="material-icons" aria-hidden="true">autorenew</i></button>
 				<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenu"><i class="material-icons" aria-hidden="true">close</i></button>
@@ -133,7 +161,7 @@
 
 	<div id="menu-conversation" class="menu gauche" role="dialog" aria-modal="true" :inert="menuInerte || null" :aria-label="$t('conversation')" v-else-if="menu === 'chat' && pad.conversation === 'activee'">
 		<div class="en-tete">
-			<span class="titre">{{ $t('conversation') }}</span>
+			<h2 class="titre">{{ $t('conversation') }}</h2>
 			<span class="action">
 				<button type="button" class="reinitialiser" :title="$t('supprimerMessages')" :aria-label="$t('supprimerMessages')" @click="afficherReinitialiserMessages" v-if="admin && messagesChat.length > 0"><i class="material-icons" aria-hidden="true">autorenew</i></button>
 				<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenu"><i class="material-icons" aria-hidden="true">close</i></button>
@@ -152,7 +180,7 @@
 
 	<div id="menu-options" class="menu gauche" role="dialog" aria-modal="true" :inert="menuInerte || null" :aria-label="$t('parametresPad')" v-else-if="menu === 'options' && admin">
 		<div class="en-tete">
-			<span class="titre">{{ $t('parametresPad') }}</span>
+			<h2 class="titre">{{ $t('parametresPad') }}</h2>
 			<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenuOptions"><i class="material-icons" aria-hidden="true">close</i></button>
 		</div>
 		<div class="contenu ascenseur">
@@ -191,14 +219,29 @@
 			</div>
 			<div class="conteneur" role="group" aria-labelledby="libelle-langue">
 				<label id="libelle-langue">{{ $t('langue') }}</label>
-				<div id="langues">
-					<button type="button" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
-					<button type="button" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
-					<button type="button" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
-					<button type="button" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
-					<button type="button" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
-					<button type="button" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
-				</div>
+				<ul id="langues">
+					<li>
+						<button type="button" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
+					</li>
+					<li>
+						<button type="button" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
+					</li>
+					<li>
+						<button type="button" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
+					</li>
+					<li>
+						<button type="button" title="Euskaraz" aria-label="EU, Euskaraz" lang="eu" :aria-pressed="langue === 'eu' ? 'true' : 'false'" :class="{'selectionne': langue === 'eu'}" @click="modifierLangue('eu')">EU</button>
+					</li>
+					<li>
+						<button type="button" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
+					</li>
+					<li>
+						<button type="button" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
+					</li>
+					<li>
+						<button type="button" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
+					</li>
+				</ul>
 			</div>
 			<div class="conteneur conteneur-bouton" role="group" aria-labelledby="libelle-adminsPad" v-if="pad.identifiant === identifiant && statut !== 'auteur'">
 				<label id="libelle-adminsPad">{{ $t('adminsPad') }}</label>
@@ -206,18 +249,18 @@
 			</div>
 			<div class="conteneur" role="radiogroup" aria-labelledby="libelle-acces" @keydown="gererClavierRadio">
 				<label id="libelle-acces">{{ $t('acces') }}</label>
-				<label class="bouton-radio" :tabindex="(pad.acces === 'public') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'public') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-public')">{{ $t('public') }}
+				<span class="bouton-radio" :tabindex="(pad.acces === 'public') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'public') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-public')" @click="activerInput('acces-public')">{{ $t('public') }}
 					<input id="acces-public" type="radio" name="acces" tabindex="-1" aria-hidden="true" :checked="pad.acces === 'public'" @change="modifierAcces('public')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.acces === 'prive') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'prive') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-prive')" v-if="statut === 'utilisateur'">{{ $t('prive') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.acces === 'prive') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'prive') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-prive')" v-if="statut === 'utilisateur'" @click="activerInput('acces-prive')">{{ $t('prive') }}
 					<input id="acces-prive" type="radio" name="acces" tabindex="-1" aria-hidden="true" :checked="pad.acces === 'prive'" @change="modifierAcces('prive')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.acces === 'code') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'code') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-code')">{{ $t('protege') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.acces === 'code') ? 0 : -1" role="radio" :aria-checked="(pad.acces === 'code') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('acces-code')" @click="activerInput('acces-code')">{{ $t('protege') }}
 					<input id="acces-code" type="radio" name="acces" tabindex="-1" aria-hidden="true" :checked="pad.acces === 'code'" @change="modifierAcces('code')">
 					<span class="coche" />
-				</label>
+				</span>
 			</div>
 			<div class="conteneur" v-if="pad.acces === 'code'">
 				<label :for="codeVisible ? 'champ-code-acces-texte' : 'champ-code-acces'">{{ $t('codeAcces') }}</label>
@@ -241,59 +284,59 @@
 			</div>
 			<div class="conteneur" role="radiogroup" aria-labelledby="libelle-contributions" @keydown="gererClavierRadio" v-if="pad.acces !== 'prive'">
 				<label id="libelle-contributions">{{ $t('contributions') }}</label>
-				<label class="bouton-radio" :tabindex="(pad.contributions === 'modifiables') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'modifiables') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-modifiables')">{{ $t('modifiables') }}
+				<span class="bouton-radio" :tabindex="(pad.contributions === 'modifiables') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'modifiables') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-modifiables')" @click="activerInput('contributions-modifiables')">{{ $t('modifiables') }}
 					<input id="contributions-modifiables" type="radio" name="contributions" tabindex="-1" aria-hidden="true" :checked="pad.contributions === 'modifiables'" @change="modifierContributions('modifiables')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.contributions === 'ouvertes') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'ouvertes') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-ouvertes')">{{ $t('ouvertes') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.contributions === 'ouvertes') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'ouvertes') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-ouvertes')" @click="activerInput('contributions-ouvertes')">{{ $t('ouvertes') }}
 					<input id="contributions-ouvertes" type="radio" name="contributions" tabindex="-1" aria-hidden="true" :checked="pad.contributions === 'ouvertes'" @change="modifierContributions('ouvertes')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.contributions === 'moderees') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'moderees') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-moderees')">{{ $t('moderees') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.contributions === 'moderees') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'moderees') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-moderees')" @click="activerInput('contributions-moderees')">{{ $t('moderees') }}
 					<input id="contributions-moderees" type="radio" name="contributions" tabindex="-1" aria-hidden="true" :checked="pad.contributions === 'moderees'" @change="modifierContributions('moderees')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.contributions === 'fermees') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'fermees') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-fermees')">{{ $t('fermees') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.contributions === 'fermees') ? 0 : -1" role="radio" :aria-checked="(pad.contributions === 'fermees') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('contributions-fermees')" @click="activerInput('contributions-fermees')">{{ $t('fermees') }}
 					<input id="contributions-fermees" type="radio" name="contributions" tabindex="-1" aria-hidden="true" :checked="pad.contributions === 'fermees'" @change="modifierContributions('fermees')">
 					<span class="coche" />
-				</label>
+				</span>
 			</div>
 			<div class="conteneur" role="radiogroup" aria-labelledby="libelle-affichage" @keydown="gererClavierRadio">
 				<label id="libelle-affichage">{{ $t('affichage') }}</label>
-				<label class="bouton-radio" :tabindex="(pad.affichage === 'mur') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'mur') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-mur')">{{ $t('mur') }}
+				<span class="bouton-radio" :tabindex="(pad.affichage === 'mur') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'mur') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-mur')" @click="activerInput('affichage-mur')">{{ $t('mur') }}
 					<input id="affichage-mur" type="radio" name="affichage" tabindex="-1" aria-hidden="true" :checked="pad.affichage === 'mur'" @change="modifierAffichage('mur')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.affichage === 'flux-vertical') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'flux-vertical') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-flux')">{{ $t('fluxVertical') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.affichage === 'flux-vertical') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'flux-vertical') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-flux')" @click="activerInput('affichage-flux')">{{ $t('fluxVertical') }}
 					<input id="affichage-flux" type="radio" name="affichage" tabindex="-1" aria-hidden="true" :checked="pad.affichage === 'flux-vertical'" @change="modifierAffichage('flux-vertical')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.affichage === 'colonnes') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'colonnes') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-colonnes')">{{ $t('colonnes') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.affichage === 'colonnes') ? 0 : -1" role="radio" :aria-checked="(pad.affichage === 'colonnes') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('affichage-colonnes')" @click="activerInput('affichage-colonnes')">{{ $t('colonnes') }}
 					<input id="affichage-colonnes" type="radio" name="affichage" tabindex="-1" aria-hidden="true" :checked="pad.affichage === 'colonnes'" @change="modifierAffichage('colonnes')">
 					<span class="coche" />
-				</label>
+				</span>
 			</div>
 			<div class="conteneur" role="radiogroup" aria-labelledby="libelle-ordreCapsules" @keydown="gererClavierRadio">
 				<label id="libelle-ordreCapsules">{{ $t('ordreCapsules') }}</label>
-				<label class="bouton-radio" :tabindex="(!pad.hasOwnProperty('ordre') || pad.ordre === 'croissant') ? 0 : -1" role="radio" :aria-checked="(!pad.hasOwnProperty('ordre') || pad.ordre === 'croissant') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('ordre-croissant')">{{ $t('croissant') }}
+				<span class="bouton-radio" :tabindex="(!pad.hasOwnProperty('ordre') || pad.ordre === 'croissant') ? 0 : -1" role="radio" :aria-checked="(!pad.hasOwnProperty('ordre') || pad.ordre === 'croissant') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('ordre-croissant')" @click="activerInput('ordre-croissant')">{{ $t('croissant') }}
 					<input id="ordre-croissant" type="radio" name="ordre" tabindex="-1" aria-hidden="true" :checked="!pad.hasOwnProperty('ordre') || pad.ordre === 'croissant'" @change="modifierOrdre('croissant')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.hasOwnProperty('ordre') && pad.ordre === 'decroissant') ? 0 : -1" role="radio" :aria-checked="(pad.hasOwnProperty('ordre') && pad.ordre === 'decroissant') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('ordre-decroissant')">{{ $t('decroissant') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.hasOwnProperty('ordre') && pad.ordre === 'decroissant') ? 0 : -1" role="radio" :aria-checked="(pad.hasOwnProperty('ordre') && pad.ordre === 'decroissant') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('ordre-decroissant')" @click="activerInput('ordre-decroissant')">{{ $t('decroissant') }}
 					<input id="ordre-decroissant" type="radio" name="ordre" tabindex="-1" aria-hidden="true" :checked="pad.hasOwnProperty('ordre') && pad.ordre === 'decroissant'" @change="modifierOrdre('decroissant')">
 					<span class="coche" />
-				</label>
+				</span>
 			</div>
 			<div class="conteneur" role="radiogroup" aria-labelledby="libelle-largeurCapsules" @keydown="gererClavierRadio">
 				<label id="libelle-largeurCapsules">{{ $t('largeurCapsules') }}</label>
-				<label class="bouton-radio" :tabindex="(!pad.hasOwnProperty('largeur') || pad.largeur === 'normale') ? 0 : -1" role="radio" :aria-checked="(!pad.hasOwnProperty('largeur') || pad.largeur === 'normale') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('largeur-normale')">{{ $t('normale') }}
+				<span class="bouton-radio" :tabindex="(!pad.hasOwnProperty('largeur') || pad.largeur === 'normale') ? 0 : -1" role="radio" :aria-checked="(!pad.hasOwnProperty('largeur') || pad.largeur === 'normale') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('largeur-normale')" @click="activerInput('largeur-normale')">{{ $t('normale') }}
 					<input id="largeur-normale" type="radio" name="largeur" tabindex="-1" aria-hidden="true" :checked="!pad.hasOwnProperty('largeur') || pad.largeur === 'normale'" @change="modifierLargeur('normale')">
 					<span class="coche" />
-				</label>
-				<label class="bouton-radio" :tabindex="(pad.hasOwnProperty('largeur') && pad.largeur === 'large') ? 0 : -1" role="radio" :aria-checked="(pad.hasOwnProperty('largeur') && pad.largeur === 'large') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('largeur-large')">{{ $t('large') }}
+				</span>
+				<span class="bouton-radio" :tabindex="(pad.hasOwnProperty('largeur') && pad.largeur === 'large') ? 0 : -1" role="radio" :aria-checked="(pad.hasOwnProperty('largeur') && pad.largeur === 'large') ? 'true' : 'false'" @keydown.enter.space.prevent="activerInput('largeur-large')" @click="activerInput('largeur-large')">{{ $t('large') }}
 					<input id="largeur-large" type="radio" name="largeur" tabindex="-1" aria-hidden="true" :checked="pad.hasOwnProperty('largeur') && pad.largeur === 'large'" @change="modifierLargeur('large')">
 					<span class="coche" />
-				</label>
+				</span>
 			</div>
 			<div class="conteneur fond" role="group" aria-labelledby="libelle-arrierePlan">
 				<label id="libelle-arrierePlan">{{ $t('arrierePlan') }}</label>
@@ -308,7 +351,7 @@
 				</div>
 			</div>
 			<div class="conteneur">
-				<label for="televerser-fond" class="bouton-bleu" role="button" tabindex="0" @keydown.enter.space.prevent="activerInput('televerser-fond')" v-if="menu === 'options' && progressionFond === 0">{{ $t('televerserImageFond') }}</label>
+				<span class="bouton-bleu" role="button" tabindex="0" @keydown.enter.space.prevent="activerInput('televerser-fond')" v-if="menu === 'options' && progressionFond === 0" @click="activerInput('televerser-fond')">{{ $t('televerserImageFond') }}</span>
 				<input id="televerser-fond" type="file" style="display: none" accept=".jpg, .jpeg, .png, .gif" @change="ajouterFond">
 				<div class="conteneur-chargement progression" v-if="menu === 'options' && progressionFond > 0">
 					<progress class="barre-progression" max="100" :value="progressionFond" />
@@ -316,82 +359,82 @@
 				</div>
 				<div class="conteneur-interrupteur" v-if="pad.hasOwnProperty('fond') && !pad.fond.includes('/img/') && pad.fond.substring(0, 1) !== '#' && progressionFond === 0">
 					<span>{{ $t('repeterImageFond') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.fondRepete === 'active') ? 'true' : 'false'" :aria-label="$t('repeterImageFond')" @keydown.enter.space.prevent="activerInput('parametre-fond-repete')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.fondRepete === 'active') ? 'true' : 'false'" :aria-label="$t('repeterImageFond')" @keydown.enter.space.prevent="activerInput('parametre-fond-repete')" @click="activerInput('parametre-fond-repete')">
 						<input id="parametre-fond-repete" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.fondRepete === 'active'" @change="modifierFondRepete">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 			</div>
 			<div class="conteneur" role="group" aria-labelledby="libelle-onglets">
 				<label id="libelle-onglets">{{ $t('onglets') }}</label>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('activitePad') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.registreActivite || pad.registreActivite === 'active') ? 'true' : 'false'" :aria-label="$t('activitePad')" @keydown.enter.space.prevent="activerInput('parametre-registre-activite')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.registreActivite || pad.registreActivite === 'active') ? 'true' : 'false'" :aria-label="$t('activitePad')" @keydown.enter.space.prevent="activerInput('parametre-registre-activite')" @click="activerInput('parametre-registre-activite')">
 						<input id="parametre-registre-activite" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="!pad.registreActivite || pad.registreActivite === 'active'" @change="modifierActivite">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('conversation') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.conversation || pad.conversation === 'activee') ? 'true' : 'false'" :aria-label="$t('conversation')" @keydown.enter.space.prevent="activerInput('parametre-conversation')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.conversation || pad.conversation === 'activee') ? 'true' : 'false'" :aria-label="$t('conversation')" @keydown.enter.space.prevent="activerInput('parametre-conversation')" @click="activerInput('parametre-conversation')">
 						<input id="parametre-conversation" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="!pad.conversation || pad.conversation === 'activee'" @change="modifierConversation">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 			</div>
 			<div class="conteneur" role="group" aria-labelledby="libelle-utilisateurs">
 				<label id="libelle-utilisateurs">{{ $t('utilisateurs') }}</label>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('utilisateursConnectes') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.listeUtilisateurs || pad.listeUtilisateurs === 'activee') ? 'true' : 'false'" :aria-label="$t('utilisateursConnectes')" @keydown.enter.space.prevent="activerInput('parametre-liste-utilisateurs')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(!pad.listeUtilisateurs || pad.listeUtilisateurs === 'activee') ? 'true' : 'false'" :aria-label="$t('utilisateursConnectes')" @keydown.enter.space.prevent="activerInput('parametre-liste-utilisateurs')" @click="activerInput('parametre-liste-utilisateurs')">
 						<input id="parametre-liste-utilisateurs" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="!pad.listeUtilisateurs || pad.listeUtilisateurs === 'activee'" @change="modifierListeUtilisateurs">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur" v-if="!pad.listeUtilisateurs || pad.listeUtilisateurs === 'activee'">
 					<span>{{ $t('editionNom') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.editionNom === 'activee') ? 'true' : 'false'" :aria-label="$t('editionNom')" @keydown.enter.space.prevent="activerInput('parametre-edition-nom')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.editionNom === 'activee') ? 'true' : 'false'" :aria-label="$t('editionNom')" @keydown.enter.space.prevent="activerInput('parametre-edition-nom')" @click="activerInput('parametre-edition-nom')">
 						<input id="parametre-edition-nom" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.editionNom === 'activee'" @change="modifierEditionNom">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 			</div>
 			<div class="conteneur" role="group" aria-labelledby="libelle-capsules">
 				<label id="libelle-capsules">{{ $t('capsules') }}</label>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('fichiers') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.fichiers === 'actives') ? 'true' : 'false'" :aria-label="$t('fichiers')" @keydown.enter.space.prevent="activerInput('parametre-fichiers')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.fichiers === 'actives') ? 'true' : 'false'" :aria-label="$t('fichiers')" @keydown.enter.space.prevent="activerInput('parametre-fichiers')" @click="activerInput('parametre-fichiers')">
 						<input id="parametre-fichiers" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.fichiers === 'actives'" @change="modifierFichiers">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('enregistrementsAudio') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.enregistrements === 'actives') ? 'true' : 'false'" :aria-label="$t('enregistrementsAudio')" @keydown.enter.space.prevent="activerInput('parametre-enregistrements')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.enregistrements === 'actives') ? 'true' : 'false'" :aria-label="$t('enregistrementsAudio')" @keydown.enter.space.prevent="activerInput('parametre-enregistrements')" @click="activerInput('parametre-enregistrements')">
 						<input id="parametre-enregistrements" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.enregistrements === 'actives'" @change="modifierEnregistrements">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('liens') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.liens === 'actives') ? 'true' : 'false'" :aria-label="$t('liens')" @keydown.enter.space.prevent="activerInput('parametre-liens')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.liens === 'actives') ? 'true' : 'false'" :aria-label="$t('liens')" @keydown.enter.space.prevent="activerInput('parametre-liens')" @click="activerInput('parametre-liens')">
 						<input id="parametre-liens" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.liens === 'actives'" @change="modifierLiens">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur" v-if="etherpad !== ''">
 					<span>{{ $t('documentsCollaboratifs') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.documents === 'actives') ? 'true' : 'false'" :aria-label="$t('documentsCollaboratifs')" @keydown.enter.space.prevent="activerInput('parametre-documents')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.documents === 'actives') ? 'true' : 'false'" :aria-label="$t('documentsCollaboratifs')" @keydown.enter.space.prevent="activerInput('parametre-documents')" @click="activerInput('parametre-documents')">
 						<input id="parametre-documents" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.documents === 'actives'" @change="modifierDocuments">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('commentaires') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.commentaires === 'actives') ? 'true' : 'false'" :aria-label="$t('commentaires')" @keydown.enter.space.prevent="activerInput('parametre-commentaires')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.commentaires === 'actives') ? 'true' : 'false'" :aria-label="$t('commentaires')" @keydown.enter.space.prevent="activerInput('parametre-commentaires')" @click="activerInput('parametre-commentaires')">
 						<input id="parametre-commentaires" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.commentaires === 'actives'" @change="modifierCommentaires">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur" v-if="pad.commentaires === 'actives'">
 					<label for="parametre-commentaires-visibilite">{{ $t('visibiliteCommentaires') }}</label>
@@ -409,24 +452,24 @@
 				</div>
 				<div class="conteneur-interrupteur" v-if="pad.commentaires === 'actives' && pad.accesCommentaires !== 'admin'">
 					<span>{{ $t('moderationCommentaires') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.commentairesModeration === 'activee') ? 'true' : 'false'" :aria-label="$t('moderationCommentaires')" @keydown.enter.space.prevent="activerInput('parametre-commentaires-moderation')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.commentairesModeration === 'activee') ? 'true' : 'false'" :aria-label="$t('moderationCommentaires')" @keydown.enter.space.prevent="activerInput('parametre-commentaires-moderation')" @click="activerInput('parametre-commentaires-moderation')">
 						<input id="parametre-commentaires-moderation" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.commentairesModeration === 'activee'" @change="modifierModerationCommentaires">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('etiquettes') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.etiquettes === 'activees') ? 'true' : 'false'" :aria-label="$t('etiquettes')" @keydown.enter.space.prevent="activerInput('parametre-etiquettes')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.etiquettes === 'activees') ? 'true' : 'false'" :aria-label="$t('etiquettes')" @keydown.enter.space.prevent="activerInput('parametre-etiquettes')" @click="activerInput('parametre-etiquettes')">
 						<input id="parametre-etiquettes" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.etiquettes === 'activees'" @change="modifierEtiquettes">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('evaluations') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.evaluations === 'activees') ? 'true' : 'false'" :aria-label="$t('evaluations')" @keydown.enter.space.prevent="activerInput('parametre-evaluations')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.evaluations === 'activees') ? 'true' : 'false'" :aria-label="$t('evaluations')" @keydown.enter.space.prevent="activerInput('parametre-evaluations')" @click="activerInput('parametre-evaluations')">
 						<input id="parametre-evaluations" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.evaluations === 'activees'" @change="modifierEvaluations">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur" v-if="pad.evaluations === 'activees'">
 					<label for="parametre-evaluations-visibilite">{{ $t('visibiliteEvaluations') }}</label>
@@ -444,10 +487,10 @@
 				</div>
 				<div class="conteneur-interrupteur" v-if="statut === 'utilisateur' || viaDigidrive">
 					<span>{{ $t('copieCapsule') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.copieBloc === 'activee') ? 'true' : 'false'" :aria-label="$t('copieCapsule')" @keydown.enter.space.prevent="activerInput('parametre-copie-bloc')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.copieBloc === 'activee') ? 'true' : 'false'" :aria-label="$t('copieCapsule')" @keydown.enter.space.prevent="activerInput('parametre-copie-bloc')" @click="activerInput('parametre-copie-bloc')">
 						<input id="parametre-copie-bloc" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.copieBloc === 'activee'" @change="modifierCopieBloc">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 				<div class="conteneur-interrupteur" v-if="visionneuseDocx && visionneuseDocx !== '' && visionneuseDocx !== null && visionneuseDocxAlt && visionneuseDocxAlt !== '' && visionneuseDocxAlt !== null">
 					<label for="parametre-visionneuse">{{ $t('visionneuseOffice') }}</label>
@@ -460,10 +503,10 @@
 			<div class="conteneur" v-if="pad.identifiant === identifiant && statut === 'utilisateur'">
 				<div class="conteneur-interrupteur">
 					<span>{{ $t('transfertPropriete') }}</span>
-					<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.transfertPropriete === 'active') ? 'true' : 'false'" :aria-label="$t('transfertPropriete')" @keydown.enter.space.prevent="activerInput('parametre-transfert-propriete')">
+					<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(pad.transfertPropriete === 'active') ? 'true' : 'false'" :aria-label="$t('transfertPropriete')" @keydown.enter.space.prevent="activerInput('parametre-transfert-propriete')" @click="activerInput('parametre-transfert-propriete')">
 						<input id="parametre-transfert-propriete" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="pad.transfertPropriete === 'active'" @change="modifierTransfertPropriete">
 						<span class="barre" />
-					</label>
+					</span>
 				</div>
 			</div>
 			<div class="conteneur conteneur-bouton" v-if="pad.identifiant === identifiant && statut === 'auteur'">
@@ -482,7 +525,7 @@
 	</div>
 	<div id="menu-options" class="menu gauche" role="dialog" aria-modal="true" :inert="menuInerte || null" :aria-label="$t('languePad')" v-else-if="menu === 'options' && !admin && statut !== 'utilisateur'">
 		<div class="en-tete">
-			<span class="titre">{{ $t('languePad') }}</span>
+			<h2 class="titre">{{ $t('languePad') }}</h2>
 			<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenuOptions"><i class="material-icons" aria-hidden="true">close</i></button>
 		</div>
 		<div class="contenu ascenseur">
@@ -491,6 +534,7 @@
 					<button type="button" title="Français" aria-label="FR, Français" lang="fr" :aria-pressed="langue === 'fr' ? 'true' : 'false'" :class="{'selectionne': langue === 'fr'}" @click="modifierLangue('fr')">FR</button>
 					<button type="button" title="Español" aria-label="ES, Español" lang="es" :aria-pressed="langue === 'es' ? 'true' : 'false'" :class="{'selectionne': langue === 'es'}" @click="modifierLangue('es')">ES</button>
 					<button type="button" title="Italiano" aria-label="IT, Italiano" lang="it" :aria-pressed="langue === 'it' ? 'true' : 'false'" :class="{'selectionne': langue === 'it'}" @click="modifierLangue('it')">IT</button>
+					<button type="button" title="Euskaraz" aria-label="EU, Euskaraz" lang="eu" :aria-pressed="langue === 'eu' ? 'true' : 'false'" :class="{'selectionne': langue === 'eu'}" @click="modifierLangue('eu')">EU</button>
 					<button type="button" title="Deutsch" aria-label="DE, Deutsch" lang="de" :aria-pressed="langue === 'de' ? 'true' : 'false'" :class="{'selectionne': langue === 'de'}" @click="modifierLangue('de')">DE</button>
 					<button type="button" title="English" aria-label="EN, English" lang="en" :aria-pressed="langue === 'en' ? 'true' : 'false'" :class="{'selectionne': langue === 'en'}" @click="modifierLangue('en')">EN</button>
 					<button type="button" title="Hrvatski" aria-label="HR, Hrvatski" lang="hr" :aria-pressed="langue === 'hr' ? 'true' : 'false'" :class="{'selectionne': langue === 'hr'}" @click="modifierLangue('hr')">HR</button>
@@ -501,7 +545,7 @@
 
 	<div id="menu-utilisateurs" class="menu droite" role="dialog" aria-modal="true" :inert="menuInerte || null" :aria-label="$t('utilisateursConnectes')" v-else-if="menu === 'utilisateurs' && pad.listeUtilisateurs === 'activee'">
 		<div class="en-tete">
-			<span class="titre">{{ $t('utilisateursConnectes') }}</span>
+			<h2 class="titre">{{ $t('utilisateursConnectes') }}</h2>
 			<button type="button" class="fermer" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerMenu"><i class="material-icons" aria-hidden="true">close</i></button>
 		</div>
 		<div class="contenu ascenseur">
@@ -643,7 +687,7 @@
 	<div class="conteneur-modale" v-if="modale === 'colonne'">
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="titreModaleColonne">
 			<div class="en-tete">
-				<span class="titre">{{ titreModaleColonne }}</span>
+				<h2 class="titre">{{ titreModaleColonne }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleColonne"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
@@ -663,24 +707,24 @@
 	<div class="conteneur-modale" v-else-if="modale === 'bloc'">
 		<div id="bloc" class="modale ascenseur" role="dialog" aria-modal="true" :aria-label="titreModale">
 			<div class="en-tete">
-				<span class="titre">{{ titreModale }}</span>
+				<h2 class="titre">{{ titreModale }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleBloc"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
 				<div class="contenu">
 					<div class="conteneur-interrupteur" v-if="admin">
 						<span>{{ $t('capsulePrivee') }}</span>
-						<label class="bouton-interrupteur" role="switch" :aria-checked="visibilite ? 'true' : 'false'" :aria-label="$t('capsulePrivee')" aria-disabled="true" v-if="mode === 'edition' && visibiliteInitiale === 'privee'">
+						<span class="bouton-interrupteur" role="switch" :aria-checked="visibilite ? 'true' : 'false'" :aria-label="$t('capsulePrivee')" aria-disabled="true" v-if="mode === 'edition' && visibiliteInitiale === 'privee'">
 							<input id="visibilite-capsule" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="visibilite" disabled>
 							<span class="barre desactive" />
-						</label>
-						<label class="bouton-interrupteur" role="switch" :aria-checked="visibilite ? 'true' : 'false'" :aria-label="$t('capsulePrivee')" :tabindex="tabIndexModale" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('visibilite-capsule')" v-else>
+						</span>
+						<span class="bouton-interrupteur" role="switch" :aria-checked="visibilite ? 'true' : 'false'" :aria-label="$t('capsulePrivee')" :tabindex="tabIndexModale" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('visibilite-capsule')" v-else @click="activerInput('visibilite-capsule')">
 							<input id="visibilite-capsule" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="visibilite" :disabled="disabledModale" @change="modifierVisibiliteCapsule">
 							<span class="barre" />
-						</label>
+						</span>
 					</div>
-					<label>{{ $t('couleur') }}</label>
-					<div id="couleurs">
+					<label id="libelle-couleurs">{{ $t('couleur') }}</label>
+					<div id="couleurs" role="group" aria-labelledby="libelle-couleurs">
 						<button type="button" :disabled="disabledModale" :title="$t('selectionnerCouleurModale', { couleur: item })" :aria-label="$t('selectionnerCouleurModale', { couleur: item })" v-for="(item, index) in couleurs" :class="{'selectionne': item === couleur}" :style="{'background': item}" @click="couleur = item" :key="'couleur_' + index" />
 						<span class="icone">
 							<label for="couleur" :title="$t('selectionnerCouleur')"><i class="material-icons" aria-hidden="true">colorize</i></label>
@@ -724,7 +768,7 @@
 					<label v-else-if="media !== ''">{{ $t('documentCollaboratif') }}</label>
 					<div id="media" v-if="media !== '' && iframe !== ''">
 						<div id="iframe" :class="{'youtube': source === 'YouTube' || source === 'Vimeo' || source === 'Dailymotion'}">
-							<iframe :src="iframe" allow="autoplay; fullscreen" v-if="verifierURL(iframe) === true" />
+							<iframe :title="titre || $t('media')" :src="iframe" allow="autoplay; fullscreen" v-if="verifierURL(iframe) === true" />
 							<div class="html" v-else v-html="iframe" />
 						</div>
 						<div class="action">
@@ -745,8 +789,8 @@
 						<audio id="audio" controls :src="media" v-show="!chargementMedia" v-else-if="type === 'enregistrement'" />
 						<audio id="audio" controls :src="definirLienFichier(pad.id, media)" v-show="!chargementMedia" v-else-if="type === 'audio'" />
 						<video id="video" controls playsinline crossOrigin="anonymous" :src="definirLienFichier(pad.id, media)" v-show="!chargementMedia" v-else-if="type === 'video'" />
-						<iframe id="document" :src="definirLienVisionneuse('/pdfjs/web/viewer.html?lang=' + langue + '&file=', definirLienFichierHote(pad.id, media))" allowfullscreen v-show="!chargementMedia" v-else-if="type === 'pdf'" />
-						<iframe id="document" :src="definirLienVisionneuse(visionneuse, definirLienModaleVisionneuse())" allowfullscreen v-show="!chargementMedia" v-else-if="(type === 'office' || type === 'document') && visionneuse !== ''" />
+						<iframe id="document" :title="titre || media" :src="definirLienVisionneuse('/pdfjs/web/viewer.html?lang=' + langue + '&file=', definirLienFichierHote(pad.id, media))" allowfullscreen v-show="!chargementMedia" v-else-if="type === 'pdf'" />
+						<iframe id="document" :title="titre || media" :src="definirLienVisionneuse(visionneuse, definirLienModaleVisionneuse())" allowfullscreen v-show="!chargementMedia" v-else-if="(type === 'office' || type === 'document') && visionneuse !== ''" />
 						<a id="lien" :href="media" target="_blank" v-show="!chargementMedia" v-else-if="type === 'lien'">
 							<span class="type">{{ $t('lienExterne') }}</span>
 							<span class="nom">{{ definirNomFichier(media) }}</span><span class="lecteur-ecran"> ({{ $t('nouvelOnglet') }})</span>
@@ -821,21 +865,21 @@
 	<div class="conteneur-modale" v-else-if="modale === 'admins'">
 		<div id="admins" class="modale" role="dialog" aria-modal="true" :aria-label="$t('adminsPad')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('adminsPad') }}</span>
+				<h2 class="titre">{{ $t('adminsPad') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleAdmins"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
 				<div class="contenu">
-					<label>{{ $t('listeAdmins') }}</label>
-					<div id="liste-admins" v-if="admins.length > 0">
-						<div class="admin" v-for="(itemAdmin, indexAdmin) in admins" :key="'admin_' + indexAdmin">
+					<label id="libelle-liste-admins">{{ $t('listeAdmins') }}</label>
+					<ul id="liste-admins" aria-labelledby="libelle-liste-admins" v-if="admins.length > 0">
+						<li class="admin" v-for="(itemAdmin, indexAdmin) in admins" :key="'admin_' + indexAdmin">
 							<span class="identifiant">{{ itemAdmin }}</span>
 							<button type="button" class="supprimer" :disabled="disabledModale" :title="$t('supprimerAdmin')" :aria-label="$t('supprimerAdmin')" @click="supprimerAdmin(itemAdmin)"><i class="material-icons" aria-hidden="true">close</i></button>
-						</div>
-					</div>
+						</li>
+					</ul>
 					<p class="vide" v-else>{{ $t('aucunAdmin') }}</p>
 					<div id="ajouter-admin">
-						<input type="text" :placeholder="$t('identifiantAdmin')" :disabled="disabledModale" @keydown.enter="ajouterAdmin">
+						<input type="text" :placeholder="$t('identifiantAdmin')" :aria-label="$t('identifiantAdmin')" :disabled="disabledModale" @keydown.enter="ajouterAdmin">
 						<button type="button" class="icone" :disabled="disabledModale" :title="$t('ajouterAdmin')" :aria-label="$t('ajouterAdmin')" @click="ajouterAdmin"><i class="material-icons" aria-hidden="true">person_add</i></button>
 					</div>
 					<div class="actions">
@@ -849,7 +893,7 @@
 	<div class="conteneur-modale" v-else-if="modale === 'commentaires'">
 		<div id="discussion" class="modale" role="dialog" aria-modal="true" :aria-label="$t('commentairesCapsule')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('commentairesCapsule') }}</span>
+				<h2 class="titre">{{ $t('commentairesCapsule') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleCommentaires"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<ul class="commentaires ascenseur">
@@ -864,7 +908,7 @@
 					<div class="texte edition" v-else-if="editionCommentaire && commentaireId === entreeCommentaire.id">
 						<div id="commentaire-modifie" :class="{'mobile': mobile === true }" />
 						<button type="button" :disabled="disabledModale" :title="$t('publier')" :aria-label="$t('publier')" @click="modifierCommentaire"><i class="material-icons" aria-hidden="true">edit</i></button>
-						<Emojis v-if="emojis === 'commentaire-modifie'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModale" @emoji="insererEmoji" />
+						<Emojis v-if="emojis === 'commentaire-modifie'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModale" @emoji="insererEmoji" @fermer="fermerEmojis" />
 					</div>
 					<div class="moderation" v-if="entreeCommentaire.visibilite === 'masquee'">
 						<button type="button" class="bouton" :disabled="disabledModale" @click="autoriserCommentaire(entreeCommentaire.id)" v-if="admin">{{ $t('validerCommentaire') }}</button>
@@ -878,7 +922,7 @@
 			<div class="ecrire-commentaire" v-if="commentairesAutorises">
 				<div id="commentaire" :class="{'mobile': mobile === true }" />
 				<button type="button" :disabled="disabledModale" :title="$t('publier')" :aria-label="$t('publier')" @click="envoyerCommentaire"><i class="material-icons" aria-hidden="true">send</i></button>
-				<Emojis v-if="emojis === 'commentaire'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModale" @emoji="insererEmoji" />
+				<Emojis v-if="emojis === 'commentaire'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModale" @emoji="insererEmoji" @fermer="fermerEmojis" />
 			</div>
 		</div>
 	</div>
@@ -886,7 +930,7 @@
 	<div class="conteneur-modale" v-else-if="modale === 'modifier-nom'">
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="$t('modifierNom')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('modifierNom') }}</span>
+				<h2 class="titre">{{ $t('modifierNom') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleModifierNom"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
@@ -904,12 +948,12 @@
 	<div class="conteneur-modale" v-else-if="modale === 'mot-de-passe' || modale === 'code-acces'">
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="$t('motDePassePad')" v-if="modale === 'mot-de-passe'">
 			<div class="en-tete">
-				<span class="titre">{{ $t('motDePassePad') }}</span>
+				<h2 class="titre">{{ $t('motDePassePad') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleMotDePasse"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
 				<div class="contenu">
-					<label for="champ-motdepasse">{{ $t('motDePasse') }}</label>
+					<label :for="codeVisible ? 'champ-motdepasse-texte' : 'champ-motdepasse'">{{ $t('motDePasse') }}</label>
 					<div class="conteneur-motdepasse">
 						<input id="champ-motdepasse-texte" type="text" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value" @keydown.enter="verifierMotDePasse" v-if="codeVisible">
 						<input id="champ-motdepasse" type="password" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value" @keydown.enter="verifierMotDePasse" v-else>
@@ -924,7 +968,7 @@
 		</div>
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="$t('padProtegeCodeAcces')" v-else-if="modale === 'code-acces'">
 			<div class="en-tete">
-				<span class="titre">{{ $t('padProtegeCodeAcces') }}</span>
+				<h2 class="titre">{{ $t('padProtegeCodeAcces') }}</h2>
 			</div>
 			<div class="conteneur">
 				<div class="contenu">
@@ -947,7 +991,7 @@
 	<div class="conteneur-modale" v-else-if="modale === 'modifier-mot-de-passe'">
 		<div id="modale-motdepasse" class="modale" role="dialog" aria-modal="true" :aria-label="$t('modifierMotDePassePad')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('modifierMotDePassePad') }}</span>
+				<h2 class="titre">{{ $t('modifierMotDePassePad') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleModifierMotDePasse"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
@@ -967,7 +1011,7 @@
 	<div class="conteneur-modale" v-else-if="modale === 'copier-bloc'">
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="$t('copierCapsule')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('copierCapsule') }}</span>
+				<h2 class="titre">{{ $t('copierCapsule') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleCopieBloc"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
@@ -996,7 +1040,7 @@
 	<div class="conteneur-modale" v-else-if="modale === 'code-qr'">
 		<div id="codeqr" class="modale" role="dialog" aria-modal="true" :aria-label="$t('codeQR')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('codeQR') }}</span>
+				<h2 class="titre">{{ $t('codeQR') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModale"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
@@ -1011,7 +1055,7 @@
 		<div class="lecteur-ecran" aria-live="polite">{{ annonceDiapositive }}</div>
 		<div id="diapositive" class="modale-diapositive" :class="{'privee': donneesBloc.visibilite === 'privee'}" :style="{'border-color': donneesBloc.couleur}" v-show="!chargement">
 			<div class="en-tete">
-				<span class="titre"><span>{{ donneesBloc.titre }}</span> <span>{{ $t('par') }} {{ definirNom(donneesBloc) }}</span></span>
+				<h2 class="titre"><span>{{ donneesBloc.titre }}</span> <span>{{ $t('par') }} {{ definirNom(donneesBloc) }}</span></h2>
 				<button type="button" class="fermer" :disabled="disabledModaleDiaporama" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleDiaporama"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="contenu ascenseur" :class="{'vide': !donneesBloc.texte && !donneesBloc.media && (pad.etiquettes !== 'activees' || !donneesBloc.etiquettes || donneesBloc.etiquettes.length === 0) && (pad.evaluations === 'desactivees' || !evaluationsVisibles) && (pad.commentaires === 'desactives' || !commentairesVisibles) && ((pad.contributions !== 'moderees') || (pad.contributions === 'moderees' && donneesBloc.visibilite === 'visible'))}">
@@ -1047,7 +1091,7 @@
 					</div>
 				</div>
 				<div class="conteneur conteneur-etiquettes" v-if="pad.etiquettes === 'activees' && donneesBloc.etiquettes && donneesBloc.etiquettes.length > 0">
-					<label>{{ $t('etiquettes') }}</label>
+					<h3>{{ $t('etiquettes') }}</h3>
 					<div class="etiquettes">
 						<span class="etiquette" v-for="(itemEtiquette, indexEtiquette) in donneesBloc.etiquettes" :style="{'background': eclaircirCouleur(itemEtiquette.couleur), 'border-color': itemEtiquette.couleur, 'color': itemEtiquette.couleur}" :key="'etiquette_' + indexEtiquette">{{ itemEtiquette.nom }}</span>
 					</div>
@@ -1060,22 +1104,22 @@
 					<span class="bouton" v-else-if="donneesBloc.identifiant === identifiant">{{ $t('enAttenteModeration') }}</span>
 				</div>
 				<div class="conteneur conteneur-evaluations" v-if="pad.evaluations === 'activees' && evaluationsVisibles">
-					<label>{{ $t('evaluations') }}</label>
+					<h3>{{ $t('evaluations') }}</h3>
 					<div class="evaluation">
-						<span class="etoiles" role="img" :title="(definirEvaluationCapsule(donneesBloc.evaluations) > 1 ? definirEvaluationCapsule(donneesBloc.evaluations) + ' ' + $t('etoiles') : definirEvaluationCapsule(donneesBloc.evaluations) + ' ' + $t('etoile')) + ' - ' + donneesBloc.evaluations.length + ' ' + $t('evaluations').toLowerCase()" :aria-label="(definirEvaluationCapsule(donneesBloc.evaluations) > 1 ? definirEvaluationCapsule(donneesBloc.evaluations) + ' ' + $t('etoiles') : definirEvaluationCapsule(donneesBloc.evaluations) + ' ' + $t('etoile')) + ' - ' + donneesBloc.evaluations.length + ' ' + $t('evaluations').toLowerCase()">
+						<span class="etoiles" role="img" :title="definirLibelleEvaluations(donneesBloc.evaluations)" :aria-label="definirLibelleEvaluations(donneesBloc.evaluations)">
 							<i class="material-icons" aria-hidden="true" :class="{'evalue': verifierUtilisateurEvaluation(donneesBloc.evaluations) === true}" v-for="etoile in definirEvaluationCapsule(donneesBloc.evaluations)" :key="'etoilepleine_' + etoile">star</i>
 							<i class="material-icons" aria-hidden="true" :class="{'evalue': verifierUtilisateurEvaluation(donneesBloc.evaluations) === true}" v-for="etoile in (5 - definirEvaluationCapsule(donneesBloc.evaluations))" :key="'etoilevide_' + etoile">star_outline</i>
 							<span>({{ donneesBloc.evaluations.length }})</span>
+							<i class="material-icons evalue indicateur-evaluation" aria-hidden="true" v-if="verifierUtilisateurEvaluation(donneesBloc.evaluations) === true">check_circle</i>
 						</span>
 						<div class="actions-evaluation">
-							<button type="button" class="bouton" :disabled="disabledModaleDiaporama" :title="$t('evaluerCapsule')" :aria-label="$t('evaluerCapsule')" @click="ouvrirModaleEvaluations(donneesBloc.bloc, donneesBloc.titre, '')" v-if="verifierUtilisateurEvaluation(donneesBloc.evaluations) === false && evaluationsAutorisees"><i class="material-icons" aria-hidden="true">add_comment</i></button>
-							<button type="button" class="bouton" :disabled="disabledModaleDiaporama" :title="$t('evaluerCapsule')" :aria-label="$t('evaluerCapsule')" @click="ouvrirModaleEvaluations(donneesBloc.bloc, donneesBloc.titre, donneesBloc.evaluations)" v-else-if="verifierUtilisateurEvaluation(donneesBloc.evaluations) === true"><i class="material-icons" aria-hidden="true">rate_review</i></button>
+							<button type="button" class="bouton" :disabled="disabledModaleDiaporama" :title="$t('evaluerCapsule')" :aria-label="$t('evaluerCapsule')" @click="ouvrirModaleEvaluations(donneesBloc.bloc, donneesBloc.titre, verifierUtilisateurEvaluation(donneesBloc.evaluations) === true ? donneesBloc.evaluations : '')" v-if="verifierUtilisateurEvaluation(donneesBloc.evaluations) === true || evaluationsAutorisees"><i class="material-icons" aria-hidden="true">{{ verifierUtilisateurEvaluation(donneesBloc.evaluations) === true ? 'rate_review' : 'add_comment' }}</i></button>
 							<button type="button" class="bouton" :disabled="disabledModaleDiaporama" :title="$t('listeEvaluations')" :aria-label="$t('listeEvaluations')" @click="ouvrirModaleListeEvaluations(donneesBloc.bloc)" v-if="admin"><i class="material-icons" aria-hidden="true">format_list_bulleted</i></button>
 						</div>
 					</div>
 				</div>
 				<div class="conteneur conteneur-commentaires" v-if="pad.commentaires === 'actives' && commentairesVisibles">
-					<label>{{ $t('commentaires') }}</label>
+					<h3>{{ $t('commentaires') }}</h3>
 					<ul class="commentaires" v-if="commentaires.length > 0">
 						<li :id="'commentaire-' + entreeCommentaire.id" :class="{'edition': editionCommentaire && commentaireId === entreeCommentaire.id, 'focus': focusId === entreeCommentaire.id}" v-for="(entreeCommentaire, indexEntreeCommentaire) in commentaires" @focusin="focusId = entreeCommentaire.id" :key="'commentaire_' + indexEntreeCommentaire">
 							<span class="meta" :class="{'auteur': entreeCommentaire.identifiant === identifiant || admin}">{{ $t('par') }} {{ definirNom(entreeCommentaire) }}, {{ $formaterDateRelative(entreeCommentaire.date, langue) }}</span>
@@ -1088,7 +1132,7 @@
 							<div class="texte edition" v-else-if="editionCommentaire && commentaireId === entreeCommentaire.id">
 								<div id="commentaire-modifie" :class="{'mobile': mobile === true }" />
 								<button type="button" :disabled="disabledModaleDiaporama" :title="$t('publier')" :aria-label="$t('publier')" @click="modifierCommentaire"><i class="material-icons" aria-hidden="true">edit</i></button>
-								<Emojis v-if="emojis === 'commentaire-modifie'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModaleDiaporama" @emoji="insererEmoji" />
+								<Emojis v-if="emojis === 'commentaire-modifie'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModaleDiaporama" @emoji="insererEmoji" @fermer="fermerEmojis" />
 							</div>
 							<div class="moderation" v-if="entreeCommentaire.visibilite === 'masquee'">
 								<button type="button" class="bouton" :disabled="disabledModaleDiaporama" @click="autoriserCommentaire(entreeCommentaire.id)" v-if="admin">{{ $t('validerCommentaire') }}</button>
@@ -1102,7 +1146,7 @@
 					<div class="ecrire-commentaire" v-if="commentairesAutorises">
 						<div id="commentaire" :class="{'mobile': mobile === true }" />
 						<button type="button" :disabled="disabledModaleDiaporama" :title="$t('publier')" :aria-label="$t('publier')" @click="envoyerCommentaire"><i class="material-icons" aria-hidden="true">send</i></button>
-						<Emojis v-if="emojis === 'commentaire'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModaleDiaporama" @emoji="insererEmoji" />
+						<Emojis v-if="emojis === 'commentaire'" :type="emojis" :diaporama="modaleDiaporama" :disabled="disabledModaleDiaporama" @emoji="insererEmoji" @fermer="fermerEmojis" />
 					</div>
 				</div>
 			</div>
@@ -1114,26 +1158,23 @@
 	<div class="conteneur-modale" v-if="modale === 'evaluations'">
 		<div class="modale" role="dialog" aria-modal="true" :aria-label="$t('evaluerCapsule')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('evaluerCapsule') }}</span>
+				<h2 class="titre">{{ $t('evaluerCapsule') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleEvaluations"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<div class="conteneur">
 				<div class="contenu">
-					<label>{{ $t('monEvaluation') }}</label>
-					<div class="section-etoiles">
-						<span class="etoiles" v-if="evaluation === 0">
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="'1 ' + $t('etoile')" :aria-label="'1 ' + $t('etoile')" @click="evaluation = 1">star_outline</button>
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="'2 ' + $t('etoiles')" :aria-label="'2 ' + $t('etoiles')" @click="evaluation = 2">star_outline</button>
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="'3 ' + $t('etoiles')" :aria-label="'3 ' + $t('etoiles')" @click="evaluation = 3">star_outline</button>
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="'4 ' + $t('etoiles')" :aria-label="'4 ' + $t('etoiles')" @click="evaluation = 4">star_outline</button>
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="'5 ' + $t('etoiles')" :aria-label="'5 ' + $t('etoiles')" @click="evaluation = 5">star_outline</button>
-						</span>
-						<span class="etoiles" :title="evaluation > 1 ? evaluation + ' ' + $t('etoiles') : evaluation + ' ' + $t('etoile')" v-else>
-							<button type="button" class="material-icons selectionne" :disabled="disabledModale" :title="etoile > 1 ? etoile + ' ' + $t('etoiles') : etoile + ' ' + $t('etoile')" :aria-label="etoile > 1 ? etoile + ' ' + $t('etoiles') : etoile + ' ' + $t('etoile')" v-for="etoile in evaluation" @click="evaluation = etoile" :key="'etoilepleine_' + etoile">star</button>
-							<button type="button" class="material-icons" :disabled="disabledModale" :title="(evaluation + etoile) > 1 ? (evaluation + etoile) + ' ' + $t('etoiles') : (evaluation + etoile) + ' ' + $t('etoile')" :aria-label="(evaluation + etoile) > 1 ? (evaluation + etoile) + ' ' + $t('etoiles') : (evaluation + etoile) + ' ' + $t('etoile')" v-for="etoile in (5 - evaluation)" @click="evaluation = (evaluation + etoile)" :key="'etoilevide_' + etoile">star_outline</button>
-						</span>
-						<button type="button" class="material-icons annuler" :disabled="disabledModale" :title="$t('supprimerEvaluation')" :aria-label="$t('supprimerEvaluation')" @click="evaluation = 0" v-if="evaluation > 0">delete_forever</button>
-					</div>
+					<fieldset class="etoiles-evaluation">
+						<legend>{{ $t('monEvaluation') }}</legend>
+						<div class="section-etoiles">
+							<span class="etoiles">
+								<template v-for="etoile in 5" :key="'etoile_' + etoile">
+									<input :id="'evaluation-' + etoile" type="radio" class="lecteur-ecran" name="evaluation" :value="etoile" :disabled="disabledModale" v-model="evaluation">
+									<label :for="'evaluation-' + etoile" class="etoile" :class="{'selectionne': etoile <= evaluation}" :title="etoile > 1 ? etoile + ' ' + $t('etoiles') : etoile + ' ' + $t('etoile')"><i class="material-icons" aria-hidden="true">{{ etoile <= evaluation ? 'star' : 'star_outline' }}</i><span class="lecteur-ecran">{{ etoile > 1 ? etoile + ' ' + $t('etoiles') : etoile + ' ' + $t('etoile') }}</span></label>
+								</template>
+							</span>
+							<button type="button" class="material-icons annuler" :disabled="disabledModale" :title="$t('supprimerEvaluation')" :aria-label="$t('supprimerEvaluation')" @click="evaluation = 0" v-if="evaluation > 0">delete_forever</button>
+						</div>
+					</fieldset>
 					<div class="actions">
 						<button type="button" class="bouton" :disabled="disabledModale" @click="envoyerEvaluation" v-if="evaluations.map(function (e) { return e.identifiant }).indexOf(identifiant) === -1">{{ $t('valider') }}</button>
 						<button type="button" class="bouton" :disabled="disabledModale" @click="modifierEvaluation" v-else>{{ $t('modifier') }}</button>
@@ -1146,7 +1187,7 @@
 	<div class="conteneur-modale" v-if="modale === 'liste-evaluations'">
 		<div id="liste-evaluations" class="modale" role="dialog" aria-modal="true" :aria-label="$t('listeEvaluations')">
 			<div class="en-tete">
-				<span class="titre">{{ $t('listeEvaluations') }}</span>
+				<h2 class="titre">{{ $t('listeEvaluations') }}</h2>
 				<button type="button" class="fermer" :disabled="disabledModale" :title="$t('fermer')" :aria-label="$t('fermer')" @click="fermerModaleListeEvaluations"><i class="material-icons" aria-hidden="true">close</i></button>
 			</div>
 			<ul class="evaluations ascenseur">
@@ -1184,10 +1225,10 @@
 					<div id="texte-confirmation" class="message" v-html="messageConfirmation" />
 					<div class="conteneur-interrupteur confirmation" v-if="typeConfirmation === 'vider-pad' && pad.affichage === 'colonnes'">
 						<span>{{ $t('suppressionColonnes') }}</span>
-						<label class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(suppressionColonnes) ? 'true' : 'false'" :aria-label="$t('suppressionColonnes')" @keydown.enter.space.prevent="activerInput('confirmation-supprimer-colonnes')">
+						<span class="bouton-interrupteur" tabindex="0" role="switch" :aria-checked="(suppressionColonnes) ? 'true' : 'false'" :aria-label="$t('suppressionColonnes')" @keydown.enter.space.prevent="activerInput('confirmation-supprimer-colonnes')" @click="activerInput('confirmation-supprimer-colonnes')">
 							<input id="confirmation-supprimer-colonnes" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="suppressionColonnes" @change="suppressionColonnes = !suppressionColonnes">
 							<span class="barre" />
-						</label>
+						</span>
 					</div>
 					<div class="actions">
 						<button type="button" class="bouton" :disabled="disabledConfirmation" @click="fermerModaleConfirmation">{{ $t('non') }}</button>

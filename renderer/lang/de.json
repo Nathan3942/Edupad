@@ -535,5 +535,15 @@
 	"instructionsOrganiserColonnes": "Alt + Pfeil nach oben oder unten, um die Kapsel in der Spalte zu verschieben, Alt + Pfeil nach links oder rechts, um die Spalte zu wechseln",
 	"reinitialiserMotDePasse": "Passwort zurücksetzen",
 	"motDePasseReinitialise": "Ihr Passwort wurde geändert. Sie können sich jetzt mit diesem neuen Passwort anmelden.",
-	"lienReinitialisationInvalide": "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Bitte stellen Sie auf der Startseite eine neue Anfrage."
+	"lienReinitialisationInvalide": "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Bitte stellen Sie auf der Startseite eine neue Anfrage.",
+	"menuPad": "Pad-Menü",
+	"menuCompte": "Kontomenü",
+	"allerAuContenuPrincipal": "Zum Inhalt springen",
+	"noteMoyenneEvaluation": "Durchschnittliche Bewertung: {note} von 5, {nombre} Bewertung",
+	"noteMoyenneEvaluations": "Durchschnittliche Bewertung: {note} von 5, {nombre} Bewertungen",
+	"capsuleEvalueeParVous": "Sie haben diesen Beitrag bewertet.",
+	"aucuneEvaluationCapsule": "Keine Bewertungen",
+	"telechargerPdfLecteurEcran": "PDF herunterladen, empfohlen bei Verwendung eines Screenreaders",
+	"evaluationEnregistree": "Ihre Bewertung wurde gespeichert.",
+	"evaluationSupprimee": "Ihre Bewertung wurde gelöscht."
 }

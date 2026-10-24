@@ -484,6 +484,12 @@
 	margin-left: 0.4rem;
 }
 
+#blocs .bloc .evaluation .etoiles .indicateur-evaluation {
+	font-size: 0.85em;
+	margin-left: 0.4rem;
+	color: #00806a;
+}
+
 #blocs .bloc .evaluation .bouton {
 	cursor: pointer;
 }

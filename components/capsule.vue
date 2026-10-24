@@ -6,7 +6,7 @@
 		</div>
 		<span class="lecteur-ecran" :id="'statut-' + item.bloc" aria-hidden="true" v-if="statutCapsule !== ''">{{ statutCapsule }}</span>
 		<span class="lecteur-ecran" :id="'action-' + item.bloc" aria-hidden="true" v-if="item.media && action !== 'organiser'">{{ actionMedia }}</span>
-		<span class="lecteur-ecran" :id="'description-' + item.bloc" aria-hidden="true">{{ description }}</span>
+		<span class="lecteur-ecran" :id="'description-' + item.bloc" aria-live="polite">{{ infoOuverte ? description : '' }}</span>
 		<div class="texte" v-if="item.texte" v-html="item.texte" />
 		<div class="media" v-if="item.media && action !== 'organiser'">
 			<button type="button" class="bouton-image" :title="libelleMedia" :aria-label="libelleMedia" v-if="item.type === 'image'" @click="parent.afficherVisionneuse(item)"><img :src="parent.stockage === 's3' && item.mediaUrl ? item.mediaUrl : cheminFichiers + '/' + pad.id + '/' + item.media" loading="lazy" alt="" @error="parent.rafraichirUrlFichier(item, 'media')"></button>
@@ -26,20 +26,20 @@
 			<span class="etiquette" v-for="(etiquette, indexEtiquette) in item.etiquettes" :style="{'background': parent.eclaircirCouleur(etiquette.couleur), 'border-color': etiquette.couleur, 'color': etiquette.couleur}" :key="'etiquette_' + indexEtiquette">{{ etiquette.nom }}</span>
 		</div>
 		<div class="evaluation" v-if="pad.evaluations === 'activees' && item.evaluations && parent.evaluationsVisibles">
-			<span class="etoiles" role="img" :title="definirEtoiles(item.evaluations)" :aria-label="definirEtoiles(item.evaluations)">
+			<span class="etoiles" role="img" :title="libelleEvaluations" :aria-label="libelleEvaluations">
 				<i class="material-icons" aria-hidden="true" :class="{'evalue': capsuleEvalueeParUtilisateur === true}" v-for="etoile in evaluationCapsule" :key="'etoilepleine_' + etoile">star</i>
 				<i class="material-icons" aria-hidden="true" :class="{'evalue': capsuleEvalueeParUtilisateur === true}" v-for="etoile in Math.max(0, 5 - evaluationCapsule)" :key="'etoilevide_' + etoile">star_outline</i>
 				<span>({{ item.evaluations.length }})</span>
+				<i class="material-icons evalue indicateur-evaluation" aria-hidden="true" v-if="capsuleEvalueeParUtilisateur === true">check_circle</i>
 			</span>
 			<div class="actions-evaluation">
-				<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" @click="parent.ouvrirModaleEvaluations(item.bloc, item.titre, '')" v-if="capsuleEvalueeParUtilisateur === false && action !== 'organiser' && parent.evaluationsAutorisees"><i class="material-icons" aria-hidden="true">add_comment</i></button>
-				<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" @click="parent.ouvrirModaleEvaluations(item.bloc, item.titre, item.evaluations)" v-else-if="capsuleEvalueeParUtilisateur === true && action !== 'organiser'"><i class="material-icons" aria-hidden="true">rate_review</i></button>
+				<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('evaluerCapsule'), cible: titreCapsule })" @click="parent.ouvrirModaleEvaluations(item.bloc, item.titre, capsuleEvalueeParUtilisateur === true ? item.evaluations : '')" v-if="action !== 'organiser' && (capsuleEvalueeParUtilisateur === true || parent.evaluationsAutorisees)"><i class="material-icons" aria-hidden="true">{{ capsuleEvalueeParUtilisateur === true ? 'rate_review' : 'add_comment' }}</i></button>
 				<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('listeEvaluations'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('listeEvaluations'), cible: titreCapsule })" @click="parent.ouvrirModaleListeEvaluations(item.bloc)" v-if="admin && action !== 'organiser'"><i class="material-icons" aria-hidden="true">format_list_bulleted</i></button>
 			</div>
 		</div>
 		<div class="action" :style="{'color': item.couleur}">
-			<button type="button" class="bouton" :disabled="disabled" :title="$t('libelleCible', { action: $t('commenterCapsule'), cible: titreCapsule }) + ', ' + $t('libelleCible', { action: $t('commentaires'), cible: item.commentaires })" :aria-label="$t('libelleCible', { action: $t('commenterCapsule'), cible: titreCapsule }) + ', ' + $t('libelleCible', { action: $t('commentaires'), cible: item.commentaires })" @click="parent.ouvrirModaleCommentaires(item.bloc, item.titre)" v-if="pad.commentaires === 'actives' && parent.commentairesVisibles"><i class="material-icons" aria-hidden="true">comment</i><span class="badge" aria-hidden="true">{{ item.commentaires }}</span></button>
-			<button type="button" class="bouton info" :disabled="disabled" :title="$t('libelleCible', { action: $t('informationsCapsule'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('informationsCapsule'), cible: titreCapsule })" :aria-describedby="'description-' + item.bloc" :data-description="description"><i class="material-icons" aria-hidden="true">info</i></button>
+			<button type="button" class="bouton bouton-commentaires" :disabled="disabled" :title="$t('libelleCible', { action: $t('commenterCapsule'), cible: titreCapsule }) + ', ' + $t('libelleCible', { action: $t('commentaires'), cible: item.commentaires })" :aria-label="$t('libelleCible', { action: $t('commenterCapsule'), cible: titreCapsule }) + ', ' + $t('libelleCible', { action: $t('commentaires'), cible: item.commentaires })" @click="parent.ouvrirModaleCommentaires(item.bloc, item.titre)" v-if="pad.commentaires === 'actives' && parent.commentairesVisibles"><i class="material-icons" aria-hidden="true">comment</i><span class="badge" aria-hidden="true">{{ item.commentaires }}</span></button>
+			<button type="button" class="bouton info" :disabled="disabled" :title="$t('libelleCible', { action: $t('informationsCapsule'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('informationsCapsule'), cible: titreCapsule })" :aria-expanded="infoOuverte ? 'true' : 'false'" :aria-controls="'description-' + item.bloc" :class="{'ouvert': infoOuverte}" :data-description="description" @click="parent.gererInfoCapsule(item.bloc)" @keydown.esc.stop="parent.fermerInfoCapsule()" @blur="parent.fermerInfoCapsule()"><i class="material-icons" aria-hidden="true">info</i></button>
 			<template v-if="action === 'organiser'">
 				<button type="button" class="bouton deplacer" data-direction="avant" :disabled="disabled || !parent.verifierDeplacementBloc(item, 'avant')" :title="$t('libelleCible', { action: $t('deplacerAvant'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('deplacerAvant'), cible: titreCapsule })" @click="parent.deplacerBlocPosition(item, 'avant', true)"><i class="material-icons" aria-hidden="true">{{ pad.affichage === 'mur' ? 'arrow_back' : 'arrow_upward' }}</i></button>
 				<button type="button" class="bouton deplacer" data-direction="apres" :disabled="disabled || !parent.verifierDeplacementBloc(item, 'apres')" :title="$t('libelleCible', { action: $t('deplacerApres'), cible: titreCapsule })" :aria-label="$t('libelleCible', { action: $t('deplacerApres'), cible: titreCapsule })" @click="parent.deplacerBlocPosition(item, 'apres', true)"><i class="material-icons" aria-hidden="true">{{ pad.affichage === 'mur' ? 'arrow_forward' : 'arrow_downward' }}</i></button>
@@ -75,15 +75,20 @@ export default {
 	inject: ['parent'],
 	data () {
 		return {
-			menuOuvert: false
+			menuOuvert: false,
+			infoOuverte: false
 		}
 	},
 	watch: {
 		'parent.menuCapsule' (bloc) {
 			this.menuOuvert = (bloc === this.item.bloc)
 		},
+		'parent.infoCapsule' (bloc) {
+			this.infoOuverte = (bloc === this.item.bloc)
+		},
 		'item.bloc' (bloc) {
 			this.menuOuvert = (this.parent.menuCapsule === bloc)
+			this.infoOuverte = (this.parent.infoCapsule === bloc)
 		}
 	},
 	props: {
@@ -160,14 +165,9 @@ export default {
 		},
 		menuDisponible () {
 			return this.modificationAutorisee || this.duplicationAutorisee || this.copieAutorisee || this.suppressionAutorisee
-		}
-	},
-	methods: {
-		definirEtoiles (evaluations) {
-			if (!evaluations) return ''
-			const nombreEvaluations = this.parent.definirEvaluationCapsule(evaluations)
-			const etoiles = nombreEvaluations > 1 ? nombreEvaluations + ' ' + this.$t('etoiles') : nombreEvaluations + ' ' + this.$t('etoile')
-			return etoiles + ' - ' + evaluations.length + ' ' + this.$t('evaluations').toLowerCase()
+		},
+		libelleEvaluations () {
+			return this.parent.definirLibelleEvaluations(this.item.evaluations)
 		}
 	}
 }

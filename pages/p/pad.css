@@ -3,23 +3,6 @@
 	height: 100%;
 }
 
-.lien-evitement {
-	position: absolute;
-	top: 0.5rem;
-	left: 0.5rem;
-	z-index: 1000;
-	padding: 0.75rem 1rem;
-	background: #001d1d;
-	color: #fff;
-	font-size: 16px;
-	border-radius: 4px;
-	transform: translateY(-200%);
-}
-
-.lien-evitement:focus {
-	transform: none;
-}
-
 #pad:focus {
 	outline: none;
 }
@@ -226,6 +209,7 @@
 }
 
 #liste-admins {
+	list-style: none;
 	display: flex;
 	flex-wrap: wrap;
 	margin-bottom: 10px;
@@ -702,11 +686,6 @@
 	margin-left: 15px;
 }
 
-#media .info {
-	margin-top: 1rem;
-	margin-left: 1rem;
-}
-
 #vignette {
 	margin-bottom: 15px;
 }
@@ -871,10 +850,11 @@
 	font-size: 1.7rem;
 }
 
-#diapositive .conteneur label {
+#diapositive .conteneur h3 {
 	padding-bottom: 0.5rem;
 	border-bottom: 1px solid #eee;
 	margin-bottom: 2rem;
+	font-size: 14px;
 	font-weight: 700;
 }
 
@@ -893,6 +873,12 @@
 #diapositive .conteneur .etoiles span {
 	font-size: 1.6rem;
 	margin-left: 0.5rem;
+}
+
+#diapositive .conteneur .etoiles .indicateur-evaluation {
+	font-size: 0.85em;
+	margin-left: 0.5rem;
+	color: #00806a;
 }
 
 #diapositive .conteneur .evaluation .bouton {
@@ -1036,7 +1022,7 @@
 #ecrire-message button {
 	width: 5rem;
 	text-align: center;
-	background: #00ced1;
+	background: #2b486b;
 	border: none;
 	padding: 0.5rem 0;
 	color: #fff;
@@ -1245,7 +1231,7 @@
 .ecrire-commentaire button {
 	width: 5rem;
 	text-align: center;
-	background: #00ced1;
+	background: #2b486b;
 	border: none;
 	color: #fff;
 	height: 100%;
@@ -1284,15 +1270,35 @@
 	line-height: 1;
 }
 
-.modale .section-etoiles .etoiles button {
-	cursor: pointer;
-	background: none;
-	border: none;
-	padding: 0;
+.modale .etoiles-evaluation legend {
+	display: block;
+	width: 100%;
+	font-weight: 700;
+	font-size: 14px;
+	margin-bottom: 10px;
+	line-height: 1.15;
 }
 
-.modale .section-etoiles .etoiles button.selectionne {
+.modale .conteneur .section-etoiles .etoiles label.etoile {
+	display: inline-block;
+	width: auto;
+	font-size: inherit;
+	margin: 0;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.modale .conteneur .section-etoiles .etoiles label.etoile.selectionne {
 	color: #b87800;
+}
+
+.modale .section-etoiles .etoiles input:focus-visible + label {
+	outline: 2px solid #ed5b00;
+	outline-offset: 1px;
+}
+
+.modale .section-etoiles .etoiles input:disabled + label {
+	cursor: default;
 }
 
 .modale .contenu .connexion {
@@ -1409,7 +1415,8 @@
 	font-size: 16px;
 }
 
-.menu .conteneur-interrupteur label {
+.menu .conteneur-interrupteur label,
+.menu .conteneur-interrupteur span:where([role="switch"]) {
 	font-size: 16px;
 	margin-bottom: 0;
 	font-weight: 400;

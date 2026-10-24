@@ -5,7 +5,7 @@
 			<template v-if="etat === 'formulaire'">
 				<div class="modale" role="form" :aria-label="$t('reinitialiserMotDePasse')">
 					<div class="en-tete">
-						<span class="titre">{{ $t('reinitialiserMotDePasse') }}</span>
+						<h2 class="titre">{{ $t('reinitialiserMotDePasse') }}</h2>
 					</div>
 					<div class="conteneur">
 						<div class="contenu">
@@ -24,7 +24,7 @@
 				</div>
 			</template>
 			<template v-else>
-				<h3 role="status">{{ etat === 'succes' ? $t('motDePasseReinitialise') : $t('lienReinitialisationInvalide') }}</h3>
+				<h3 id="etat-reinitialisation" tabindex="-1">{{ etat === 'succes' ? $t('motDePasseReinitialise') : $t('lienReinitialisationInvalide') }}</h3>
 				<h4><a :href="hote">{{ $t('retourAccueil') }}</a></h4>
 			</template>
 		</div>
@@ -84,6 +84,13 @@ export default {
 		this.$nextTick(() => {
 			document.querySelector('#champ-nouveau-motdepasse')?.focus()
 		})
+	},
+	watch: {
+		etat () {
+			this.$nextTick(() => {
+				document.querySelector('#etat-reinitialisation')?.focus()
+			})
+		}
 	},
 	methods: {
 		reinitialiserMotDePasse () {

@@ -535,5 +535,15 @@
 	"instructionsOrganiserColonnes": "Alt + freccia su o giù per spostare la capsula nella colonna, Alt + freccia sinistra o destra per cambiare colonna",
 	"reinitialiserMotDePasse": "Reimposta la password",
 	"motDePasseReinitialise": "La tua password è stata modificata. Ora puoi accedere con questa nuova password.",
-	"lienReinitialisationInvalide": "Questo link di reimpostazione non è valido o è scaduto. Effettua una nuova richiesta dalla pagina iniziale."
+	"lienReinitialisationInvalide": "Questo link di reimpostazione non è valido o è scaduto. Effettua una nuova richiesta dalla pagina iniziale.",
+	"menuPad": "Menu del pad",
+	"menuCompte": "Menu dell'account",
+	"allerAuContenuPrincipal": "Vai al contenuto",
+	"noteMoyenneEvaluation": "Valutazione media: {note} su 5, {nombre} valutazione",
+	"noteMoyenneEvaluations": "Valutazione media: {note} su 5, {nombre} valutazioni",
+	"capsuleEvalueeParVous": "Hai valutato questa capsula.",
+	"aucuneEvaluationCapsule": "Nessuna valutazione",
+	"telechargerPdfLecteurEcran": "Scarica il PDF, consigliato per la lettura con uno screen reader",
+	"evaluationEnregistree": "La tua valutazione è stata salvata.",
+	"evaluationSupprimee": "La tua valutazione è stata eliminata."
 }

@@ -535,5 +535,15 @@
 	"instructionsOrganiserColonnes": "Alt + up or down arrow to move the capsule within the column, Alt + left or right arrow to change column",
 	"reinitialiserMotDePasse": "Reset password",
 	"motDePasseReinitialise": "Your password has been changed. You can now log in with this new password.",
-	"lienReinitialisationInvalide": "This reset link is invalid or has expired. Please make a new request from the home page."
+	"lienReinitialisationInvalide": "This reset link is invalid or has expired. Please make a new request from the home page.",
+	"menuPad": "Pad menu",
+	"menuCompte": "Account menu",
+	"allerAuContenuPrincipal": "Skip to content",
+	"noteMoyenneEvaluation": "Average rating: {note} out of 5, {nombre} review",
+	"noteMoyenneEvaluations": "Average rating: {note} out of 5, {nombre} reviews",
+	"capsuleEvalueeParVous": "You have reviewed this capsule.",
+	"aucuneEvaluationCapsule": "No reviews",
+	"telechargerPdfLecteurEcran": "Download the PDF, recommended when using a screen reader",
+	"evaluationEnregistree": "Your review has been saved.",
+	"evaluationSupprimee": "Your review has been deleted."
 }

@@ -535,5 +535,15 @@
 	"instructionsOrganiserColonnes": "Alt + flecha arriba o abajo para mover la cápsula en la columna, Alt + flecha izquierda o derecha para cambiar de columna",
 	"reinitialiserMotDePasse": "Restablecer la contraseña",
 	"motDePasseReinitialise": "Tu contraseña ha sido modificada. Ya puedes iniciar sesión con esta nueva contraseña.",
-	"lienReinitialisationInvalide": "Este enlace de restablecimiento no es válido o ha caducado. Por favor, realiza una nueva solicitud desde la página de inicio."
+	"lienReinitialisationInvalide": "Este enlace de restablecimiento no es válido o ha caducado. Por favor, realiza una nueva solicitud desde la página de inicio.",
+	"menuPad": "Menú del pad",
+	"menuCompte": "Menú de la cuenta",
+	"allerAuContenuPrincipal": "Ir al contenido",
+	"noteMoyenneEvaluation": "Valoración media: {note} de 5, {nombre} evaluación",
+	"noteMoyenneEvaluations": "Valoración media: {note} de 5, {nombre} evaluaciones",
+	"capsuleEvalueeParVous": "Ha evaluado esta cápsula.",
+	"aucuneEvaluationCapsule": "Ninguna evaluación",
+	"telechargerPdfLecteurEcran": "Descargar el PDF, recomendado para la lectura con un lector de pantalla",
+	"evaluationEnregistree": "Su evaluación ha sido guardada.",
+	"evaluationSupprimee": "Su evaluación ha sido eliminada."
 }

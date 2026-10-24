@@ -17,6 +17,8 @@ import Emojis from '#root/components/emojis.vue'
 import Enregistrement from '#root/components/enregistrement.vue'
 import { VueDraggableNext } from 'vue-draggable-next'
 
+const surveillancesFocusVisionneuse = new WeakMap()
+
 export default {
 	name: 'DigipadPad',
 	provide () {
@@ -145,7 +147,7 @@ export default {
 			tentativesMaxRenouvellement: 3,
 			delaiOubliRenouvellements: 900000,
 			visionneusesEnCours: [],
-			urlVisionneuseDocument: '',
+			lienFichierVisionneuse: '',
 			elementPrecedent: null,
 			elementPrecedentCommentaires: null,
 			hote: this.$pageContext.pageProps.hote,
@@ -1088,7 +1090,7 @@ export default {
 		},
 		ouvrirModaleBloc (mode, item, colonne) {
 			this.mode = mode
-			this.urlVisionneuseDocument = ''
+			this.lienFichierVisionneuse = ''
 			if (mode === 'creation') {
 				this.titreModale = this.$t('ajouterCapsule')
 			} else {
@@ -2400,6 +2402,12 @@ export default {
 							}
 						})
 						this.panneaux.push(panneau)
+						if (item.type === 'document' || item.type === 'office') {
+							const iframe = panneau.querySelector('.jsPanel-content iframe')
+							iframe?.addEventListener('load', () => {
+								this.surveillerFocusVisionneuse(iframe, '#' + panneau.id + ' .jsPanel-btn-close')
+							})
+						}
 						this.$nextTick(() => {
 							if (item.type === 'pdf' && document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-telecharger')) {
 								document.querySelector('#panneau_' + item.bloc + ' .jsPanel-btn-telecharger').focus()
@@ -4456,17 +4464,54 @@ export default {
 			}
 		},
 		async preparerVisionneuse (item) {
-			this.urlVisionneuseDocument = ''
+			this.lienFichierVisionneuse = ''
 			if (this.visionneuse === '' || !item || (item.type !== 'document' && item.type !== 'office')) return
 			const url = await this.definirLienFichierVisionneuse(item)
-			if (url && this.donneesBloc.bloc === item.bloc) this.urlVisionneuseDocument = url
+			if (url && this.donneesBloc.bloc === item.bloc) this.lienFichierVisionneuse = url
 		},
 		definirLienDocumentVisionneuse () {
-			if (this.urlVisionneuseDocument !== '') return this.urlVisionneuseDocument
+			if (this.lienFichierVisionneuse !== '') return this.lienFichierVisionneuse
 			return this.stockage === 's3' && this.donneesBloc.mediaUrl ? this.donneesBloc.mediaUrl : this.definirCheminFichiersHote() + '/' + this.pad.id + '/' + this.donneesBloc.media
 		},
+		surveillerFocusVisionneuse (iframe, cible) {
+			if (!iframe) return
+			surveillancesFocusVisionneuse.get(iframe)?.()
+			const elementActif = document.activeElement
+			let elementFocus = elementActif && elementActif !== iframe && elementActif !== document.body ? elementActif : null
+			let minuteur
+			const restaurer = () => {
+				if (!iframe.isConnected) {
+					arreter()
+					return
+				}
+				if (document.activeElement !== iframe) return
+				const element = elementFocus && elementFocus.isConnected ? elementFocus : document.querySelector(cible)
+				element?.focus()
+			}
+			const gererPerteFocus = () => {
+				setTimeout(restaurer, 0)
+			}
+			const memoriserElementFocus = (evenement) => {
+				if (evenement.target !== iframe) elementFocus = evenement.target
+			}
+			const arreter = () => {
+				clearTimeout(minuteur)
+				window.removeEventListener('blur', gererPerteFocus)
+				document.removeEventListener('focusin', memoriserElementFocus, true)
+				document.removeEventListener('keydown', arreter, true)
+				document.removeEventListener('pointerdown', arreter, true)
+				surveillancesFocusVisionneuse.delete(iframe)
+			}
+			window.addEventListener('blur', gererPerteFocus)
+			document.addEventListener('focusin', memoriserElementFocus, true)
+			document.addEventListener('keydown', arreter, true)
+			document.addEventListener('pointerdown', arreter, true)
+			minuteur = setTimeout(arreter, 3000)
+			surveillancesFocusVisionneuse.set(iframe, arreter)
+			restaurer()
+		},
 		definirLienModaleVisionneuse () {
-			if (!this.verifierFichierTemporaire(this.media) && this.urlVisionneuseDocument !== '') return this.urlVisionneuseDocument
+			if (!this.verifierFichierTemporaire(this.media) && this.lienFichierVisionneuse !== '') return this.lienFichierVisionneuse
 			return this.definirLienFichierHote(this.pad.id, this.media)
 		},
 		async recupererJetonTeleversement (action, pad = '') {

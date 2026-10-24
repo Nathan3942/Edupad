@@ -790,7 +790,7 @@
 						<audio id="audio" controls :src="definirLienFichier(pad.id, media)" v-show="!chargementMedia" v-else-if="type === 'audio'" />
 						<video id="video" controls playsinline crossOrigin="anonymous" :src="definirLienFichier(pad.id, media)" v-show="!chargementMedia" v-else-if="type === 'video'" />
 						<iframe id="document" :title="titre || media" :src="definirLienVisionneuse('/pdfjs/web/viewer.html?lang=' + langue + '&file=', definirLienFichierHote(pad.id, media))" allowfullscreen v-show="!chargementMedia" v-else-if="type === 'pdf'" />
-						<iframe id="document" :title="titre || media" :src="definirLienVisionneuse(visionneuse, definirLienModaleVisionneuse())" allowfullscreen v-show="!chargementMedia" v-else-if="(type === 'office' || type === 'document') && visionneuse !== ''" />
+						<iframe id="document" :title="titre || media" :src="definirLienVisionneuse(visionneuse, definirLienModaleVisionneuse())" allowfullscreen @load="surveillerFocusVisionneuse($event.target, '#bloc .fermer')" v-show="!chargementMedia" v-else-if="(type === 'office' || type === 'document') && visionneuse !== ''" />
 						<a id="lien" :href="media" target="_blank" v-show="!chargementMedia" v-else-if="type === 'lien'">
 							<span class="type">{{ $t('lienExterne') }}</span>
 							<span class="nom">{{ definirNomFichier(media) }}</span><span class="lecteur-ecran"> ({{ $t('nouvelOnglet') }})</span>
@@ -1069,7 +1069,7 @@
 						<audio controls :aria-label="donneesBloc.titre || definirNomMedia(donneesBloc)" :src="stockage === 's3' && donneesBloc.mediaUrl ? donneesBloc.mediaUrl : definirCheminFichiers() + '/' + pad.id + '/' + donneesBloc.media" v-else-if="donneesBloc.type === 'audio'" @error="rafraichirUrlFichier(donneesBloc, 'media')" />
 						<video controls :aria-label="donneesBloc.titre || definirNomMedia(donneesBloc)" playsinline crossOrigin="anonymous" :src="stockage === 's3' && donneesBloc.mediaUrl ? donneesBloc.mediaUrl : definirCheminFichiers() + '/' + pad.id + '/' + donneesBloc.media" v-else-if="donneesBloc.type === 'video'" @error="rafraichirUrlFichier(donneesBloc, 'media')" />
 						<iframe class="document" :title="donneesBloc.titre || definirNomMedia(donneesBloc)" :src="definirLienVisionneuse('/pdfjs/web/viewer.html?lang=' + langue + '&file=', stockage === 's3' && donneesBloc.mediaUrl ? donneesBloc.mediaUrl : definirCheminFichiersHote() + '/' + pad.id + '/' + donneesBloc.media)" allowfullscreen v-else-if="donneesBloc.type === 'pdf'" />
-						<iframe class="document" :title="donneesBloc.titre || definirNomMedia(donneesBloc)" :src="definirLienVisionneuse(visionneuse, definirLienDocumentVisionneuse())" allowfullscreen v-else-if="(donneesBloc.type === 'office' || donneesBloc.type === 'document') && visionneuse !== ''" />
+						<iframe class="document" :title="donneesBloc.titre || definirNomMedia(donneesBloc)" :src="definirLienVisionneuse(visionneuse, definirLienDocumentVisionneuse())" allowfullscreen @load="surveillerFocusVisionneuse($event.target, '#diapositive .fermer')" v-else-if="(donneesBloc.type === 'office' || donneesBloc.type === 'document') && visionneuse !== ''" />
 						<span v-else-if="donneesBloc.type === 'lien'">
 							<a :href="donneesBloc.media" target="_blank" :aria-label="definirLibelleMedia(donneesBloc)">
 								<img :src="definirLienVignette(pad.id, donneesBloc.vignette)" alt="" v-if="donneesBloc.vignette && donneesBloc.vignette !== ''" @error="rafraichirUrlFichier(donneesBloc, 'vignette')">

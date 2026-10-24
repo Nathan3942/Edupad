@@ -12,6 +12,7 @@ dist
 server/exporter-utilisateurs-json.js
 server/exporter-pads-id-json.js
 tests/
+ecosystem.prod.config.cjs
 
 # Runtime data
 pids

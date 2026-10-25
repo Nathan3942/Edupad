@@ -72,31 +72,31 @@ function createPageApp (pageContext) {
 	app.config.globalProperties.$pageContext = pageContext
 
 	app.config.globalProperties.$formaterDate = (date, langue) => {
-		let dateFormattee = ''
+		let dateFormatee = ''
 		switch (langue) {
 		case 'fr':
-			dateFormattee = dayjs(new Date(date)).locale('fr').format('L') + ' à ' + dayjs(new Date(date)).locale('fr').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('fr').format('L') + ' à ' + dayjs(new Date(date)).locale('fr').format('LT')
 			break
 		case 'es':
-			dateFormattee = dayjs(new Date(date)).locale('es').format('L') + ' a las ' + dayjs(new Date(date)).locale('es').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('es').format('L') + ' a las ' + dayjs(new Date(date)).locale('es').format('LT')
 			break
 		case 'it':
-			dateFormattee = dayjs(new Date(date)).locale('it').format('L') + ' alle ' + dayjs(new Date(date)).locale('it').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('it').format('L') + ' alle ' + dayjs(new Date(date)).locale('it').format('LT')
 			break
 		case 'eu':
-			dateFormattee = dayjs(new Date(date)).locale('eu').format('L') + ' - ' + dayjs(new Date(date)).locale('eu').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('eu').format('L') + ' - ' + dayjs(new Date(date)).locale('eu').format('LT')
 			break
 		case 'de':
-			dateFormattee = dayjs(new Date(date)).locale('de').format('L') + ' um ' + dayjs(new Date(date)).locale('de').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('de').format('L') + ' um ' + dayjs(new Date(date)).locale('de').format('LT')
 			break
 		case 'en':
-			dateFormattee = dayjs(new Date(date)).locale('en').format('L') + ' at ' + dayjs(new Date(date)).locale('en').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('en').format('L') + ' at ' + dayjs(new Date(date)).locale('en').format('LT')
 			break
 		case 'hr':
-			dateFormattee = dayjs(new Date(date)).locale('hr').format('L') + ' u ' + dayjs(new Date(date)).locale('hr').format('LT')
+			dateFormatee = dayjs(new Date(date)).locale('hr').format('L') + ' u ' + dayjs(new Date(date)).locale('hr').format('LT')
 			break
 		}
-		return dateFormattee
+		return dateFormatee
 	}
 	
 	app.config.globalProperties.$formaterDateRelative = (date, langue) => {

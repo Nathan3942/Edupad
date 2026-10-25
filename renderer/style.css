@@ -880,8 +880,14 @@ span:where([role="button"]).bouton-bleu {
 	min-width: 24px;
 	height: 24px;
 	text-align: center;
-	color: #222;
+	color: #001d1d;
 	margin-right: 1.2rem;
+}
+
+.boutons-editeur-commentaire button.bouton-actif,
+.boutons-editeur button.bouton-actif {
+	background-color: #ddd;
+	border-radius: 3px;
 }
 
 .boutons-editeur-commentaire button:focus,

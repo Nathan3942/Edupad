@@ -49,9 +49,9 @@ export default {
 		let btwSample
 		let btwOffset = 0
 		let btwPos = 0
-		const setUint16 = (data) => { btwView.setUint16(btwPos, data, true); btwPos += 2 }
-		const setUint32 = (data) => { btwView.setUint32(btwPos, data, true); btwPos += 4 }
-		const wavToMp3 = (channels, sampleRate, left, right = null) => {
+		const ecrireUint16 = (data) => { btwView.setUint16(btwPos, data, true); btwPos += 2 }
+		const ecrireUint32 = (data) => { btwView.setUint32(btwPos, data, true); btwPos += 4 }
+		const convertirWavEnMp3 = (channels, sampleRate, left, right = null) => {
 			const buffer = []
 			const mp3enc = new lamejs.Mp3Encoder(channels, sampleRate, 128)
 			let remaining = left.length
@@ -77,19 +77,19 @@ export default {
 			}
 			return new Blob(buffer, { type: 'audio/mpeg' })
 		}
-		setUint32(0x46464952)
-		setUint32(btwLength - 8)
-		setUint32(0x45564157)
-		setUint32(0x20746d66)
-		setUint32(16)
-		setUint16(1)
-		setUint16(numOfChan)
-		setUint32(aBuffer.sampleRate)
-		setUint32(aBuffer.sampleRate * 2 * numOfChan)
-		setUint16(numOfChan * 2)
-		setUint16(16)
-		setUint32(0x61746164)
-		setUint32(btwLength - btwPos - 4)
+		ecrireUint32(0x46464952)
+		ecrireUint32(btwLength - 8)
+		ecrireUint32(0x45564157)
+		ecrireUint32(0x20746d66)
+		ecrireUint32(16)
+		ecrireUint16(1)
+		ecrireUint16(numOfChan)
+		ecrireUint32(aBuffer.sampleRate)
+		ecrireUint32(aBuffer.sampleRate * 2 * numOfChan)
+		ecrireUint16(numOfChan * 2)
+		ecrireUint16(16)
+		ecrireUint32(0x61746164)
+		ecrireUint32(btwLength - btwPos - 4)
 		for (btwIndex = 0; btwIndex < aBuffer.numberOfChannels; btwIndex++) {
 			btwChnls.push(aBuffer.getChannelData(btwIndex))
 		}
@@ -114,9 +114,9 @@ export default {
 		const right = new Int16Array(rightData)
 		let blob
 		if (wavHdr.channels === 2) {
-			blob = wavToMp3(wavHdr.channels, wavHdr.sampleRate, left, right)
+			blob = convertirWavEnMp3(wavHdr.channels, wavHdr.sampleRate, left, right)
 		} else if (wavHdr.channels === 1) {
-			blob = wavToMp3(wavHdr.channels, wavHdr.sampleRate, data)
+			blob = convertirWavEnMp3(wavHdr.channels, wavHdr.sampleRate, data)
 		} else {
 			return new Blob([], { type: 'audio/mpeg' })
 		}

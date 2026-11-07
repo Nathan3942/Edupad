@@ -394,7 +394,7 @@ export default {
 		this.transcodage = true
 		let blob
 		try {
-			blob = await this.blobEnMp3()
+			blob = await this.convertirBlobEnMp3()
 		} catch {
 			this.transcodage = false
 			this.progressionEnregistrement = false
@@ -446,7 +446,7 @@ export default {
 			}
 		})
 	},
-	async blobEnMp3 () {
+	async convertirBlobEnMp3 () {
 		const audioContext = new AudioContext()
 		try {
 			const arrayBuffer = await new Promise((resolve, reject) => {

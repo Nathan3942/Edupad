@@ -32,7 +32,7 @@ import {
 	formaterDate,
 	genererPseudo,
 	obtenirCleEchecConnexion,
-	parseJSON,
+	analyserJSON,
 	recupererNombreCommentaires,
 	tailleLotTransaction,
 	verifierActiviteVisible,
@@ -200,8 +200,8 @@ export default function creerFonctions ({
 		} else {
 			admins = JSON.stringify([])
 		}
-		const colonnesImportees = JSON.stringify(normaliserTitresColonnes(parseJSON(donnees.pad.colonnes, [])))
-		const affichageColonnes = JSON.stringify(normaliserAffichageColonnes(parseJSON(donnees.pad.colonnes, []), parseJSON(donnees.pad.affichageColonnes, null)))
+		const colonnesImportees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donnees.pad.colonnes, [])))
+		const affichageColonnes = JSON.stringify(normaliserAffichageColonnes(analyserJSON(donnees.pad.colonnes, []), analyserJSON(donnees.pad.affichageColonnes, null)))
 		const champsPad = ['id', id, 'token', donnees.pad.token, 'titre', donnees.pad.titre, 'identifiant', donnees.pad.identifiant, 'fond', donnees.pad.fond, 'acces', donnees.pad.acces, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', etiquettes, 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', donnees.pad.date, 'colonnes', colonnesImportees, 'affichageColonnes', affichageColonnes, 'bloc', donnees.pad.bloc, 'activite', donnees.pad.activite, 'admins', admins, 'activiteColonne', 0, 'vues', vues, 'digidrive', digidrive, ...definirParametresModeration(donnees.pad)]
 		if (donnees.pad.hasOwnProperty('motdepasse')) {
 			champsPad.push('motdepasse', donnees.pad.motdepasse)
@@ -411,7 +411,7 @@ export default function creerFonctions ({
 					if (!bloc.hasOwnProperty('couleur') || bloc.couleur === null || typeof bloc.couleur !== 'string') {
 						bloc.couleur = '#242f3d'
 					}
-					bloc.etiquettes = (pad.etiquettes === 'activees') ? parseJSON(bloc.etiquettes, []) : []
+					bloc.etiquettes = (pad.etiquettes === 'activees') ? analyserJSON(bloc.etiquettes, []) : []
 					let html = bloc.texte || ''
 					html = v.stripTags(html, ['b', 'i', 'u', 'strike', 'a', 'br', 'div', 'font', 'ul', 'ol', 'li'])
 					html = html.replace(/style=".*?"/mg, '').replace(/class=".*?"/mg, '')
@@ -431,7 +431,7 @@ export default function creerFonctions ({
 					bloc.evaluations = []
 					if (evaluations && (admin || pad.visibiliteEvaluations !== 'admin')) {
 						bloc.evaluations = evaluations.map(ev => {
-							return parseJSON(ev, null)
+							return analyserJSON(ev, null)
 						}).filter(e => e !== null)
 					}
 					bloc.nom = nomAuteur
@@ -451,7 +451,7 @@ export default function creerFonctions ({
 			const activite = await db.ZRANGE('activite:' + id, 0, -1)
 			if (activite) {
 				const resultatsActivite = await Promise.all(activite.map(async (entreeStr) => {
-					const entree = parseJSON(entreeStr, null)
+					const entree = analyserJSON(entreeStr, null)
 					if (!entree) return null
 					entree.nom = await recupererNomUtilisateur(entree.identifiant, nomsUtilisateurs)
 					if (!verifierActiviteVisible(entree, pad, admin, identifiant, commentairesMasquesParBloc)) return null
@@ -549,7 +549,7 @@ export default function creerFonctions ({
 				if (!bloc.hasOwnProperty('couleur') || bloc.couleur === null || typeof bloc.couleur !== 'string') {
 					bloc.couleur = '#242f3d'
 				}
-				bloc.etiquettes = (pad.etiquettes === 'activees') ? parseJSON(bloc.etiquettes, []) : []
+				bloc.etiquettes = (pad.etiquettes === 'activees') ? analyserJSON(bloc.etiquettes, []) : []
 				let html = bloc.texte || ''
 				html = v.stripTags(html, ['b', 'i', 'u', 'strike', 'a', 'br', 'div', 'font', 'ul', 'ol', 'li'])
 				html = html.replace(/style=".*?"/mg, '').replace(/class=".*?"/mg, '')
@@ -570,7 +570,7 @@ export default function creerFonctions ({
 				bloc.evaluations = []
 				if (evaluations && (admin || pad.visibiliteEvaluations !== 'admin')) {
 					bloc.evaluations = evaluations.map(ev => {
-						return parseJSON(ev, null)
+						return analyserJSON(ev, null)
 					}).filter(e => e !== null)
 				}
 				bloc.nom = nomAuteur
@@ -587,7 +587,7 @@ export default function creerFonctions ({
 		const activite = await db.ZRANGE('activite:' + id, 0, -1)
 		if (activite) {
 			const resultatsActivite = await Promise.all(activite.map(async (entreeStr) => {
-				const entree = parseJSON(entreeStr, null)
+				const entree = analyserJSON(entreeStr, null)
 				if (!entree) return null
 				entree.nom = await recupererNomUtilisateur(entree.identifiant, nomsUtilisateurs)
 				if (!verifierActiviteVisible(entree, pad, admin, identifiant, commentairesMasquesParBloc)) return null
@@ -734,7 +734,7 @@ export default function creerFonctions ({
 		const accesLecture = admin || (!accesCode && !accesPrive)
 		const affichageColonnes = normaliserAffichageColonnes(pad.colonnes, pad.affichageColonnes)
 		const filtreColonneMasquee = creerFiltreColonneMasquee(pad, affichageColonnes)
-		const nombreColonnes = parseJSON(pad.colonnes, []).length
+		const nombreColonnes = analyserJSON(pad.colonnes, []).length
 		let donneesBlocs = []
 		const nomsUtilisateurs = new Map()
 		if (accesLecture) {
@@ -752,7 +752,7 @@ export default function creerFonctions ({
 					}
 					if (!bloc.hasOwnProperty('visibilite')) bloc.visibilite = 'visible'
 					bloc.nom = await recupererNomUtilisateur(bloc.identifiant, nomsUtilisateurs)
-					bloc.medias = parseJSON(bloc.medias, [])
+					bloc.medias = analyserJSON(bloc.medias, [])
 					if (!Array.isArray(bloc.medias)) bloc.medias = []
 					// Fonction uniquement pour le flux RSS (pas de vignettes pour pad en accès protégé ou privé)
 					if (pad.acces === 'public') await ajouterUrlsFichiers(id, bloc, pad.acces)
@@ -817,7 +817,7 @@ export default function creerFonctions ({
 					let listeCommentaires = []
 					if (commentaires) {
 						listeCommentaires = commentaires.map(c => {
-							return parseJSON(c, null)
+							return analyserJSON(c, null)
 						}).filter(c => c !== null)
 					}
 					bloc.commentaires = listeCommentaires.length
@@ -825,12 +825,12 @@ export default function creerFonctions ({
 					let listeEvaluations = []
 					if (evaluations) {
 						listeEvaluations = evaluations.map(e => {
-							return parseJSON(e, null)
+							return analyserJSON(e, null)
 						}).filter(e => e !== null)
 					}
 					bloc.evaluations = listeEvaluations.length
 					bloc.listeEvaluations = listeEvaluations
-					bloc.etiquettes = parseJSON(bloc.etiquettes, [])
+					bloc.etiquettes = analyserJSON(bloc.etiquettes, [])
 					const nomUtilisateur = await recupererNomUtilisateur(bloc.identifiant, nomsUtilisateurs)
 					bloc.nom = nomUtilisateur || genererPseudo()
 					bloc.info = formaterDate(bloc, langue)
@@ -840,7 +840,7 @@ export default function creerFonctions ({
 			}
 			let donneesEntrees = []
 			if (activite) {
-				donneesEntrees = activite.map(entreeStr => parseJSON(entreeStr, null)).filter(e => e !== null)
+				donneesEntrees = activite.map(entreeStr => analyserJSON(entreeStr, null)).filter(e => e !== null)
 			}
 			const dossierFichiers = path.join(dossierPad, 'fichiers')
 			await fs.mkdirp(dossierFichiers)
@@ -980,7 +980,7 @@ export default function creerFonctions ({
 		try {
 			const administrateurs = definirAdministrateursPad(donneesPad)
 			if (administrateurs.length === 0) return
-			const listeEnregistree = parseJSON(donneesPad.notification, [])
+			const listeEnregistree = analyserJSON(donneesPad.notification, [])
 			const listeActuelle = Array.isArray(listeEnregistree) ? listeEnregistree.filter((admin) => administrateurs.includes(admin)) : []
 			const candidatsNotification = administrateurs.filter((admin) => admin !== identifiantActeur && !listeActuelle.includes(admin))
 			if (candidatsNotification.length === 0) return
@@ -1324,7 +1324,7 @@ export default function creerFonctions ({
 		const vignette = typeof donneesBloc.vignette === 'string' && donneesBloc.vignette !== '' && path.basename(donneesBloc.vignette) === fichier
 		if (!media && !vignette) return false
 		const blocVisible = verifierBlocVisible(donneesBloc, donneesPad.contributions)
-		const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
+		const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
 		if (blocVisible && !colonneMasquee) return true
 		if (donneesBloc.identifiant && donneesBloc.identifiant === session.identifiant) return true
 		return await verifierAdmin(pad, donneesPad, session)

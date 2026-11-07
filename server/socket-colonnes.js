@@ -15,7 +15,7 @@ import {
 	definirAccesLecture,
 	executerTransactions,
 	assainirEtiquettes,
-	parseJSON
+	analyserJSON
 } from './fonctions.js'
 
 // Nombre d'entrées du registre d'activité lues par tranche dans marquerActiviteColonne
@@ -64,9 +64,9 @@ export default function creerGestionnairesColonnes ({
 				if (!donneesPad.hasOwnProperty('colonnes') || !donneesPad.hasOwnProperty('activite')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				if (!Number.isInteger(indexColonne) || indexColonne < 0 || indexColonne > colonnes.length) return socket.emit('erreur')
 				if (!verifierTitreColonne(titre)) return socket.emit('erreur')
 				titre = titre.trim()
@@ -124,9 +124,9 @@ export default function creerGestionnairesColonnes ({
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
 				if (!await verifierEspaceDisque()) return socket.emit('espacedisque')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				const indexSource = parseInt(colonne, 10)
 				if (!Number.isInteger(indexSource) || indexSource < 0 || indexSource >= colonnes.length) return socket.emit('erreur')
 				const indexColonne = indexSource + 1
@@ -216,9 +216,9 @@ export default function creerGestionnairesColonnes ({
 				if (!donneesPad.hasOwnProperty('colonnes')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				if (typeof index !== 'number' || index < 0 || index > colonnes.length) return socket.emit('erreur')
 				if (!verifierTitreColonne(titre)) return socket.emit('erreur')
 				titre = titre.trim()
@@ -262,7 +262,7 @@ export default function creerGestionnairesColonnes ({
 				if (!Array.isArray(entrees) || entrees.length === 0) break
 				entrees.forEach((entreeStr) => {
 					if (typeof entreeStr !== 'string' || !entreeStr.includes(titreEncode)) return
-					const entree = parseJSON(entreeStr, null)
+					const entree = analyserJSON(entreeStr, null)
 					if (!entree || typeof entree.type !== 'string' || !entree.type.includes('colonne')) return
 					if (entree.titre !== titreColonne || !Number.isInteger(entree.id)) return
 					if ((entree.masquee === true) === masquee) return
@@ -286,9 +286,9 @@ export default function creerGestionnairesColonnes ({
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				if (typeof index !== 'number' || index < 0 || index >= colonnes.length) return socket.emit('erreur')
 				affichageColonnes[index] = (valeur === true)
 				await db.HSET('pads:' + pad, 'affichageColonnes', JSON.stringify(affichageColonnes))
@@ -333,9 +333,9 @@ export default function creerGestionnairesColonnes ({
 				if (!donneesPad.hasOwnProperty('colonnes')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				colonne = parseInt(colonne, 10)
 				if (!Number.isInteger(colonne) || colonne < 0 || colonne >= colonnes.length) return socket.emit('erreur')
 				titre = colonnes[colonne]
@@ -383,9 +383,9 @@ export default function creerGestionnairesColonnes ({
 				if (!donneesPad.hasOwnProperty('colonnes')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				colonne = parseInt(colonne, 10)
 				if (!Number.isInteger(colonne) || colonne < 0 || colonne >= colonnes.length) return socket.emit('erreur')
 				titre = colonnes[colonne]
@@ -454,9 +454,9 @@ export default function creerGestionnairesColonnes ({
 				if (!donneesPad.hasOwnProperty('colonnes')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				const colonnes = parseJSON(donneesPad.colonnes, null)
+				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
-				const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				const indexColonne = parseInt(colonne, 10)
 				if (!Number.isInteger(indexColonne) || indexColonne < 0 || indexColonne >= colonnes.length) return socket.emit('erreur')
 				if (direction !== 'gauche' && direction !== 'droite') return socket.emit('erreur')

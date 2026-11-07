@@ -169,16 +169,16 @@ function creerFiltreActiviteColonnes (colonnes, affichageColonnes) {
 }
 
 function normaliserAffichageColonnes (colonnes, affichageColonnes) {
-	const listeColonnes = Array.isArray(colonnes) ? colonnes : parseJSON(colonnes, null)
+	const listeColonnes = Array.isArray(colonnes) ? colonnes : analyserJSON(colonnes, null)
 	if (!Array.isArray(listeColonnes)) return []
-	const listeAffichage = Array.isArray(affichageColonnes) ? affichageColonnes : parseJSON(affichageColonnes, null)
+	const listeAffichage = Array.isArray(affichageColonnes) ? affichageColonnes : analyserJSON(affichageColonnes, null)
 	if (!Array.isArray(listeAffichage)) return listeColonnes.map(() => true)
 	return listeColonnes.map((titre, index) => listeAffichage[index] !== false)
 }
 
 function definirAffichageColonnes (donneesPad, affichageColonnes) {
-	const colonnes = Array.isArray(donneesPad.colonnes) ? donneesPad.colonnes : parseJSON(donneesPad.colonnes, null)
-	const listeAffichage = Array.isArray(affichageColonnes) ? affichageColonnes : parseJSON(affichageColonnes, null)
+	const colonnes = Array.isArray(donneesPad.colonnes) ? donneesPad.colonnes : analyserJSON(donneesPad.colonnes, null)
+	const listeAffichage = Array.isArray(affichageColonnes) ? affichageColonnes : analyserJSON(affichageColonnes, null)
 	if (!Array.isArray(colonnes)) return Array.isArray(listeAffichage) ? listeAffichage : null
 	return normaliserAffichageColonnes(colonnes, listeAffichage)
 }
@@ -223,14 +223,14 @@ function verifierCapsuleLisible (donneesPad, bloc, admin, identifiant) {
 	if (admin === true) return true
 	if (bloc.identifiant && bloc.identifiant === identifiant) return true
 	if (!verifierBlocVisible(bloc, donneesPad.contributions)) return false
-	return !verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), bloc.colonne)
+	return !verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), bloc.colonne)
 }
 
 function definirIndicesColonnesExport (pad) {
 	if (pad.affichage !== 'colonnes') return null
-	const colonnes = parseJSON(pad.colonnes, null)
+	const colonnes = analyserJSON(pad.colonnes, null)
 	if (!Array.isArray(colonnes)) return null
-	const affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(pad.affichageColonnes, null))
+	const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(pad.affichageColonnes, null))
 	if (!colonnes.some((titre, index) => affichageColonnes[index] === false)) return null
 	const indices = new Map()
 	colonnes.forEach((titre, index) => {
@@ -250,7 +250,7 @@ function definirDonneesPadExport (pad) {
 	if (pad.visibiliteEvaluations === 'admin') donneesPadExport.evaluations = 'desactivees'
 	const indicesColonnes = definirIndicesColonnesExport(pad)
 	if (indicesColonnes) {
-		const titres = parseJSON(pad.colonnes, []).filter((titre, index) => indicesColonnes.has(index))
+		const titres = analyserJSON(pad.colonnes, []).filter((titre, index) => indicesColonnes.has(index))
 		donneesPadExport.colonnes = JSON.stringify(titres)
 		if (titres.length === 0) donneesPadExport.affichage = 'mur'
 	}
@@ -271,17 +271,17 @@ function definirBlocsExport (blocs, pad) {
 	const evaluationsVisibles = pad.visibiliteEvaluations !== 'admin'
 	const champs = ['bloc', 'titre', 'texte', 'media', 'alt', 'iframe', 'type', 'source', 'vignette', 'etiquettes', 'colonne', 'couleur', 'identifiant', 'nom', 'info']
 	const indicesColonnes = definirIndicesColonnesExport(pad)
-	const nombreColonnes = parseJSON(pad.colonnes, []).length
+	const nombreColonnes = analyserJSON(pad.colonnes, []).length
 	const colonneMasquee = creerFiltreColonneMasquee(pad, pad.affichageColonnes)
-	const colonneEffective = (bloc) => definirColonneBloc(bloc.colonne, nombreColonnes)
-	const blocsExportes = blocs.filter((bloc) => verifierBlocVisible(bloc, pad.contributions) && !colonneMasquee(colonneEffective(bloc)))
+	const definirColonneEffective = (bloc) => definirColonneBloc(bloc.colonne, nombreColonnes)
+	const blocsExportes = blocs.filter((bloc) => verifierBlocVisible(bloc, pad.contributions) && !colonneMasquee(definirColonneEffective(bloc)))
 	return blocsExportes.map((bloc) => {
 		const blocExport = {}
 		champs.forEach((champ) => {
 			if (bloc.hasOwnProperty(champ)) blocExport[champ] = bloc[champ]
 		})
 		if (indicesColonnes) {
-			blocExport.colonne = indicesColonnes.get(colonneEffective(bloc)) ?? 0
+			blocExport.colonne = indicesColonnes.get(definirColonneEffective(bloc)) ?? 0
 		}
 		const listeCommentaires = (commentairesVisibles && Array.isArray(bloc.listeCommentaires)) ? bloc.listeCommentaires.filter((commentaire) => commentaire.visibilite !== 'masquee') : []
 		blocExport.listeCommentaires = listeCommentaires
@@ -377,7 +377,7 @@ function filtrerChamps (objet, champs) {
 
 function reduireNotification (notification, identifiant) {
 	if (!identifiant) return []
-	const liste = typeof notification === 'string' ? parseJSON(notification, []) : notification
+	const liste = typeof notification === 'string' ? analyserJSON(notification, []) : notification
 	if (!Array.isArray(liste)) return []
 	return liste.includes(identifiant) ? [identifiant] : []
 }
@@ -492,7 +492,7 @@ function nettoyerCacheMx (maintenant) {
 
 async function verifierDomaineEmail (domaine) {
 	const creerResolveur = () => new dnsPromises.Resolver({ timeout: timeoutDnsMx, tries: 1 })
-	const absenceEnregistrement = (err) => err && (err.code === 'ENOTFOUND' || err.code === 'ENODATA')
+	const verifierAbsenceEnregistrement = (err) => err && (err.code === 'ENOTFOUND' || err.code === 'ENODATA')
 	// Repli sur un enregistrement A/AAAA quand le domaine n'a pas de MX (RFC 5321)
 	const verifierEnregistrementA = async () => {
 		const resolveur = creerResolveur()
@@ -500,16 +500,16 @@ async function verifierDomaineEmail (domaine) {
 			await resolveur.resolve4(domaine)
 			return true
 		} catch (e4) {
-			if (!absenceEnregistrement(e4)) return null
+			if (!verifierAbsenceEnregistrement(e4)) return null
 		}
 		try {
 			await resolveur.resolve6(domaine)
 			return true
 		} catch (e6) {
-			return absenceEnregistrement(e6) ? false : null
+			return verifierAbsenceEnregistrement(e6) ? false : null
 		}
 	}
-	const hoteMxExploitable = (e) => {
+	const verifierHoteMx = (e) => {
 		if (!e || typeof e.exchange !== 'string') return false
 		return e.exchange.trim().replace(/\.$/, '') !== ''
 	}
@@ -520,7 +520,7 @@ async function verifierDomaineEmail (domaine) {
 	let resultatFiable = true
 	try {
 		const enregistrements = await creerResolveur().resolveMx(domaine)
-		const aMxExploitable = Array.isArray(enregistrements) && enregistrements.some(hoteMxExploitable)
+		const aMxExploitable = Array.isArray(enregistrements) && enregistrements.some(verifierHoteMx)
 		const nullMxExplicite = Array.isArray(enregistrements) && enregistrements.length > 0 && !aMxExploitable
 		if (aMxExploitable) {
 			domaineValide = true
@@ -626,7 +626,7 @@ function assainirIframe (html) {
 }
 
 function assainirEtiquettes (etiquettes) {
-	if (typeof etiquettes === 'string') etiquettes = parseJSON(etiquettes, [])
+	if (typeof etiquettes === 'string') etiquettes = analyserJSON(etiquettes, [])
 	if (!Array.isArray(etiquettes)) return []
 	const liste = []
 	const nomsUtilises = new Set()
@@ -660,7 +660,7 @@ async function executerTransactions (liste, traitement, taille = tailleLotTransa
 	return resultats
 }
 
-function parseJSON (str, fallback) {
+function analyserJSON (str, fallback) {
 	try {
 		return JSON.parse(str)
 	} catch {
@@ -713,7 +713,7 @@ function verifierJetonFichier (secret, jeton, pad, fichier) {
 	const signature = jeton.substring(separateur + 1)
 	const signatureAttendue = createHmac('sha256', secret).update(charge).digest('base64url')
 	if (!comparerChaines(signature, signatureAttendue)) return false
-	const donnees = parseJSON(Buffer.from(charge, 'base64url').toString(), null)
+	const donnees = analyserJSON(Buffer.from(charge, 'base64url').toString(), null)
 	if (!donnees || typeof donnees !== 'object') return false
 	if (String(donnees.pad) !== String(pad) || donnees.fichier !== fichier) return false
 	return typeof donnees.exp === 'number' && donnees.exp > Date.now()
@@ -907,7 +907,7 @@ export {
 	assainirEtiquettes,
 	limitesEtiquettes,
 	executerTransactions,
-	parseJSON,
+	analyserJSON,
 	comparerHash,
 	verifierMotDePasseAdmin,
 	genererJetonTeleversement,

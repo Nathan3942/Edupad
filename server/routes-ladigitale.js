@@ -21,7 +21,7 @@ import {
 	assainirTexteAlternatif,
 	assainirEtiquettes,
 	executerTransactions,
-	parseJSON,
+	analyserJSON,
 	normaliserAffichageColonnes,
 	normaliserTitresColonnes
 } from './fonctions.js'
@@ -212,8 +212,8 @@ export default function enregistrerRoutesLadigitale ({
 				const hash = await bcrypt.hash(nouveaumotdepasse, 10)
 				const date = dayjs().format()
 				const code = genererCodeAcces()
-				const colonnesDupliquees = JSON.stringify(normaliserTitresColonnes(parseJSON(donneesPad.colonnes, [])))
-				const affichageColonnes = normaliserAffichageColonnes(parseJSON(donneesPad.colonnes, []), parseJSON(donneesPad.affichageColonnes, null))
+				const colonnesDupliquees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donneesPad.colonnes, [])))
+				const affichageColonnes = normaliserAffichageColonnes(analyserJSON(donneesPad.colonnes, []), analyserJSON(donneesPad.affichageColonnes, null))
 				if (typeof donneesPad.fond === 'string' && donneesPad.fond !== '' && !donneesPad.fond.includes('/img/') && donneesPad.fond.substring(0, 1) !== '#') {
 					donneesPad.fond = path.basename(donneesPad.fond)
 				}
@@ -406,8 +406,8 @@ export default function enregistrerRoutesLadigitale ({
 				const token = Math.random().toString(16).slice(2)
 				const date = dayjs().format()
 				const code = genererCodeAcces()
-				const colonnesImportees = JSON.stringify(normaliserTitresColonnes(parseJSON(donnees.pad.colonnes, [])))
-				const affichageColonnes = normaliserAffichageColonnes(parseJSON(donnees.pad.colonnes, []), parseJSON(donnees.pad.affichageColonnes, null))
+				const colonnesImportees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donnees.pad.colonnes, [])))
+				const affichageColonnes = normaliserAffichageColonnes(analyserJSON(donnees.pad.colonnes, []), analyserJSON(donnees.pad.affichageColonnes, null))
 				const activiteId = parametres.activite === true ? donnees.pad.activite : 0
 				const fond = donnees.pad.fond
 				if (fond && !fond.includes('/img/') && fond.substring(0, 1) !== '#') {

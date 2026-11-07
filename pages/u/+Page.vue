@@ -2055,10 +2055,10 @@ export default {
 		piegerFocus (event, conteneur) {
 			if (!conteneur) return
 			const verifierElementVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-			const focusables = Array.from(conteneur.querySelectorAll('span[role="switch"], span[role="button"], a[href], button, textarea, input:not([type="checkbox"]):not([type="file"]), select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
-			if (focusables.length === 0) return
-			const premier = focusables[0]
-			const dernier = focusables[focusables.length - 1]
+			const elementsFocalisables = Array.from(conteneur.querySelectorAll('span[role="switch"], span[role="button"], a[href], button, textarea, input:not([type="checkbox"]):not([type="file"]), select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
+			if (elementsFocalisables.length === 0) return
+			const premier = elementsFocalisables[0]
+			const dernier = elementsFocalisables[elementsFocalisables.length - 1]
 			if (event.shiftKey) {
 				if (document.activeElement === premier) {
 					event.preventDefault()

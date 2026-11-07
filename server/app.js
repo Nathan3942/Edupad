@@ -554,8 +554,8 @@ async function demarrerServeur () {
 	io.on('maintenance', (valeur) => {
 		fonctions.definirMaintenance(valeur, false)
 	})
-	const wrap = middleware => (socket, next) => middleware(socket.request, {}, next)
-	io.use(wrap(sessionMiddleware))
+	const envelopper = middleware => (socket, next) => middleware(socket.request, {}, next)
+	io.use(envelopper(sessionMiddleware))
 	// Rate limit pour les sockets : 100 actions par seconde par worker
 	const compteurSocket = new Map()
 	io.use((socket, next) => {

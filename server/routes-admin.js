@@ -10,7 +10,7 @@ import {
 	supprimerSession,
 	definirCheminFichiers,
 	executerTransactions,
-	parseJSON,
+	analyserJSON,
 	comparerHash,
 	verifierMotDePasseAdmin,
 	masquerSecrets
@@ -271,7 +271,7 @@ export default function enregistrerRoutesAdmin ({
 				if (padsTransferes.length > 0) {
 					const donneesUtilisateurSource = await db.HGET('utilisateurs:' + identifiant, 'dossiers')
 					if (donneesUtilisateurSource) {
-						const dossiers = parseJSON(donneesUtilisateurSource, [])
+						const dossiers = analyserJSON(donneesUtilisateurSource, [])
 						const idsTransferes = new Set(padsTransferes.map((pad) => parseInt(pad, 10)))
 						let dossiersModifies = false
 						dossiers.forEach((dossier) => {
@@ -430,7 +430,7 @@ export default function enregistrerRoutesAdmin ({
 						const entreesActivite = await db.ZRANGE('activite:' + pad, 0, -1)
 						if (entreesActivite) {
 							for (const entreeStr of entreesActivite) {
-								const entree = parseJSON(entreeStr, null)
+								const entree = analyserJSON(entreeStr, null)
 								if (!entree) continue
 								if (entree.identifiant === identifiant) {
 									await db.ZREMRANGEBYSCORE('activite:' + pad, entree.id, entree.id)
@@ -441,7 +441,7 @@ export default function enregistrerRoutesAdmin ({
 							const commentaires = await db.ZRANGE('commentaires:' + blocId, 0, -1)
 							if (commentaires) {
 								for (const commentaireStr of commentaires) {
-									const commentaire = parseJSON(commentaireStr, null)
+									const commentaire = analyserJSON(commentaireStr, null)
 									if (!commentaire) continue
 									if (commentaire.identifiant === identifiant) {
 										await db.ZREMRANGEBYSCORE('commentaires:' + blocId, commentaire.id, commentaire.id)
@@ -454,7 +454,7 @@ export default function enregistrerRoutesAdmin ({
 							const evaluations = await db.ZRANGE('evaluations:' + blocId, 0, -1)
 							if (evaluations) {
 								for (const evaluationStr of evaluations) {
-									const evaluation = parseJSON(evaluationStr, null)
+									const evaluation = analyserJSON(evaluationStr, null)
 									if (!evaluation) continue
 									if (evaluation.identifiant === identifiant) {
 										await db.ZREMRANGEBYSCORE('evaluations:' + blocId, evaluation.id, evaluation.id)
@@ -503,7 +503,7 @@ export default function enregistrerRoutesAdmin ({
 							const sessionId = session.substring(9)
 							const donneesSessionStr = await db.GET('sessions:' + sessionId)
 							if (donneesSessionStr) {
-								const donneesSession = parseJSON(donneesSessionStr, null)
+								const donneesSession = analyserJSON(donneesSessionStr, null)
 								if (donneesSession && donneesSession.hasOwnProperty('identifiant') && donneesSession.identifiant === identifiant) {
 									await db.UNLINK('sessions:' + sessionId)
 								}

@@ -9,7 +9,7 @@ import {
 	definirSalonAdmin,
 	sauvegarderSession,
 	assainirHTML,
-	parseJSON
+	analyserJSON
 } from './fonctions.js'
 
 // Commentaires et évaluations des blocs + modération
@@ -45,7 +45,7 @@ export default function creerGestionnairesCommentaires ({
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
 				if (!donneesBloc.hasOwnProperty('commentaires')) return socket.emit('erreur')
 				const blocMasque = (donneesBloc.visibilite === 'masquee' || donneesBloc.visibilite === 'privee')
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
 				if ((blocMasque || colonneMasquee) && donneesBloc.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				const commentaires = await db.ZRANGE('commentaires:' + bloc, 0, -1)
 				if (commentaires === null) return socket.emit('erreur')
@@ -54,7 +54,7 @@ export default function creerGestionnairesCommentaires ({
 				let commentaireId = parseInt(donneesBloc.commentaires, 10) + 1
 				const listeCommentaires = []
 				for (let commentaire of commentaires) {
-					const commentaireJSON = parseJSON(commentaire, false)
+					const commentaireJSON = analyserJSON(commentaire, false)
 					if (commentaireJSON === false) return
 					listeCommentaires.push(commentaireJSON)
 				}
@@ -108,7 +108,7 @@ export default function creerGestionnairesCommentaires ({
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
 				if (!donneesBloc.hasOwnProperty('titre')) return socket.emit('erreur')
 				const entrees = await db.ZRANGEBYSCORE('commentaires:' + bloc, id, id)
-				const commentaireJSON = parseJSON(entrees[0], false)
+				const commentaireJSON = analyserJSON(entrees[0], false)
 				if (commentaireJSON === false || commentaireJSON.visibilite !== 'masquee') return socket.emit('erreur')
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
@@ -153,7 +153,7 @@ export default function creerGestionnairesCommentaires ({
 				let [commentaires, donneesPad, donneesBloc] = await Promise.all([db.ZRANGEBYSCORE('commentaires:' + bloc, id, id), db.HGETALL('pads:' + pad), db.HGETALL('pad-' + pad + ':' + bloc)])
 				if (commentaires === null) return socket.emit('erreur')
 				const dateModification = dayjs().format()
-				const commentairesJSON = parseJSON(commentaires[0], false)
+				const commentairesJSON = analyserJSON(commentaires[0], false)
 				if (commentairesJSON === false) return socket.emit('erreur')
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
@@ -192,7 +192,7 @@ export default function creerGestionnairesCommentaires ({
 			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
 			try {
 				let [entrees, donneesPad, donneesBloc] = await Promise.all([db.ZRANGEBYSCORE('commentaires:' + bloc, id, id), db.HGETALL('pads:' + pad), db.HGETALL('pad-' + pad + ':' + bloc)])
-				const commentaireJSON = parseJSON(entrees[0], false)
+				const commentaireJSON = analyserJSON(entrees[0], false)
 				if (commentaireJSON === false) return socket.emit('erreur')
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
@@ -241,7 +241,7 @@ export default function creerGestionnairesCommentaires ({
 				if (commentaires === null) return socket.emit('erreur')
 				const nomsUtilisateurs = new Map()
 				const promessesCommentaires = commentaires.map(async (comm) => {
-					const commentaireJSON = parseJSON(comm, false)
+					const commentaireJSON = analyserJSON(comm, false)
 					if (commentaireJSON === false) return null
 					if (commentaireJSON.visibilite === 'masquee' && !admin && commentaireJSON.identifiant !== identifiant) return null
 					const commentaire = commentaireJSON
@@ -272,11 +272,11 @@ export default function creerGestionnairesCommentaires ({
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
 				if (!donneesBloc.hasOwnProperty('evaluations')) return socket.emit('erreur')
 				const blocMasque = (donneesBloc.visibilite === 'masquee' || donneesBloc.visibilite === 'privee')
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), donneesBloc.colonne)
 				if ((blocMasque || colonneMasquee) && donneesBloc.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				const evaluationsExistantes = await db.ZRANGE('evaluations:' + bloc, 0, -1)
 				if (evaluationsExistantes === null) return socket.emit('erreur')
-				if (evaluationsExistantes.some((ev) => parseJSON(ev, {}).identifiant === identifiant)) return socket.emit('erreur')
+				if (evaluationsExistantes.some((ev) => analyserJSON(ev, {}).identifiant === identifiant)) return socket.emit('erreur')
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
 				const evaluationId = parseInt(donneesBloc.evaluations, 10) + 1
@@ -312,7 +312,7 @@ export default function creerGestionnairesCommentaires ({
 			if (!Number.isInteger(etoiles) || etoiles < 1 || etoiles > 5) return socket.emit('erreur')
 			try {
 				let [entrees, donneesPad, donneesBloc] = await Promise.all([db.ZRANGEBYSCORE('evaluations:' + bloc, id, id), db.HGETALL('pads:' + pad), db.HGETALL('pad-' + pad + ':' + bloc)])
-				const evaluationJSON = parseJSON(entrees[0], false)
+				const evaluationJSON = analyserJSON(entrees[0], false)
 				if (evaluationJSON === false) return socket.emit('erreur')
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
@@ -354,7 +354,7 @@ export default function creerGestionnairesCommentaires ({
 			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
 			try {
 				let [entrees, donneesPad, donneesBloc] = await Promise.all([db.ZRANGEBYSCORE('evaluations:' + bloc, id, id), db.HGETALL('pads:' + pad), db.HGETALL('pad-' + pad + ':' + bloc)])
-				const evaluationJSON = parseJSON(entrees[0], false)
+				const evaluationJSON = analyserJSON(entrees[0], false)
 				if (evaluationJSON === false) return socket.emit('erreur')
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
@@ -401,7 +401,7 @@ export default function creerGestionnairesCommentaires ({
 				if (evaluations === null) return socket.emit('erreur')
 				const nomsUtilisateurs = new Map()
 				const promessesEvaluations = evaluations.map(async (ev) => {
-					const evaluationJSON = parseJSON(ev, false)
+					const evaluationJSON = analyserJSON(ev, false)
 					if (evaluationJSON === false) return null
 					evaluationJSON.nom = await recupererNomUtilisateur(evaluationJSON.identifiant, nomsUtilisateurs)
 					return evaluationJSON

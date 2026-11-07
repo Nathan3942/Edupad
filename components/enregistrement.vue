@@ -261,14 +261,14 @@ export default {
 			const bufferLength = analyser.frequencyBinCount
 			const dataArray = new Uint8Array(bufferLength)
 			source.connect(analyser)
-			const draw = () => {
+			const dessiner = () => {
 				if (document.querySelector('#visualisation')) {
 					const canvas = document.querySelector('#visualisation')
 					const canvasCtx = canvas.getContext('2d')
 					const largeur = document.querySelector('#enregistrement').offsetWidth
 					const hauteur = canvas.height
 					canvas.width = largeur
-					this.animationFrameId = requestAnimationFrame(draw)
+					this.animationFrameId = requestAnimationFrame(dessiner)
 					analyser.getByteTimeDomainData(dataArray)
 					canvasCtx.fillStyle = '#eeeeee'
 					canvasCtx.fillRect(0, 0, largeur, hauteur)
@@ -294,7 +294,7 @@ export default {
 				}
 			}
 			this.$nextTick(() => {
-				draw()
+				dessiner()
 			})
 		}
 	}

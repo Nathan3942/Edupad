@@ -172,28 +172,28 @@ export default {
 	},
 	activerDefilementHorizontal () {
 		const pad = document.querySelector('#pad')
-		pad.addEventListener('mousedown', this.defilementHorizontalDebut)
-		pad.addEventListener('mouseleave', this.defilementHorizontalFin)
-		pad.addEventListener('mouseup', this.defilementHorizontalFin)
-		pad.addEventListener('mousemove', this.defilementHorizontalEnCours)
+		pad.addEventListener('mousedown', this.commencerDefilementHorizontal)
+		pad.addEventListener('mouseleave', this.terminerDefilementHorizontal)
+		pad.addEventListener('mouseup', this.terminerDefilementHorizontal)
+		pad.addEventListener('mousemove', this.poursuivreDefilementHorizontal)
 	},
 	desactiverDefilementHorizontal () {
 		const pad = document.querySelector('#pad')
-		pad.removeEventListener('mousedown', this.defilementHorizontalDebut)
-		pad.removeEventListener('mouseleave', this.defilementHorizontalFin)
-		pad.removeEventListener('mouseup', this.defilementHorizontalFin)
-		pad.removeEventListener('mousemove', this.defilementHorizontalEnCours)
+		pad.removeEventListener('mousedown', this.commencerDefilementHorizontal)
+		pad.removeEventListener('mouseleave', this.terminerDefilementHorizontal)
+		pad.removeEventListener('mouseup', this.terminerDefilementHorizontal)
+		pad.removeEventListener('mousemove', this.poursuivreDefilementHorizontal)
 	},
-	defilementHorizontalDebut (event) {
+	commencerDefilementHorizontal (event) {
 		const pad = document.querySelector('#pad')
 		this.defilement = true
 		this.depart = event.pageX - pad.offsetLeft
 		this.distance = pad.scrollLeft
 	},
-	defilementHorizontalFin () {
+	terminerDefilementHorizontal () {
 		this.defilement = false
 	},
-	defilementHorizontalEnCours (event) {
+	poursuivreDefilementHorizontal (event) {
 		if (!this.defilement) { return }
 		event.preventDefault()
 		const pad = document.querySelector('#pad')

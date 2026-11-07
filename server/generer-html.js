@@ -661,28 +661,28 @@ function genererHTML (pad, blocs, langue) {
 						},
 						activerDefilementHorizontal () {
 							const pad = document.querySelector('#pad')
-							pad.addEventListener('mousedown', this.defilementHorizontalDebut)
-							pad.addEventListener('mouseleave', this.defilementHorizontalFin)
-							pad.addEventListener('mouseup', this.defilementHorizontalFin)
-							pad.addEventListener('mousemove', this.defilementHorizontalEnCours)
+							pad.addEventListener('mousedown', this.commencerDefilementHorizontal)
+							pad.addEventListener('mouseleave', this.terminerDefilementHorizontal)
+							pad.addEventListener('mouseup', this.terminerDefilementHorizontal)
+							pad.addEventListener('mousemove', this.poursuivreDefilementHorizontal)
 						},
 						desactiverDefilementHorizontal () {
 							const pad = document.querySelector('#pad')
-							pad.removeEventListener('mousedown', this.defilementHorizontalDebut)
-							pad.removeEventListener('mouseleave', this.defilementHorizontalFin)
-							pad.removeEventListener('mouseup', this.defilementHorizontalFin)
-							pad.removeEventListener('mousemove', this.defilementHorizontalEnCours)
+							pad.removeEventListener('mousedown', this.commencerDefilementHorizontal)
+							pad.removeEventListener('mouseleave', this.terminerDefilementHorizontal)
+							pad.removeEventListener('mouseup', this.terminerDefilementHorizontal)
+							pad.removeEventListener('mousemove', this.poursuivreDefilementHorizontal)
 						},
-						defilementHorizontalDebut (event) {
+						commencerDefilementHorizontal (event) {
 							const pad = document.querySelector('#pad')
 							this.defilement = true
 							this.depart = event.pageX - pad.offsetLeft
 							this.distance = pad.scrollLeft
 						},
-						defilementHorizontalFin () {
+						terminerDefilementHorizontal () {
 							this.defilement = false
 						},
-						defilementHorizontalEnCours (event) {
+						poursuivreDefilementHorizontal (event) {
 							if (!this.defilement) return
 							event.preventDefault()
 							const pad = document.querySelector('#pad')
@@ -708,10 +708,10 @@ function genererHTML (pad, blocs, langue) {
 						piegerFocus (event, conteneur) {
 							if (!conteneur) return
 							const verifierElementVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-							const focusables = Array.from(conteneur.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
-							if (focusables.length === 0) return
-							const premier = focusables[0]
-							const dernier = focusables[focusables.length - 1]
+							const elementsFocalisables = Array.from(conteneur.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
+							if (elementsFocalisables.length === 0) return
+							const premier = elementsFocalisables[0]
+							const dernier = elementsFocalisables[elementsFocalisables.length - 1]
 							if (event.shiftKey) {
 								if (document.activeElement === premier) {
 									event.preventDefault()

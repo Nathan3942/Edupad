@@ -17,7 +17,7 @@ import {
 	assainirIframe,
 	assainirTexteAlternatif,
 	assainirEtiquettes,
-	parseJSON
+	analyserJSON
 } from './fonctions.js'
 
 // Cycle de vie des blocs : ajout, modification, duplication, copie, validation, déplacement et suppression
@@ -69,7 +69,7 @@ export default function creerGestionnairesBlocs ({
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
 				const autorisation = (donneesPad.id === pad && donneesPad.token === token && (donneesPad.contributions !== 'fermees' || admin))
 				if (!autorisation) return socket.emit('nonautorise')
-				colonne = validerIndexColonne(colonne, parseJSON(donneesPad.colonnes, []).length)
+				colonne = validerIndexColonne(colonne, analyserJSON(donneesPad.colonnes, []).length)
 				if (colonne === null) return socket.emit('erreur')
 				const blocExiste = await db.EXISTS('pad-' + pad + ':' + bloc)
 				if (blocExiste === 1) return socket.emit('erreur')
@@ -116,7 +116,7 @@ export default function creerGestionnairesBlocs ({
 				await realignerACLFichiers(pad, donneesPad.acces, [media, vignettePersonnalisee ? vignette : ''])
 				const blocDiffuse = definirBlocDiffuse({ bloc, titre, type, source, identifiant, nom, date, couleur, etiquettes, commentaires: 0, commentairesEnAttente: 0, evaluations: [], colonne, ...(activiteEnregistree ? { activiteId } : {}) }, visibilite, { texte, media, alt, iframe, vignette }, donneesPad.contributions)
 				await ajouterUrlsFichiers(pad, blocDiffuse.complet, donneesPad.acces)
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonne)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonne)
 				diffuserBloc(pad, 'ajouterbloc', blocDiffuse, identifiant, colonneMasquee)
 				notifierAdminsAbsents(pad, donneesPad, req.session.identifiant)
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
@@ -142,7 +142,7 @@ export default function creerGestionnairesBlocs ({
 				if (vignette && definirVignettePersonnalisee(vignette) === true) {
 					vignette = path.basename(vignette)
 				}
-				const reponse = { bloc, titre: donneesBloc.titre, texte: donneesBloc.texte, media: donneesBloc.media, alt: donneesBloc.alt || '', iframe: donneesBloc.iframe, vignette, type: donneesBloc.type, etiquettes: parseJSON(donneesBloc.etiquettes, []) }
+				const reponse = { bloc, titre: donneesBloc.titre, texte: donneesBloc.texte, media: donneesBloc.media, alt: donneesBloc.alt || '', iframe: donneesBloc.iframe, vignette, type: donneesBloc.type, etiquettes: analyserJSON(donneesBloc.etiquettes, []) }
 				await ajouterUrlsFichiers(pad, reponse, donneesPad.acces)
 				socket.emit('recupererbloc', reponse)
 			} catch (err) {
@@ -219,10 +219,10 @@ export default function creerGestionnairesBlocs ({
 					await televerserFichierTemp(vignette, pad, donneesPad.acces)
 				}
 				await realignerACLFichiers(pad, donneesPad.acces, [media, vignettePersonnalisee ? vignette : ''])
-				const colonneStockee = definirColonneBloc(donneesBloc.colonne, parseJSON(donneesPad.colonnes, []).length)
+				const colonneStockee = definirColonneBloc(donneesBloc.colonne, analyserJSON(donneesPad.colonnes, []).length)
 				const blocDiffuse = definirBlocDiffuse({ bloc, titre, type, source, identifiant, nom, modifie: date, couleur, etiquettes, colonne: colonneStockee, ...(activiteEnregistree ? { activiteId } : {}) }, visibilite, { texte, media, alt, iframe, vignette }, donneesPad.contributions)
 				await ajouterUrlsFichiers(pad, blocDiffuse.complet, donneesPad.acces)
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonneStockee)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonneStockee)
 				diffuserBloc(pad, 'modifierbloc', blocDiffuse, donneesBloc.identifiant, colonneMasquee)
 				notifierAdminsAbsents(pad, donneesPad, req.session.identifiant)
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
@@ -287,7 +287,7 @@ export default function creerGestionnairesBlocs ({
 				}
 				const blocDiffuse = definirBlocDiffuse({ bloc, blocOrigine, titre, type, source: sourceBloc, identifiant, nom, date, couleur, etiquettes, commentaires: 0, commentairesEnAttente: 0, evaluations: [], colonne, ...(activiteEnregistree ? { activiteId } : {}) }, visibilite, contenu, donneesPad.contributions)
 				await ajouterUrlsFichiers(pad, blocDiffuse.complet, donneesPad.acces)
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonne)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonne)
 				diffuserBloc(pad, 'dupliquerbloc', blocDiffuse, identifiant, colonneMasquee)
 				notifierAdminsAbsents(pad, donneesPad, req.session.identifiant)
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
@@ -317,7 +317,7 @@ export default function creerGestionnairesBlocs ({
 				const autorisation = (donneesPad.id === pad && donneesPad.token === token && admin)
 				if (!autorisation) return socket.emit('nonautorise')
 				if (String(padOrigine) !== String(pad) && !await verifierAccesLecturePad(padOrigine, req.session)) return socket.emit('nonautorise')
-				colonne = validerIndexColonne(colonne, parseJSON(donneesPad.colonnes, []).length)
+				colonne = validerIndexColonne(colonne, analyserJSON(donneesPad.colonnes, []).length)
 				if (colonne === null) return socket.emit('erreur')
 				const blocId = parseInt(donneesPad.bloc, 10) + 1
 				const date = dayjs().format()
@@ -353,7 +353,7 @@ export default function creerGestionnairesBlocs ({
 				await realignerACLFichiers(pad, donneesPad.acces, [media, (vignettePersonnalisee && vignette !== '') ? vignette : ''])
 				const blocDiffuse = definirBlocDiffuse({ bloc, titre, identifiant, nom, date, couleur, etiquettes, commentaires: 0, commentairesEnAttente: 0, evaluations: [], colonne, ...(activiteEnregistree ? { activiteId } : {}), type, source }, visibilite, { texte, media, alt, iframe, vignette }, donneesPad.contributions)
 				await ajouterUrlsFichiers(pad, blocDiffuse.complet, donneesPad.acces)
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonne)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonne)
 				diffuserBloc(pad, 'ajouterbloc', blocDiffuse, identifiant, colonneMasquee)
 				notifierAdminsAbsents(pad, donneesPad, req.session.identifiant)
 				socket.emit('copierbloc')
@@ -384,7 +384,7 @@ export default function creerGestionnairesBlocs ({
 				if (!donneesBloc.hasOwnProperty('bloc') || donneesBloc.bloc !== bloc) return socket.emit('erreur')
 				const visibiliteAttendue = (moderation === 'privee') ? 'privee' : 'masquee'
 				if (donneesBloc.visibilite !== visibiliteAttendue) return socket.emit('erreur')
-				const colonneBloc = definirColonneBloc(donneesBloc.colonne, parseJSON(donneesPad.colonnes, []).length)
+				const colonneBloc = definirColonneBloc(donneesBloc.colonne, analyserJSON(donneesPad.colonnes, []).length)
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
 				const nomAuteur = await recupererNomUtilisateur(donneesBloc.identifiant)
@@ -413,7 +413,7 @@ export default function creerGestionnairesBlocs ({
 				if (commentairesMasques === null) return socket.emit('erreur')
 				const commentairesAdmin = recupererNombreCommentaires(commentairesMasques.totalCommentaires, commentairesMasques.identifiantsMasques, true, null)
 				const commentairesVisibles = recupererNombreCommentaires(commentairesMasques.totalCommentaires, commentairesMasques.identifiantsMasques, false, null, donneesPad.visibiliteCommentaires !== 'admin')
-				const listeEvaluations = (evaluationsBrutes || []).map(ev => parseJSON(ev, null)).filter(e => e !== null)
+				const listeEvaluations = (evaluationsBrutes || []).map(ev => analyserJSON(ev, null)).filter(e => e !== null)
 				const evaluationsVisibles = (donneesPad.visibiliteEvaluations === 'admin') ? [] : listeEvaluations
 				let vignette = donneesBloc.vignette || ''
 				if (vignette !== '' && definirVignettePersonnalisee(vignette) === true) {
@@ -426,7 +426,7 @@ export default function creerGestionnairesBlocs ({
 				}
 				const donneesBlocAutoriseAdmin = { ...donneesBlocAutoriseBase, ...commentairesAdmin, evaluations: listeEvaluations }
 				const donneesBlocAutorise = { ...donneesBlocAutoriseBase, ...commentairesVisibles, evaluations: evaluationsVisibles }
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonneBloc)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonneBloc)
 				diffuserAdmin(pad, 'autoriserbloc', donneesBlocAutoriseAdmin, donneesBlocAutorise, { identifiantAuteur: donneesBloc.identifiant, diffusionRestreinte: colonneMasquee })
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
 				await sauvegarderSession(req)
@@ -449,7 +449,7 @@ export default function creerGestionnairesBlocs ({
 					listeItems.reverse()
 				}
 				if (affichage === 'colonnes') {
-					const nombreColonnes = parseJSON(donneesPad.colonnes, []).length
+					const nombreColonnes = analyserJSON(donneesPad.colonnes, []).length
 					for (const item of listeItems) {
 						if (!item || !item.hasOwnProperty('colonne')) continue
 						item.colonne = nombreColonnes > 0 ? definirColonneBloc(item.colonne, nombreColonnes) : 0
@@ -544,8 +544,8 @@ export default function creerGestionnairesBlocs ({
 					.ZADD('activite:' + pad, [{ score: activiteId, value: JSON.stringify({ id: activiteId, bloc: bloc, identifiant: identifiant, titre: titre, date: date, type: 'bloc-supprime' }) }])
 					.exec()
 				const blocMasque = !verifierBlocVisible(donneesBloc, donneesPad.contributions)
-				const colonneStockee = definirColonneBloc(donneesBloc.colonne, parseJSON(donneesPad.colonnes, []).length)
-				const colonneMasquee = verifierColonneMasquee(donneesPad, parseJSON(donneesPad.affichageColonnes, null), colonneStockee)
+				const colonneStockee = definirColonneBloc(donneesBloc.colonne, analyserJSON(donneesPad.colonnes, []).length)
+				const colonneMasquee = verifierColonneMasquee(donneesPad, analyserJSON(donneesPad.affichageColonnes, null), colonneStockee)
 				const donneesSuppression = { bloc, identifiant, nom, titre, date, colonne: colonneStockee, activiteId }
 				diffuserBloc(pad, 'supprimerbloc', { complet: donneesSuppression, reduit: donneesSuppression }, donneesBloc.identifiant, blocMasque || colonneMasquee)
 				notifierAdminsAbsents(pad, donneesPad, req.session.identifiant)

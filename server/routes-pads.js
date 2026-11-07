@@ -27,7 +27,7 @@ import {
 	assainirTexteAlternatif,
 	assainirEtiquettes,
 	executerTransactions,
-	parseJSON,
+	analyserJSON,
 	normaliserAffichageColonnes,
 	normaliserTitresColonnes,
 	comparerHash,
@@ -396,8 +396,8 @@ export default function enregistrerRoutesPads ({
 			if (donneesPadSource.hasOwnProperty('fond') && typeof donneesPadSource.fond === 'string' && donneesPadSource.fond !== '' && !donneesPadSource.fond.includes('/img/') && donneesPadSource.fond.substring(0, 1) !== '#') {
 				donneesPadSource.fond = path.basename(donneesPadSource.fond)
 			}
-			const colonnesDupliquees = JSON.stringify(normaliserTitresColonnes(parseJSON(donneesPadSource.colonnes, [])))
-			const affichageColonnes = normaliserAffichageColonnes(parseJSON(donneesPadSource.colonnes, []), parseJSON(donneesPadSource.affichageColonnes, null))
+			const colonnesDupliquees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donneesPadSource.colonnes, [])))
+			const affichageColonnes = normaliserAffichageColonnes(analyserJSON(donneesPadSource.colonnes, []), analyserJSON(donneesPadSource.affichageColonnes, null))
 			// Duplication des blocs par lots
 			const listeBlocs = await db.ZRANGE('blocs:' + padSource, 0, -1)
 			if (listeBlocs === null) return res.status(500).send('erreur_duplication')
@@ -576,8 +576,8 @@ export default function enregistrerRoutesPads ({
 					const largeur = donnees.pad.largeur || 'normale'
 					const enregistrements = donnees.pad.enregistrements || 'desactives'
 					const copieBloc = donnees.pad.copieBloc || 'desactivee'
-					const colonnesImportees = JSON.stringify(normaliserTitresColonnes(parseJSON(donnees.pad.colonnes, [])))
-					const affichageColonnes = normaliserAffichageColonnes(parseJSON(donnees.pad.colonnes, []), parseJSON(donnees.pad.affichageColonnes, null))
+					const colonnesImportees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donnees.pad.colonnes, [])))
+					const affichageColonnes = normaliserAffichageColonnes(analyserJSON(donnees.pad.colonnes, []), analyserJSON(donnees.pad.affichageColonnes, null))
 					const activiteId = (parametres.activite === true) ? donnees.pad.activite : 0
 					// Copie du fond personnalisé + métadonnées pad en parallèle
 					const fondPad = donnees.pad.fond
@@ -724,7 +724,7 @@ export default function enregistrerRoutesPads ({
 				// Purge de l'id du pad dans les dossiers du compte source
 				const donneesUtilisateurSource = await db.HGET('utilisateurs:' + proprietaire, 'dossiers')
 				if (donneesUtilisateurSource) {
-					const dossiers = parseJSON(donneesUtilisateurSource, [])
+					const dossiers = analyserJSON(donneesUtilisateurSource, [])
 					let dossiersModifies = false
 					dossiers.forEach((dossier) => {
 						const indexPad = (dossier.pads || []).indexOf(parseInt(padId, 10))
@@ -793,7 +793,7 @@ export default function enregistrerRoutesPads ({
 				const champsReinitialises = ['bloc', 0, 'activite', 0, 'activiteColonne', 0, 'vues', 0, 'notification', JSON.stringify([])]
 				if (donneesPad.affichage === 'colonnes' && !suppressionColonnes) {
 					colonnes = donneesPad.hasOwnProperty('colonnes') ? JSON.parse(donneesPad.colonnes) : []
-					affichageColonnes = normaliserAffichageColonnes(colonnes, parseJSON(donneesPad.affichageColonnes, null))
+					affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				} else {
 					colonnes = donneesPad.affichage === 'colonnes' ? [titreColonne || ''] : []
 					affichageColonnes = donneesPad.affichage === 'colonnes' ? [true] : []

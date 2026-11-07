@@ -96,7 +96,7 @@ const regles = {
 export default [
 	{
 		name: 'app/files-to-ignore',
-		ignores: ['**/dist/**', '**/dist-ssr/**', 'static/**', '_resources/**', 'public/**', 'ecosystem.config.cjs']
+		ignores: ['**/dist/**', '**/dist-ssr/**', 'static/**', '_resources/**', 'public/**', 'ecosystem*.config.cjs']
 	},
 	js.configs.recommended,
 	...pluginVue.configs['flat/essential'],

@@ -10,6 +10,7 @@ import {
 	genererCodeAcces,
 	tailleLotTransaction,
 	verifierIdentifiantPad,
+	verifierIdentifiantUtilisateurExistant,
 	verifierTitre,
 	verifierMotDePasseSaisi,
 	definirParametresModeration,
@@ -22,6 +23,7 @@ import {
 	assainirEtiquettes,
 	executerTransactions,
 	analyserJSON,
+	definirAdministrateursPad,
 	normaliserAffichageColonnes,
 	normaliserTitresColonnes
 } from './fonctions.js'
@@ -45,6 +47,8 @@ export default function enregistrerRoutesLadigitale ({
 		exporterPad,
 		supprimerPad,
 		verifierAutorisationApi,
+		creerJetonDigidrive,
+		nettoyerJetonsDigidrive,
 		definirVignettePersonnalisee,
 		copierFichiersPad,
 		realignerACLFichiers,
@@ -71,7 +75,7 @@ export default function enregistrerRoutesLadigitale ({
 			const statutExterne = reponseExterne.data
 			if (statutExterne === 'non_autorise' || statutExterne === 'erreur') return res.status(401).send('erreur_token')
 			if (statutExterne !== 'token_autorise') return res.status(500).send('erreur')
-			if (actionRequise !== 'creer' && !verifierIdentifiantPad(req.body.id)) return res.status(404).send('contenu_inexistant')
+			if (actionRequise !== 'creer' && actionRequise !== 'recuperer-notifications' && actionRequise !== 'relier' && !verifierIdentifiantPad(req.body.id)) return res.status(404).send('contenu_inexistant')
 			// ACTION : CRÉER
 			if (actionRequise === 'creer') {
 				const identifiant = req.body.identifiant
@@ -108,7 +112,7 @@ export default function enregistrerRoutesLadigitale ({
 					donneesPad = donneesPad ? { ...donneesPad } : {}
 				} else if (padExiste === 0) return res.status(404).send('contenu_inexistant')
 				if (!donneesPad || Object.keys(donneesPad).length === 0) return res.status(500).send('erreur')
-				const autorisation = await verifierAutorisationApi(donneesPad, req.body.identifiant, req.body.motdepasse)
+				const autorisation = await verifierAutorisationApi(donneesPad, req.body.identifiant, req.body.motdepasse, req.body.jeton, req.body.id)
 				if (!autorisation) return res.status(403).send('non_autorise')
 				await db.HSET('pads:' + pad, 'titre', titre)
 				return res.status(200).send('contenu_modifie')
@@ -182,6 +186,8 @@ export default function enregistrerRoutesLadigitale ({
 						.exec()
 				} else {
 					await db.HSET('pads:' + pad, 'digidrive', 1)
+					const jeton = await creerJetonDigidrive(identifiantFinal, pad)
+					return res.status(200).json({ titre: donneesPad.titre, identifiant: identifiantFinal, jeton: jeton })
 				}
 				return res.status(200).json({ titre: donneesPad.titre, identifiant: identifiantFinal })
 			}
@@ -201,7 +207,7 @@ export default function enregistrerRoutesLadigitale ({
 					donneesPad = donneesPad ? { ...donneesPad } : {}
 				} else if (padExiste === 0) return res.status(404).send('contenu_inexistant')
 				if (!donneesPad.hasOwnProperty('identifiant')) return res.status(500).send('erreur')
-				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse)
+				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse, req.body.jeton, req.body.id)
 				if (!autorisation) return res.status(403).send('non_autorise')
 				let compteUtilisateur = false
 				if (!donneesPad.hasOwnProperty('motdepasse') && autorisation) {
@@ -257,6 +263,10 @@ export default function enregistrerRoutesLadigitale ({
 				// Copie des fichiers
 				await copierFichiersPad(padSource, padId, donneesPad.acces)
 				await realignerACLFichiers(padId, donneesPad.acces)
+				if (compteUtilisateur) {
+					const jeton = await creerJetonDigidrive(identifiant, padId)
+					return res.status(200).send(padId + '/' + token + '/' + jeton)
+				}
 				return res.status(200).send(padId + '/' + token)
 			}
 			// ACTION : EXPORTER
@@ -274,7 +284,7 @@ export default function enregistrerRoutesLadigitale ({
 					donneesPad = donneesPad ? { ...donneesPad } : {}
 				} else if (padExiste === 0) return res.status(404).send('contenu_inexistant')
 				if (Object.keys(donneesPad).length === 0) return res.status(500).send('erreur')
-				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse)
+				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse, req.body.jeton, req.body.id)
 				if (!autorisation) return res.status(403).send('non_autorise')
 				const format = req.body.format === 'web' ? 'web' : 'archive'
 				const padExporte = await exporterPad(pad, 'erreur_export', langue, format)
@@ -294,11 +304,53 @@ export default function enregistrerRoutesLadigitale ({
 					donneesPad = donneesPad ? { ...donneesPad } : {}
 				} else if (padExiste === 0) return res.status(404).send('contenu_inexistant')
 				if (Object.keys(donneesPad).length === 0) return res.status(500).send('erreur')
-				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse)
+				const autorisation = await verifierAutorisationApi(donneesPad, identifiant, motdepasse, req.body.jeton, req.body.id)
 				if (!autorisation) return res.status(403).send('non_autorise')
 				const resultat = await supprimerPad(pad, identifiant, true)
 				if (!resultat) return res.status(500).send('erreur')
 				return res.status(200).send('contenu_supprime')
+			}
+			// ACTION : RELIER
+			else if (actionRequise === 'relier') {
+				const identifiant = req.body.identifiant
+				const motdepasse = req.body.motdepasse
+				if (!verifierIdentifiantUtilisateurExistant(identifiant) || typeof motdepasse !== 'string' || motdepasse.trim() === '' || !Array.isArray(req.body.ids)) return res.status(400).send('erreur')
+				let donneesUtilisateur = await db.HGETALL('utilisateurs:' + identifiant)
+				donneesUtilisateur = donneesUtilisateur ? { ...donneesUtilisateur } : {}
+				if (!donneesUtilisateur.motdepasse || donneesUtilisateur.motdepasse.trim() === '' || !await bcrypt.compare(motdepasse.trim(), donneesUtilisateur.motdepasse)) return res.status(403).send('non_autorise')
+				await nettoyerJetonsDigidrive(identifiant)
+				const ids = [...new Set(req.body.ids.filter((id) => verifierIdentifiantPad(id)).map((id) => String(id)))].slice(0, 1000)
+				const jetons = {}
+				for (const pad of ids) {
+					let [proprietaire, motdepassePad] = await db.HMGET('pads:' + pad, ['identifiant', 'motdepasse'])
+					if (!proprietaire && await fs.pathExists(path.join(__dirname, '..', '/static/pads/' + pad + '.json'))) {
+						const donneesArchive = await fs.readJson(path.join(__dirname, '..', '/static/pads/' + pad + '.json')).catch(() => null)
+						proprietaire = donneesArchive?.pad?.identifiant
+						motdepassePad = donneesArchive?.pad?.motdepasse
+					}
+					if (proprietaire !== identifiant || (motdepassePad && motdepassePad.trim() !== '')) continue
+					jetons[pad] = await creerJetonDigidrive(identifiant, pad)
+				}
+				return res.status(200).json(jetons)
+			}
+			// ACTION : RÉCUPÉRER NOTIFICATIONS
+			else if (actionRequise === 'recuperer-notifications') {
+				if (!Array.isArray(req.body.contenus)) return res.status(400).send('erreur')
+				const contenus = req.body.contenus.filter((contenu) => contenu && verifierIdentifiantPad(contenu.id) && verifierIdentifiantUtilisateurExistant(contenu.identifiant)).slice(0, 1000)
+				if (contenus.length === 0) return res.status(200).json([])
+				const pipelineNotifications = db.multi()
+				contenus.forEach((contenu) => {
+					pipelineNotifications.HMGET('pads:' + contenu.id, ['identifiant', 'admins', 'notification'])
+				})
+				const resultats = await pipelineNotifications.exec()
+				const notifications = contenus.filter((contenu, index) => {
+					const champs = resultats[index] || []
+					if (!champs[0]) return false
+					const administrateurs = definirAdministrateursPad({ identifiant: champs[0], admins: champs[1] })
+					const notification = analyserJSON(champs[2], [])
+					return administrateurs.includes(contenu.identifiant) && Array.isArray(notification) && notification.includes(contenu.identifiant)
+				}).map((contenu) => String(contenu.id))
+				return res.status(200).json([...new Set(notifications)])
 			}
 			// Action non reconnue
 			return res.status(500).send('erreur')

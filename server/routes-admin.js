@@ -483,6 +483,7 @@ export default function enregistrerRoutesAdmin ({
 				.UNLINK('pads-utilisateurs:' + identifiant)
 				.UNLINK('utilisateurs:' + identifiant)
 				.UNLINK('noms:' + identifiant)
+				.UNLINK('jetons-digidrive:' + identifiant)
 			if (email !== '') {
 				pipelineFinal.UNLINK('emails:' + email)
 			}

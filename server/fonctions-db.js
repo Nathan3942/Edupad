@@ -6,7 +6,7 @@ import v from 'voca'
 import bcrypt from 'bcrypt'
 import archiver from 'archiver'
 import checkDiskSpace from 'check-disk-space'
-import { randomBytes } from 'crypto'
+import { randomBytes, createHash } from 'crypto'
 import { pipeline } from 'stream/promises'
 import { CopyObjectCommand, PutObjectCommand, PutObjectAclCommand, ListObjectsV2Command, GetObjectCommand, HeadObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
@@ -1118,14 +1118,16 @@ export default function creerFonctions ({
 		}
 	}
 
-	async function verifierAutorisationApi (donneesPad, identifiant, motdepasse) {
-		if (!donneesPad || !motdepasse) return false
+	async function verifierAutorisationApi (donneesPad, identifiant, motdepasse, jeton, contenu) {
+		if (!donneesPad || (!motdepasse && !jeton)) return false
 		if (donneesPad.hasOwnProperty('motdepasse') && donneesPad.motdepasse.trim() !== '') {
-			if (donneesPad.identifiant === identifiant) {
+			if (donneesPad.identifiant === identifiant && motdepasse) {
 				return await bcrypt.compare(motdepasse.trim(), donneesPad.motdepasse)
 			}
 			return false
 		} else if (donneesPad.identifiant === identifiant) {
+			if (jeton && await verifierJetonDigidrive(identifiant, contenu, jeton)) return true
+			if (!motdepasse) return false
 			const utilisateurExiste = await db.EXISTS('utilisateurs:' + identifiant)
 			if (utilisateurExiste === 1) {
 				let donneesUtilisateur = await db.HGETALL('utilisateurs:' + identifiant)
@@ -1136,6 +1138,39 @@ export default function creerFonctions ({
 			}
 		}
 		return false
+	}
+
+	function definirEmpreinteDigidrive (valeur) {
+		return createHash('sha256').update(String(valeur)).digest('hex')
+	}
+
+	async function creerJetonDigidrive (identifiant, contenu) {
+		const hashMotDePasse = await db.HGET('utilisateurs:' + identifiant, 'motdepasse')
+		if (!hashMotDePasse) return ''
+		const jeton = randomBytes(32).toString('hex')
+		await db.HSET('jetons-digidrive:' + identifiant, definirEmpreinteDigidrive(jeton), JSON.stringify({ contenu: String(contenu), empreinte: definirEmpreinteDigidrive(hashMotDePasse) }))
+		return jeton
+	}
+
+	async function verifierJetonDigidrive (identifiant, contenu, jeton) {
+		if (typeof identifiant !== 'string' || typeof jeton !== 'string' || !/^[0-9a-f]{64}$/.test(jeton)) return false
+		const [liaison, hashMotDePasse] = await Promise.all([
+			db.HGET('jetons-digidrive:' + identifiant, definirEmpreinteDigidrive(jeton)),
+			db.HGET('utilisateurs:' + identifiant, 'motdepasse')
+		])
+		const donnees = analyserJSON(liaison, null)
+		if (!donnees || !hashMotDePasse) return false
+		return donnees.contenu === String(contenu) && donnees.empreinte === definirEmpreinteDigidrive(hashMotDePasse)
+	}
+
+	async function nettoyerJetonsDigidrive (identifiant) {
+		const [liaisons, hashMotDePasse] = await Promise.all([
+			db.HGETALL('jetons-digidrive:' + identifiant),
+			db.HGET('utilisateurs:' + identifiant, 'motdepasse')
+		])
+		const empreinte = hashMotDePasse ? definirEmpreinteDigidrive(hashMotDePasse) : ''
+		const perimes = Object.entries(liaisons ? { ...liaisons } : {}).filter(([, liaison]) => analyserJSON(liaison, {})?.empreinte !== empreinte).map(([cle]) => cle)
+		if (perimes.length > 0) await db.HDEL('jetons-digidrive:' + identifiant, perimes)
 	}
 
 	// Point d'entrée unique pour tous les e-mails transactionnels : valide l'adresse avant l'envoi SMTP
@@ -1940,6 +1975,8 @@ export default function creerFonctions ({
 		definirAdministrateursPad,
 		verifierAdminUtilisateur,
 		verifierAutorisationApi,
+		creerJetonDigidrive,
+		nettoyerJetonsDigidrive,
 		envoyerEmail,
 		definirVignettePersonnalisee,
 		obtenirUrlSigneeS3,

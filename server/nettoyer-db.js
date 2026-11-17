@@ -119,6 +119,7 @@ async function supprimerCompte (identifiant, email) {
 		.UNLINK('pads-utilisateurs:' + identifiant)
 		.UNLINK('utilisateurs:' + identifiant)
 		.UNLINK('noms:' + identifiant)
+		.UNLINK('jetons-digidrive:' + identifiant)
 		.exec()
 	if (email !== '') {
 		await db.UNLINK('emails:' + email)

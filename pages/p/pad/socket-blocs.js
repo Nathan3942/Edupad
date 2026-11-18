@@ -1,5 +1,9 @@
 export default {
 	ecouterSocketBlocs () {
+		this.$socket.on('limitecapsules', (limite) => {
+			this.chargement = false
+			this.message = this.$t('limiteCapsules', { limite: limite })
+		})
 		this.$socket.on('ajouterbloc', (donnees) => {
 			this.action = 'ajouter'
 			this.utilisateur = donnees.identifiant

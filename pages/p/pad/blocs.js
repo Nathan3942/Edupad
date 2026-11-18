@@ -75,6 +75,10 @@ export default {
 		this.elementPrecedent = this.definirBoutonMenuCapsule(bloc)
 	},
 	ouvrirModaleBloc (mode, item, colonne) {
+		if (mode === 'creation' && this.limiteBlocsAtteinte) {
+			this.message = this.$t('limiteCapsules', { limite: this.limiteBlocs })
+			return
+		}
 		this.mode = mode
 		this.lienFichierVisionneuse = ''
 		if (mode === 'creation') {
@@ -254,6 +258,10 @@ export default {
 		const bouton = this.definirBoutonMenuCapsule(bloc)
 		this.elementPrecedent = null
 		this.menuCapsule = null
+		if (this.limiteBlocsAtteinte) {
+			this.message = this.$t('limiteCapsules', { limite: this.limiteBlocs })
+			return
+		}
 		this.chargement = true
 		this.$nextTick(() => {
 			bouton.focus({ preventScroll: true })

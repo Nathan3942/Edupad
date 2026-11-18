@@ -15,6 +15,8 @@ export default function initialiserSocket ({
 	dureeTransfertPropriete,
 	salonMaintenance,
 	trustProxy,
+	limiteColonnesParPad,
+	limiteBlocsParPad,
 	fonctions
 }) {
 	const enregistrerConnexion = creerGestionnairesConnexion({
@@ -30,6 +32,7 @@ export default function initialiserSocket ({
 		io,
 		db,
 		dureeSession,
+		limiteBlocsParPad,
 		fonctions
 	})
 	const enregistrerCommentaires = creerGestionnairesCommentaires({
@@ -42,6 +45,8 @@ export default function initialiserSocket ({
 		io,
 		db,
 		dureeSession,
+		limiteColonnesParPad,
+		limiteBlocsParPad,
 		fonctions
 	})
 	const enregistrerPad = creerGestionnairesPad({

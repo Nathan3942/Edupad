@@ -25,6 +25,7 @@ export default function creerGestionnairesBlocs ({
 	io,
 	db,
 	dureeSession,
+	limiteBlocsParPad,
 	fonctions
 }) {
 	const {
@@ -73,6 +74,7 @@ export default function creerGestionnairesBlocs ({
 				if (colonne === null) return socket.emit('erreur')
 				const blocExiste = await db.EXISTS('pad-' + pad + ':' + bloc)
 				if (blocExiste === 1) return socket.emit('erreur')
+				if (await db.ZCARD('blocs:' + pad) >= limiteBlocsParPad) return socket.emit('limitecapsules', limiteBlocsParPad)
 				const blocId = parseInt(donneesPad.bloc, 10) + 1
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
@@ -252,6 +254,7 @@ export default function creerGestionnairesBlocs ({
 				if (!admin) return socket.emit('nonautorise')
 				const blocExiste = await db.EXISTS('pad-' + pad + ':' + bloc)
 				if (blocExiste === 1) return socket.emit('erreur')
+				if (await db.ZCARD('blocs:' + pad) >= limiteBlocsParPad) return socket.emit('limitecapsules', limiteBlocsParPad)
 				if (!await verifierEspaceDisque()) return socket.emit('espacedisque')
 				const blocId = parseInt(donneesPad.bloc, 10) + 1
 				const date = dayjs().format()
@@ -319,6 +322,7 @@ export default function creerGestionnairesBlocs ({
 				if (String(padOrigine) !== String(pad) && !await verifierAccesLecturePad(padOrigine, req.session)) return socket.emit('nonautorise')
 				colonne = validerIndexColonne(colonne, analyserJSON(donneesPad.colonnes, []).length)
 				if (colonne === null) return socket.emit('erreur')
+				if (await db.ZCARD('blocs:' + pad) >= limiteBlocsParPad) return socket.emit('limitecapsules', limiteBlocsParPad)
 				const blocId = parseInt(donneesPad.bloc, 10) + 1
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1

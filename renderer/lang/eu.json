@@ -328,6 +328,8 @@
 	"colonneVidee": "Zutabea hustu da.",
 	"verrouColonnes": "Administratzaile-blokeo bat aktibo dago zutabeen ekintzetan. Saiatu berriz une batzuk barru.",
 	"erreurTitreColonneExistant": "Badago izenburu hori duen zutabe bat. Aukeratu beste bat.",
+	"limiteColonnes": "Pad honek ezin ditu {limite} zutabe baino gehiago izan.",
+	"limiteCapsules": "Pad honek ezin ditu {limite} kapsula baino gehiago izan.",
 	"confirmationViderPad": "Ziur zaude pad honen eduki guztia hustu nahi duzula?",
 	"erreurVidagePad": "Errorea pad-aren edukia ezabatzean.",
 	"padVide": "Pad-a hustu da.",

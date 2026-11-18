@@ -8,6 +8,10 @@ export default {
 			this.chargement = false
 			this.message = this.$t('erreurTitreColonneExistant')
 		})
+		this.$socket.on('limitecolonnes', (limite) => {
+			this.chargement = false
+			this.message = this.$t('limiteColonnes', { limite: limite })
+		})
 		this.$socket.on('ajoutercolonne', (donnees) => {
 			this.menuColonne = null
 			this.colonnes.splice(donnees.indexColonne, 0, [])

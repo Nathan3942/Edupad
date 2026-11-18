@@ -44,6 +44,10 @@ export default {
 		}
 	},
 	ouvrirModaleColonne (type, index) {
+		if (type === 'creation' && this.limiteColonnesAtteinte) {
+			this.message = this.$t('limiteColonnes', { limite: this.limiteColonnes })
+			return
+		}
 		if (type === 'edition') {
 			this.colonne = index
 			this.titreModaleColonne = this.$t('modifierColonne')
@@ -64,6 +68,14 @@ export default {
 	ajouterColonne (indexColonne) {
 		let titre
 		if ((this.modale === 'colonne' && this.titreColonne.trim() === '') || (this.modale === '' && this.menuColonne === null)) {
+			return
+		}
+		if (this.limiteColonnesAtteinte) {
+			this.menuColonne = null
+			if (this.modale === 'colonne') {
+				this.fermerModaleColonne()
+			}
+			this.message = this.$t('limiteColonnes', { limite: this.limiteColonnes })
 			return
 		}
 		if (this.menuColonne !== null) {
@@ -96,6 +108,10 @@ export default {
 		const bouton = (menu ? (menu.querySelector('.bouton-menu') || document.body) : document.body)
 		this.elementPrecedent = null
 		this.menuColonne = null
+		if (this.limiteColonnesAtteinte) {
+			this.message = this.$t('limiteColonnes', { limite: this.limiteColonnes })
+			return
+		}
 		this.chargement = true
 		this.$nextTick(() => {
 			bouton.focus()

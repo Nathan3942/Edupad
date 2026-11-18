@@ -328,6 +328,8 @@
 	"colonneVidee": "Column emptied.",
 	"verrouColonnes": "An admin lock is currently active on column actions. Please try again in a few moments.",
 	"erreurTitreColonneExistant": "A column already has this title. Please choose another one.",
+	"limiteColonnes": "This pad cannot contain more than {limite} columns.",
+	"limiteCapsules": "This pad cannot contain more than {limite} capsules.",
 	"confirmationViderPad": "Do you really want to empty this pad of all its content?",
 	"erreurVidagePad": "Error while emptying the pad's content.",
 	"padVide": "Pad emptied.",

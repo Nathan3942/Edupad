@@ -328,6 +328,8 @@
 	"colonneVidee": "Colonne vidée.",
 	"verrouColonnes": "Un verrou admin est actif sur les actions des colonnes. Veuillez essayer à nouveau dans quelques instants.",
 	"erreurTitreColonneExistant": "Une colonne porte déjà ce titre. Veuillez en choisir un autre.",
+	"limiteColonnes": "Ce pad ne peut pas contenir plus de {limite} colonnes.",
+	"limiteCapsules": "Ce pad ne peut pas contenir plus de {limite} capsules.",
 	"confirmationViderPad": "Souhaitez-vous vraiment vider ce pad de tout son contenu&nbsp;?",
 	"erreurVidagePad": "Erreur lors de la suppression du contenu du pad.",
 	"padVide": "Pad vidé.",

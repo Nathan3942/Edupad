@@ -26,6 +26,8 @@ export default function creerGestionnairesColonnes ({
 	io,
 	db,
 	dureeSession,
+	limiteColonnesParPad,
+	limiteBlocsParPad,
 	fonctions
 }) {
 	const {
@@ -66,6 +68,7 @@ export default function creerGestionnairesColonnes ({
 				if (!admin) return socket.emit('nonautorise')
 				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
+				if (colonnes.length >= limiteColonnesParPad) return socket.emit('limitecolonnes', limiteColonnesParPad)
 				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				if (!Number.isInteger(indexColonne) || indexColonne < 0 || indexColonne > colonnes.length) return socket.emit('erreur')
 				if (!verifierTitreColonne(titre)) return socket.emit('erreur')
@@ -126,6 +129,7 @@ export default function creerGestionnairesColonnes ({
 				if (!await verifierEspaceDisque()) return socket.emit('espacedisque')
 				const colonnes = analyserJSON(donneesPad.colonnes, null)
 				if (!Array.isArray(colonnes)) return socket.emit('erreur')
+				if (colonnes.length >= limiteColonnesParPad) return socket.emit('limitecolonnes', limiteColonnesParPad)
 				const affichageColonnes = normaliserAffichageColonnes(colonnes, analyserJSON(donneesPad.affichageColonnes, null))
 				const indexSource = parseInt(colonne, 10)
 				if (!Number.isInteger(indexSource) || indexSource < 0 || indexSource >= colonnes.length) return socket.emit('erreur')
@@ -146,6 +150,7 @@ export default function creerGestionnairesColonnes ({
 						blocsADecaler.push(item)
 					}
 				})
+				if (blocs.length + blocsADupliquer.length > limiteBlocsParPad) return socket.emit('limitecapsules', limiteBlocsParPad)
 				const date = dayjs().format()
 				const activiteId = parseInt(donneesPad.activite, 10) + 1
 				const blocCourant = parseInt(donneesPad.bloc, 10)

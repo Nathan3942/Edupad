@@ -236,6 +236,8 @@ async function demarrerServeur () {
 	const extensionsAutorisees = definirExtensionsAutorisees(process.env.VITE_UPLOAD_FILE_TYPES)
 
 	const limitePadsParCompte = parseInt(process.env.VITE_PAD_LIMIT, 10) || 100
+	const limiteColonnesParPad = parseInt(process.env.VITE_COLUMN_LIMIT, 10) || 50
+	const limiteBlocsParPad = parseInt(process.env.VITE_CAPSULE_LIMIT, 10) || 500
 
 	const cheminLienFichier = '/generer-lien-fichier'
 
@@ -604,6 +606,8 @@ async function demarrerServeur () {
 		dureeTransfertPropriete,
 		salonMaintenance,
 		trustProxy,
+		limiteColonnesParPad,
+		limiteBlocsParPad,
 		fonctions
 	})
 

@@ -173,6 +173,8 @@ export default {
 			etherpad: import.meta.env.VITE_ETHERPAD,
 			pixabayApi: import.meta.env.VITE_PIXABAY_API_KEY,
 			limite: import.meta.env.VITE_UPLOAD_LIMIT ? parseFloat(import.meta.env.VITE_UPLOAD_LIMIT) : 20,
+			limiteColonnes: parseInt(import.meta.env.VITE_COLUMN_LIMIT, 10) || 50,
+			limiteBlocs: parseInt(import.meta.env.VITE_CAPSULE_LIMIT, 10) || 500,
 			fichiersAutorises: import.meta.env.VITE_UPLOAD_FILE_TYPES,
 			stockage: import.meta.env.VITE_STORAGE,
 			lienPublicS3: import.meta.env.VITE_S3_PUBLIC_LINK,
@@ -193,6 +195,12 @@ export default {
 		},
 		viaDigidrive () {
 			return this.statut === 'auteur' && parseInt(this.pad.digidrive, 10) === 1
+		},
+		limiteColonnesAtteinte () {
+			return Array.isArray(this.pad.colonnes) && this.pad.colonnes.length >= this.limiteColonnes
+		},
+		limiteBlocsAtteinte () {
+			return Array.isArray(this.blocs) && this.blocs.length >= this.limiteBlocs
 		},
 		tabIndex () {
 			return this.modale === '' && this.message === '' && !this.modaleConfirmation && !this.modaleDiaporama && !this.transcodage && !this.progressionEnregistrement && this.panneaux.length === 0 ? 0 : -1

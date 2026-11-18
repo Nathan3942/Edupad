@@ -601,12 +601,12 @@
 						<div class="menu-deroulant menu-deroulant-colonne" v-if="admin">
 							<button type="button" class="bouton-menu" :id="'bouton-menu-colonne-' + indexCol" :disabled="disabled" :aria-label="$t('libelleCible', { action: $t('parametresColonne'), cible: col })" aria-haspopup="true" :aria-expanded="menuColonne === indexCol" @click="gererMenuColonne(indexCol)"><i class="material-icons" aria-hidden="true">more_vert</i></button>
 							<div :id="'menu-colonne-' + indexCol" class="contenu-menu-deroulant" role="menu" :aria-labelledby="'bouton-menu-colonne-' + indexCol" @keydown="gererClavierMenu($event, 'menu-colonne-' + indexCol)" v-show="menuColonne === indexCol">
-								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="ajouterColonne(indexCol)"><svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 -960 960 960" fill="#001d1d" aria-hidden="true"><path d="M800-200v-560H560v560h240Zm-640 80v-160h80v80h240v-560H240v80h-80v-160h720v720H160Zm320-360Zm80 0h-80 80Zm0 0ZM160-360v-80H80v-80h80v-80h80v80h80v80h-80v80h-80Z"/></svg>{{ $t('ajouterColonneGauche') }}</button>
-								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="ajouterColonne(indexCol + 1)"><svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 -960 960 960" fill="#001d1d" aria-hidden="true"><path d="M160-760v560h240v-560H160ZM80-120v-720h720v160h-80v-80H480v560h240v-80h80v160H80Zm400-360Zm-80 0h80-80Zm0 0Zm320 120v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Z"/></svg>{{ $t('ajouterColonneDroite') }}</button>
+								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" :class="{'desactive': limiteColonnesAtteinte}" :aria-disabled="limiteColonnesAtteinte ? 'true' : 'false'" @click="ajouterColonne(indexCol)"><svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 -960 960 960" fill="#001d1d" aria-hidden="true"><path d="M800-200v-560H560v560h240Zm-640 80v-160h80v80h240v-560H240v80h-80v-160h720v720H160Zm320-360Zm80 0h-80 80Zm0 0ZM160-360v-80H80v-80h80v-80h80v80h80v80h-80v80h-80Z"/></svg>{{ $t('ajouterColonneGauche') }}</button>
+								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" :class="{'desactive': limiteColonnesAtteinte}" :aria-disabled="limiteColonnesAtteinte ? 'true' : 'false'" @click="ajouterColonne(indexCol + 1)"><svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 -960 960 960" fill="#001d1d" aria-hidden="true"><path d="M160-760v560h240v-560H160ZM80-120v-720h720v160h-80v-80H480v560h240v-80h80v160H80Zm400-360Zm-80 0h80-80Zm0 0Zm320 120v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Z"/></svg>{{ $t('ajouterColonneDroite') }}</button>
 								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="masquerColonne(indexCol)" v-if="!pad.hasOwnProperty('affichageColonnes') || pad.affichageColonnes[indexCol]"><i class="material-icons" aria-hidden="true">visibility_off</i>{{ $t('masquerColonne') }}</button>
 								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="afficherColonne(indexCol)" v-else><i class="material-icons" aria-hidden="true">visibility</i>{{ $t('afficherColonne') }}</button>
 								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="ouvrirModaleColonne('edition', indexCol)"><i class="material-icons" aria-hidden="true">edit</i>{{ $t('modifierColonne') }}</button>
-								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="dupliquerColonne(indexCol)"><i class="material-icons" aria-hidden="true">content_copy</i>{{ $t('dupliquerColonne') }}</button>
+								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" :class="{'desactive': limiteColonnesAtteinte}" :aria-disabled="limiteColonnesAtteinte ? 'true' : 'false'" @click="dupliquerColonne(indexCol)"><i class="material-icons" aria-hidden="true">content_copy</i>{{ $t('dupliquerColonne') }}</button>
 								<button type="button" role="menuitem" tabindex="-1" :disabled="disabled" @click="afficherViderColonne(indexCol)"><i class="material-icons" aria-hidden="true">radio_button_unchecked</i>{{ $t('viderColonne') }}</button>
 								<button type="button" class="supprimer" role="menuitem" tabindex="-1" :disabled="disabled" @click="afficherSupprimerColonne(indexCol)" v-if="pad.colonnes.length > 1"><i class="material-icons" aria-hidden="true">delete</i>{{ $t('supprimerColonne') }}</button>
 							</div>
@@ -618,14 +618,14 @@
 						</div>
 					</div>
 					<div class="ajouter" v-if="accesAutorise && (admin || pad.contributions !== 'fermees')">
-						<button type="button" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterCapsule'), cible: col })" :aria-label="$t('libelleCible', { action: $t('ajouterCapsule'), cible: col })" @click="ouvrirModaleBloc('creation', '', indexCol)">
+						<button type="button" :disabled="disabled" :title="$t('libelleCible', { action: $t('ajouterCapsule'), cible: col })" :aria-label="$t('libelleCible', { action: $t('ajouterCapsule'), cible: col })" :class="{'desactive': limiteBlocsAtteinte}" :aria-disabled="limiteBlocsAtteinte ? 'true' : 'false'" @click="ouvrirModaleBloc('creation', '', indexCol)">
 							<i class="material-icons" aria-hidden="true">add</i>
 						</button>
 					</div>
 				</section>
 			</template>
 			<section class="colonne" v-if="admin">
-				<button type="button" class="bloc haut ajouter-colonne" :disabled="disabled" @click="ouvrirModaleColonne('creation', '')">
+				<button type="button" class="bloc haut ajouter-colonne" :disabled="disabled" :class="{'desactive': limiteColonnesAtteinte}" :aria-disabled="limiteColonnesAtteinte ? 'true' : 'false'" @click="ouvrirModaleColonne('creation', '')">
 					<div class="titre-colonne">
 						<span>{{ $t('ajouterColonne') }}</span>
 					</div>
@@ -679,7 +679,7 @@
 	<div id="pad" :style="{'background': '#00ced1'}" v-else />
 
 	<Transition name="fondu">
-		<button type="button" id="ajouter" :disabled="disabled" :title="$t('ajouterCapsule')" :aria-label="$t('ajouterCapsule')" @click="ouvrirModaleBloc('creation', '', 0)" v-if="accesAutorise && !recherche && ((pad.affichage === 'mur' || pad.affichage === 'flux-vertical') && ((admin && action !== 'organiser') || (!admin && pad.contributions !== 'fermees')))">
+		<button type="button" id="ajouter" :disabled="disabled" :title="$t('ajouterCapsule')" :aria-label="$t('ajouterCapsule')" :class="{'desactive': limiteBlocsAtteinte}" :aria-disabled="limiteBlocsAtteinte ? 'true' : 'false'" @click="ouvrirModaleBloc('creation', '', 0)" v-if="accesAutorise && !recherche && ((pad.affichage === 'mur' || pad.affichage === 'flux-vertical') && ((admin && action !== 'organiser') || (!admin && pad.contributions !== 'fermees')))">
 			<i class="material-icons" aria-hidden="true">add</i>
 		</button>
 	</Transition>

@@ -328,6 +328,8 @@
 	"colonneVidee": "Spalte geleert.",
 	"verrouColonnes": "Eine Administratorsperre ist für Spaltenaktionen aktiv. Bitte versuchen Sie es in Kürze erneut.",
 	"erreurTitreColonneExistant": "Eine Spalte trägt diesen Titel bereits. Bitte wählen Sie einen anderen.",
+	"limiteColonnes": "Dieses Pad kann nicht mehr als {limite} Spalten enthalten.",
+	"limiteCapsules": "Dieses Pad kann nicht mehr als {limite} Beiträge enthalten.",
 	"confirmationViderPad": "Möchten Sie den gesamten Inhalt dieses Pads wirklich leeren?",
 	"erreurVidagePad": "Fehler beim Leeren des Pad-Inhalts.",
 	"padVide": "Pad geleert.",

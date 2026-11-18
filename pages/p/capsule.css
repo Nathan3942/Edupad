@@ -199,6 +199,14 @@
     color: #d1245e;
 }
 
+#blocs.colonnes .bloc.haut.ajouter-colonne.desactive {
+	cursor: default;
+}
+
+#blocs.colonnes .bloc.haut.ajouter-colonne.desactive .titre-colonne span {
+	color: #999;
+}
+
 #blocs.colonnes .ajouter {
 	display: flex;
     justify-content: center;
@@ -215,6 +223,11 @@
 	text-align: center;
 	cursor: pointer;
 	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+#blocs.colonnes .ajouter button.desactive {
+	background: #999;
+	cursor: default;
 }
 
 #blocs.colonnes .menu-deroulant-colonne {
@@ -263,6 +276,11 @@
 	background-color: #ddd;
 }
 
+#blocs.colonnes .menu-deroulant-colonne .contenu-menu-deroulant button.desactive {
+	opacity: 0.4;
+	cursor: default;
+}
+
 #blocs .bloc .action .menu-deroulant-capsule {
 	display: flex;
 	align-items: center;
@@ -308,6 +326,11 @@
 
 #blocs .bloc .action .menu-deroulant-capsule .contenu-menu-deroulant button:hover {
 	background-color: #ddd;
+}
+
+#blocs .bloc .action .menu-deroulant-capsule .contenu-menu-deroulant button.desactive {
+	opacity: 0.4;
+	cursor: default;
 }
 
 #blocs .bloc.sortable-drag {

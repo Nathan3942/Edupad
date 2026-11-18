@@ -328,6 +328,8 @@
 	"colonneVidee": "Columna vaciada.",
 	"verrouColonnes": "Hay un bloqueo de administrador activo sobre las acciones de columna. Por favor, inténtalo de nuevo dentro de unos instantes.",
 	"erreurTitreColonneExistant": "Ya hay una columna con este título. Elige otro.",
+	"limiteColonnes": "Este pad no puede contener más de {limite} columnas.",
+	"limiteCapsules": "Este pad no puede contener más de {limite} cápsulas.",
 	"confirmationViderPad": "¿De verdad quieres borrar todo el contenido de este pad?",
 	"erreurVidagePad": "Se ha producido un error al borrar el contenido del pad.",
 	"padVide": "Pad vaciado.",

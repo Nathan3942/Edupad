@@ -328,6 +328,8 @@
 	"colonneVidee": "Colonna svuotata.",
 	"verrouColonnes": "È attivo un blocco amministratore sulle azioni delle colonne. Riprova tra qualche istante.",
 	"erreurTitreColonneExistant": "Una colonna ha già questo titolo. Scegline un altro.",
+	"limiteColonnes": "Questo pad non può contenere più di {limite} colonne.",
+	"limiteCapsules": "Questo pad non può contenere più di {limite} capsule.",
 	"confirmationViderPad": "Vuoi davvero svuotare tutto il contenuto di questo pad?",
 	"erreurVidagePad": "Errore durante lo svuotamento del contenuto del pad.",
 	"padVide": "Pad svuotato.",

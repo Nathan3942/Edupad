@@ -328,6 +328,8 @@
 	"colonneVidee": "Stupac je ispražnjen.",
 	"verrouColonnes": "Administratorska brava aktivna je za radnje sa stupcima. Molimo pokušajte ponovno za nekoliko trenutaka.",
 	"erreurTitreColonneExistant": "Stupac s ovim naslovom već postoji. Odaberite drugi.",
+	"limiteColonnes": "Ova podloga ne može sadržavati više od {limite} stupaca.",
+	"limiteCapsules": "Ova podloga ne može sadržavati više od {limite} objava.",
 	"confirmationViderPad": "Želite li stvarno isprazniti sav sadržaj ove podloge?",
 	"erreurVidagePad": "Pogreška prilikom pražnjenja sadržaja podloge.",
 	"padVide": "Podloga je ispražnjena.",

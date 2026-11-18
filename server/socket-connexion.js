@@ -113,6 +113,7 @@ export default function creerGestionnairesConnexion ({
 		})
 
 		socket.on('deconnexion', async (identifiant) => {
+			const identifiantSession = req.session.identifiant
 			if (req.session.hasOwnProperty('identifiant')) {
 				req.session.identifiant = ''
 				req.session.motdepasse = ''
@@ -124,7 +125,7 @@ export default function creerGestionnairesConnexion ({
 			}
 			if (identifiant !== '') {
 				socket.rooms.forEach((salon) => {
-					io.to(salon).emit('deconnexion', req.session.identifiant)
+					io.to(salon).emit('deconnexion', identifiantSession)
 				})
 			}
 			const salonsActuels = [...socket.rooms]

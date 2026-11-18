@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Ezabatu kapsula",
 	"erreurActionServeur": "Zerbitzariak errore bat topatu du eragiketa hau egitean.",
 	"confirmationSeDeconnecterPad": "Ziur zaude pad-etik deskonektatu nahi duzula&nbsp;?",
+	"confirmationSeDeconnecterPadAnonyme": "Ziur zaude pad honetatik saioa itxi nahi duzula? Zure identitate anonimoa eta gailu honetan desblokeatutako sarbideak ahaztu egingo dira.",
 	"dupliquerPad": "Bikoiztu pad-a",
 	"exporterPad": "Esportatu pad-a",
 	"exporterPadArchive": "Esportatu pad-a (artxiboa)",

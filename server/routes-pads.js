@@ -253,9 +253,7 @@ export default function enregistrerRoutesPads ({
 	app.post('/api/deconnecter-pad', (req, res) => {
 		const identifiant = req.body.identifiant
 		if (req.session.identifiant && req.session.identifiant === identifiant) {
-			req.session.identifiant = ''
-			req.session.motdepasse = ''
-			req.session.statut = ''
+			supprimerSession(req)
 			res.status(200).send('deconnecte')
 		} else {
 			res.status(401).send('non_connecte')

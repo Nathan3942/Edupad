@@ -59,8 +59,8 @@
 			<li v-if="statut === 'utilisateur'">
 				<button type="button" id="deconnexion" :disabled="disabled" :title="$t('deconnexion')" :aria-label="$t('deconnexion')" @click="deconnexion"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
 			</li>
-			<li v-else-if="admin">
-				<button type="button" id="deconnexion" :disabled="disabled" :title="$t('seDeconnecterPad')" :aria-label="$t('seDeconnecterPad')" @click="afficherSeDeconnecterPad"><i class="material-icons" aria-hidden="true">power_settings_new</i></button>
+			<li v-else-if="identifiant">
+				<button type="button" id="deconnexion" :disabled="disabled" :title="$t('seDeconnecterPad')" :aria-label="$t('seDeconnecterPad')" @click="afficherSeDeconnecterPad"><i class="material-icons" aria-hidden="true">{{ viaDigidrive ? 'power_settings_new' : 'no_accounts' }}</i></button>
 			</li>
 		</ul>
 	</nav>

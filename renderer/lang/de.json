@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Den Beitrag löschen",
 	"erreurActionServeur": "Der Server hat während dieser Operation einen Fehler festgestellt.",
 	"confirmationSeDeconnecterPad": "Wollen Sie sich wirklich von diesem Pad abmelden?",
+	"confirmationSeDeconnecterPadAnonyme": "Möchten Sie sich wirklich von diesem Pad abmelden? Ihre anonyme Identität und die auf diesem Gerät freigeschalteten Zugänge werden vergessen.",
 	"dupliquerPad": "Das Pad duplizieren",
 	"exporterPad": "Das Pad exportieren",
 	"exporterPadArchive": "Das Pad exportieren (Archiv)",

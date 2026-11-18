@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Elimina la capsula",
 	"erreurActionServeur": "Il server ha riscontrato un errore durante questa operazione.",
 	"confirmationSeDeconnecterPad": "Vuoi veramente disconnetterti da questo pad?",
+	"confirmationSeDeconnecterPadAnonyme": "Vuoi davvero disconnetterti da questo pad? La tua identità anonima e gli accessi sbloccati su questo dispositivo verranno dimenticati.",
 	"dupliquerPad": "Duplica il pad",
 	"exporterPad": "Esporta il pad",
 	"exporterPadArchive": "Esporta il pad (archivio)",

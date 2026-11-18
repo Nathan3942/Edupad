@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Delete the capsule",
 	"erreurActionServeur": "The server encountered an error during this operation.",
 	"confirmationSeDeconnecterPad": "Do you really want to log out of this pad?",
+	"confirmationSeDeconnecterPadAnonyme": "Do you really want to log out of this pad? Your anonymous identity and the access unlocked on this device will be forgotten.",
 	"dupliquerPad": "Duplicate the pad",
 	"exporterPad": "Export the pad",
 	"exporterPadArchive": "Export the pad (archive)",

@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Borrar la cápsula",
 	"erreurActionServeur": "El servidor ha encontrado un problema durante esta operación.",
 	"confirmationSeDeconnecterPad": "¿Desea realmente desconectarse del pad?",
+	"confirmationSeDeconnecterPadAnonyme": "¿De verdad quieres cerrar la sesión de este pad? Se olvidarán tu identidad anónima y los accesos desbloqueados en este dispositivo.",
 	"dupliquerPad": "Duplicado el pad",
 	"exporterPad": "Exportar el pad",
 	"exporterPadArchive": "Exportar el pad (archivo)",

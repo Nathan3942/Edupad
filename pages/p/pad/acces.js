@@ -227,7 +227,7 @@ export default {
 		this.gererFocus()
 	},
 	afficherSeDeconnecterPad () {
-		this.messageConfirmation = this.$t('confirmationSeDeconnecterPad')
+		this.messageConfirmation = this.admin ? this.$t('confirmationSeDeconnecterPad') : this.$t('confirmationSeDeconnecterPadAnonyme')
 		this.typeConfirmation = 'deconnecter-pad'
 		this.elementPrecedent = (document.activeElement || document.body)
 		this.modaleConfirmation = true
@@ -241,7 +241,7 @@ export default {
 		axios.post(this.hote + '/api/deconnecter-pad', {
 			identifiant: this.identifiant
 		}).then(() => {
-			window.location.reload()
+			window.location.replace('/')
 		}).catch((err) => {
 			this.chargement = false
 			this.message = this.definirMessageErreur(err)

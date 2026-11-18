@@ -167,6 +167,7 @@
 	"supprimerCapsule": "Izbrišite objavu",
 	"erreurActionServeur": "Poslužitelj je tijekom ove operacije naišao na pogrešku.",
 	"confirmationSeDeconnecterPad": "Želite li se stvarno odjaviti s ove podloge?",
+	"confirmationSeDeconnecterPadAnonyme": "Želite li se stvarno odjaviti s ove podloge? Vaš anonimni identitet i pristupi otključani na ovom uređaju bit će zaboravljeni.",
 	"dupliquerPad": "Duplicirajte podlogu",
 	"exporterPad": "Izvezite podlogu",
 	"exporterPadArchive": "Izvezite podlogu (arhiva)",

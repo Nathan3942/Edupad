@@ -12,7 +12,8 @@ import {
 	supprimerDoublons,
 	supprimerSession,
 	executerTransactions,
-	comparerHash
+	comparerHash,
+	decrireErreurRequete
 } from './fonctions.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -222,6 +223,7 @@ export default function enregistrerRoutesPages ({
 				req.session.pads = []
 			}
 			if (req.query.dgt && req.query.dgt !== '') {
+				const codeJournal = String(req.params.id).replace(/[^\w-]/g, '').substring(0, 40)
 				try {
 					const base = process.env.DIGIDRIVE_BASE
 					if (!base) throw new Error('DIGIDRIVE_BASE absente')
@@ -233,6 +235,7 @@ export default function enregistrerRoutesPages ({
 					}, { timeout: 5000 })
 					if (data.statut === 'ticket_valide' && data.contenu === pad && data.identifiant) {
 						const { acces, utilisateur } = await verifierAccesTicket(pad, data.identifiant)
+						if (acces !== 'pad_debloque') console.warn('[Digidrive] Ticket valide mais accès refusé au pad ' + codeJournal + ' : ' + acces)
 						if (acces === 'pad_debloque') {
 							req.session.identifiant = utilisateur.id
 							req.session.motdepasse = ''
@@ -244,8 +247,12 @@ export default function enregistrerRoutesPages ({
 							}
 							req.session.cookie.expires = new Date(Date.now() + dureeSession)
 						}
+					} else {
+						console.warn('[Digidrive] Ticket refusé pour l\'accès au pad ' + codeJournal + ' : statut ' + JSON.stringify(data?.statut ?? null) + (data?.contenu && data.contenu !== pad ? ', contenu ' + JSON.stringify(data.contenu) : '') + (data?.statut === 'ticket_valide' && !data.identifiant ? ', identifiant absent' : ''))
 					}
-				} catch {}
+				} catch (err) {
+					console.error('[Digidrive] Échange du ticket impossible pour l\'accès au pad ' + codeJournal + ' : ' + decrireErreurRequete(err))
+				}
 			}
 			const userAgent = req.headers['user-agent']
 			const id = req.params.id

@@ -7,6 +7,7 @@ import { randomBytes } from 'crypto'
 import { URL } from 'url'
 import { fileURLToPath } from 'url'
 import {
+	decrireErreurRequete,
 	genererCodeAcces,
 	tailleLotTransaction,
 	verifierIdentifiantPad,
@@ -358,7 +359,7 @@ export default function enregistrerRoutesLadigitale ({
 			// Action non reconnue
 			return res.status(500).send('erreur')
 		} catch (err) {
-			console.error(err.stack)
+			console.error('[API La Digitale] ' + decrireErreurRequete(err))
 			return res.status(500).send('erreur')
 		}
 	})
@@ -496,7 +497,7 @@ export default function enregistrerRoutesLadigitale ({
 				}
 				res.status(200).send(id + '/' + token)
 			} catch (err) {
-				console.error(err.stack)
+				console.error('[API La Digitale - import] ' + decrireErreurRequete(err))
 				res.status(500).send('erreur')
 			} finally {
 				await supprimerArchives(source, dossierTemporaire)

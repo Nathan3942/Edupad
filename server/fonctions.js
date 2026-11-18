@@ -869,7 +869,34 @@ function formaterDate (donnees, langue) {
 	return dateFormatee
 }
 
+function decrireErreurRequete (err) {
+	if (!err || !err.isAxiosError) return (err && err.stack) || String(err)
+	const methode = (err.config?.method || '').toUpperCase()
+	let url = err.config?.url || ''
+	try {
+		const adresse = new URL(url, err.config?.baseURL)
+		url = adresse.origin + adresse.pathname
+	} catch {
+		url = url.split('?')[0]
+	}
+	if (err.response) {
+		let reponse = err.response.data
+		if (typeof reponse !== 'string') {
+			try {
+				reponse = JSON.stringify(reponse)
+			} catch {
+				reponse = String(reponse)
+			}
+		}
+		reponse = (reponse || '').replace(/\s+/g, ' ').trim().substring(0, 300)
+		return 'HTTP ' + err.response.status + (err.response.statusText ? ' ' + err.response.statusText : '') + ' sur ' + methode + ' ' + url + (reponse !== '' ? ' - réponse : ' + reponse : '')
+	}
+	if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT') return 'délai dépassé' + (err.config?.timeout ? ' (' + err.config.timeout + ' ms)' : '') + ' sur ' + methode + ' ' + url
+	return (err.code ? err.code + ' ' : '') + 'sur ' + methode + ' ' + url + ' : ' + err.message
+}
+
 export {
+	decrireErreurRequete,
 	verifierActiviteImportable,
 	definirCommentaireImporte,
 	limitesTailleInput,

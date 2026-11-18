@@ -23,6 +23,8 @@ import {
 	extraireArchive,
 	supprimerArchives,
 	assainirHTML,
+	verifierActiviteImportable,
+	definirCommentaireImporte,
 	assainirIframe,
 	assainirTexteAlternatif,
 	assainirEtiquettes,
@@ -540,7 +542,7 @@ export default function enregistrerRoutesPads ({
 						if (parametres.commentaires === true && Array.isArray(bloc.listeCommentaires)) {
 							bloc.listeCommentaires.forEach(commentaire => {
 								if (commentaire.hasOwnProperty('id') && commentaire.hasOwnProperty('identifiant') && commentaire.hasOwnProperty('date') && commentaire.hasOwnProperty('texte')) {
-									pipelineBloc.ZADD('commentaires:' + blocId, [{ score: commentaire.id, value: JSON.stringify({ ...commentaire, texte: assainirHTML(commentaire.texte) }) }])
+									pipelineBloc.ZADD('commentaires:' + blocId, [{ score: commentaire.id, value: JSON.stringify(definirCommentaireImporte(commentaire, parametres.activite === true ? 0 : null)) }])
 									if (commentaire.visibilite === 'masquee') {
 										pipelineBloc.ZADD('commentaires-masques:' + blocId, [{ score: commentaire.id, value: commentaire.id + ':' + commentaire.identifiant }])
 									}
@@ -585,7 +587,7 @@ export default function enregistrerRoutesPads ({
 					await Promise.all([
 						promesseFond,
 						db.multi()
-							.HSET('pads:' + id, ['id', id, 'token', token, 'titre', donnees.pad.titre, 'identifiant', identifiant, 'fond', fondPad, 'acces', donnees.pad.acces, 'code', code, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', donnees.pad.etiquettes || 'desactivees', 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', date, 'colonnes', colonnesImportees, 'affichageColonnes', JSON.stringify(affichageColonnes), 'bloc', donnees.pad.bloc, 'activite', activiteId, 'admins', JSON.stringify([]), 'activiteColonne', 0, 'vues', 0, 'digidrive', 0, ...definirParametresModeration(donnees.pad)])
+							.HSET('pads:' + id, ['id', id, 'token', token, 'titre', donnees.pad.titre, 'identifiant', identifiant, 'fond', fondPad, 'acces', donnees.pad.acces, 'code', code, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', donnees.pad.etiquettes || 'desactivees', 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', date, 'colonnes', colonnesImportees, 'affichageColonnes', JSON.stringify(affichageColonnes), 'bloc', donnees.pad.bloc, 'activite', activiteId, 'admins', JSON.stringify([]), 'activiteColonne', activiteId, 'vues', 0, 'digidrive', 0, ...definirParametresModeration(donnees.pad)])
 							.SADD('pads-crees:' + identifiant, id.toString())
 							.SADD('utilisateurs-pads:' + id, identifiant)
 							.exec()
@@ -601,7 +603,7 @@ export default function enregistrerRoutesPads ({
 						}
 						const pipelineActivite = db.multi()
 						for (const activite of activiteFiltree) {
-							if (activite.hasOwnProperty('bloc') && activite.hasOwnProperty('identifiant') && activite.hasOwnProperty('titre') && activite.hasOwnProperty('date') && activite.hasOwnProperty('type') && activite.hasOwnProperty('id')) {
+							if (verifierActiviteImportable(activite)) {
 								const blocCorrespondant = blocsCrees.find(item => item.bloc === activite.bloc)
 								if (blocCorrespondant) activite.bloc = blocCorrespondant.blocId
 								pipelineActivite.ZADD('activite:' + id, [{ score: activite.id, value: JSON.stringify(activite) }])

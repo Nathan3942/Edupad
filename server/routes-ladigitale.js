@@ -18,6 +18,8 @@ import {
 	extraireArchive,
 	supprimerArchives,
 	assainirHTML,
+	verifierActiviteImportable,
+	definirCommentaireImporte,
 	assainirIframe,
 	assainirTexteAlternatif,
 	assainirEtiquettes,
@@ -432,7 +434,7 @@ export default function enregistrerRoutesLadigitale ({
 					if (parametres.commentaires === true && Array.isArray(bloc.listeCommentaires)) {
 						for (const commentaire of bloc.listeCommentaires) {
 							if (commentaire.hasOwnProperty('id') && commentaire.hasOwnProperty('identifiant') && commentaire.hasOwnProperty('date') && commentaire.hasOwnProperty('texte')) {
-								await db.ZADD('commentaires:' + blocId, [{ score: commentaire.id, value: JSON.stringify({ ...commentaire, texte: assainirHTML(commentaire.texte) }) }])
+								await db.ZADD('commentaires:' + blocId, [{ score: commentaire.id, value: JSON.stringify(definirCommentaireImporte(commentaire, parametres.activite === true ? 0 : null)) }])
 								if (commentaire.visibilite === 'masquee') {
 									await db.ZADD('commentaires-masques:' + blocId, [{ score: commentaire.id, value: commentaire.id + ':' + commentaire.identifiant }])
 								}
@@ -466,7 +468,7 @@ export default function enregistrerRoutesLadigitale ({
 					await televerserFichierArchive(dossierTemporaire, dossierDestination, path.basename(fond), id, donnees.pad.acces)
 				}
 				await db.multi()
-					.HSET('pads:' + id, ['id', id, 'token', token, 'titre', titre, 'identifiant', identifiant, 'motdepasse', hash, 'fond', fond, 'acces', donnees.pad.acces, 'code', code, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', donnees.pad.registreActivite ?? 'active', 'conversation', donnees.pad.conversation ?? 'desactivee', 'listeUtilisateurs', donnees.pad.listeUtilisateurs ?? 'activee', 'editionNom', donnees.pad.editionNom ?? 'desactivee', 'fichiers', donnees.pad.fichiers, 'enregistrements', donnees.pad.enregistrements ?? 'desactives', 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', donnees.pad.etiquettes || 'desactivees', 'copieBloc', donnees.pad.copieBloc ?? 'desactivee', 'ordre', donnees.pad.ordre ?? 'croissant', 'largeur', donnees.pad.largeur ?? 'normale', 'date', date, 'colonnes', colonnesImportees, 'affichageColonnes', JSON.stringify(affichageColonnes), 'bloc', donnees.pad.bloc, 'activite', activiteId, 'activiteColonne', 0, 'vues', 0, 'digidrive', 1, ...definirParametresModeration(donnees.pad)])
+					.HSET('pads:' + id, ['id', id, 'token', token, 'titre', titre, 'identifiant', identifiant, 'motdepasse', hash, 'fond', fond, 'acces', donnees.pad.acces, 'code', code, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', donnees.pad.registreActivite ?? 'active', 'conversation', donnees.pad.conversation ?? 'desactivee', 'listeUtilisateurs', donnees.pad.listeUtilisateurs ?? 'activee', 'editionNom', donnees.pad.editionNom ?? 'desactivee', 'fichiers', donnees.pad.fichiers, 'enregistrements', donnees.pad.enregistrements ?? 'desactives', 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', donnees.pad.etiquettes || 'desactivees', 'copieBloc', donnees.pad.copieBloc ?? 'desactivee', 'ordre', donnees.pad.ordre ?? 'croissant', 'largeur', donnees.pad.largeur ?? 'normale', 'date', date, 'colonnes', colonnesImportees, 'affichageColonnes', JSON.stringify(affichageColonnes), 'bloc', donnees.pad.bloc, 'activite', activiteId, 'activiteColonne', activiteId, 'vues', 0, 'digidrive', 1, ...definirParametresModeration(donnees.pad)])
 					.HSET('utilisateurs:' + identifiant, ['id', identifiant, 'date', date, 'nom', nom, 'langue', langue])
 					.SADD('pads-crees:' + identifiant, id.toString())
 					.exec()
@@ -481,7 +483,7 @@ export default function enregistrerRoutesLadigitale ({
 						activiteFiltree = activiteFiltree.filter(el => el.type !== 'bloc-evalue')
 					}
 					for (const activite of activiteFiltree) {
-						if (activite.hasOwnProperty('bloc') && activite.hasOwnProperty('identifiant') && activite.hasOwnProperty('titre') && activite.hasOwnProperty('date') && activite.hasOwnProperty('type') && activite.hasOwnProperty('id')) {
+						if (verifierActiviteImportable(activite)) {
 							// Mise à jour de l'ID du bloc
 							const bloc = blocs.find(item => item.bloc === activite.bloc)
 							if (bloc) {

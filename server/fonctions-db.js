@@ -33,6 +33,7 @@ import {
 	genererPseudo,
 	obtenirCleEchecConnexion,
 	analyserJSON,
+	verifierActiviteImportable,
 	recupererNombreCommentaires,
 	tailleLotTransaction,
 	verifierActiviteVisible,
@@ -202,7 +203,7 @@ export default function creerFonctions ({
 		}
 		const colonnesImportees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donnees.pad.colonnes, [])))
 		const affichageColonnes = JSON.stringify(normaliserAffichageColonnes(analyserJSON(donnees.pad.colonnes, []), analyserJSON(donnees.pad.affichageColonnes, null)))
-		const champsPad = ['id', id, 'token', donnees.pad.token, 'titre', donnees.pad.titre, 'identifiant', donnees.pad.identifiant, 'fond', donnees.pad.fond, 'acces', donnees.pad.acces, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', etiquettes, 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', donnees.pad.date, 'colonnes', colonnesImportees, 'affichageColonnes', affichageColonnes, 'bloc', donnees.pad.bloc, 'activite', donnees.pad.activite, 'admins', admins, 'activiteColonne', 0, 'vues', vues, 'digidrive', digidrive, ...definirParametresModeration(donnees.pad)]
+		const champsPad = ['id', id, 'token', donnees.pad.token, 'titre', donnees.pad.titre, 'identifiant', donnees.pad.identifiant, 'fond', donnees.pad.fond, 'acces', donnees.pad.acces, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', etiquettes, 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', donnees.pad.date, 'colonnes', colonnesImportees, 'affichageColonnes', affichageColonnes, 'bloc', donnees.pad.bloc, 'activite', donnees.pad.activite, 'admins', admins, 'activiteColonne', donnees.pad.activite, 'vues', vues, 'digidrive', digidrive, ...definirParametresModeration(donnees.pad)]
 		if (donnees.pad.hasOwnProperty('motdepasse')) {
 			champsPad.push('motdepasse', donnees.pad.motdepasse)
 		}
@@ -212,7 +213,7 @@ export default function creerFonctions ({
 		pipeline.HSET('pads:' + id, champsPad)
 		if (Array.isArray(donnees.activite)) {
 			for (const activite of donnees.activite) {
-				if (activite.hasOwnProperty('bloc') && activite.hasOwnProperty('identifiant') && activite.hasOwnProperty('titre') && activite.hasOwnProperty('date') && activite.hasOwnProperty('type') && activite.hasOwnProperty('id')) {
+				if (verifierActiviteImportable(activite)) {
 					pipeline.ZADD(`activite:${id}`, [{ score: activite.id, value: JSON.stringify(activite) }])
 				}
 			}

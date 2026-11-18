@@ -215,6 +215,25 @@ function verifierIdentifiantBlocExistant (bloc) {
 	return typeof bloc === 'string' && /^bloc-id-[0-9a-f]{10,64}$/.test(bloc)
 }
 
+const typesActiviteColonne = ['colonne-ajoutee', 'colonne-dupliquee', 'colonne-videe', 'colonne-supprimee', 'colonne-deplacee']
+
+function verifierActiviteImportable (activite) {
+	if (!activite || typeof activite !== 'object') return false
+	if (!['identifiant', 'titre', 'date', 'type', 'id'].every((champ) => Object.hasOwn(activite, champ))) return false
+	if (typeof activite.type !== 'string' || !Number.isInteger(activite.id)) return false
+	return typesActiviteColonne.includes(activite.type) || Object.hasOwn(activite, 'bloc')
+}
+
+function definirCommentaireImporte (commentaire, decalageActivite) {
+	const importe = { ...commentaire, texte: assainirHTML(commentaire.texte) }
+	if (decalageActivite === null || !Number.isInteger(importe.activiteId)) {
+		delete importe.activiteId
+	} else {
+		importe.activiteId += decalageActivite
+	}
+	return importe
+}
+
 function verifierBlocVisible (bloc, contributions) {
 	return !((contributions === 'moderees' && bloc.visibilite === 'masquee') || bloc.visibilite === 'privee')
 }
@@ -831,6 +850,8 @@ function formaterDate (donnees, langue) {
 }
 
 export {
+	verifierActiviteImportable,
+	definirCommentaireImporte,
 	limitesTailleInput,
 	nombreMaxAdmins,
 	tailleLotTransaction,

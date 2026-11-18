@@ -73,14 +73,12 @@
 					<div class="contenu">
 						<label for="champ-titre-pad">{{ $t('titrePad') }}</label>
 						<input id="champ-titre-pad" type="text" maxlength="48" :value="titre" :disabled="disabledModale" @input="titre = $event.target.value">
-						<label :for="motDePasseVisible ? 'champ-motdepasse-pad-texte' : 'champ-motdepasse-pad'">{{ $t('motDePassePad') }}</label>
+						<label for="champ-motdepasse-pad">{{ $t('motDePassePad') }}</label>
 						<p id="info-motdepasse-pad" class="information">{{ $t('infoMotDePassePad') }}</p>
 						<p id="info-motdepasse" class="information">{{ $t('infoMotDePasse') }}</p>
 						<div class="conteneur-motdepasse">
-							<input id="champ-motdepasse-pad" type="password" autocomplete="new-password" aria-describedby="info-motdepasse-pad info-motdepasse" maxlength="48" :value="motDePassePad" :disabled="disabledModale" @input="motDePassePad = $event.target.value" @keydown.enter="creerPad" v-if="!motDePasseVisible">
-							<input id="champ-motdepasse-pad-texte" type="text" autocomplete="off" aria-describedby="info-motdepasse-pad info-motdepasse" maxlength="48" :value="motDePassePad" :disabled="disabledModale" @input="motDePassePad = $event.target.value" @keydown.enter="creerPad" v-else>
-							<button type="button" class="icone" :disabled="disabledModale" :title="$t('masquerMotDePasse')" :aria-label="$t('masquerMotDePasse')" @click="modifierMotDePasseVisible(false)" v-if="motDePasseVisible"><i class="material-icons" aria-hidden="true">visibility_off</i></button>
-							<button type="button" class="icone" :disabled="disabledModale" :title="$t('afficherMotDePasse')" :aria-label="$t('afficherMotDePasse')" @click="modifierMotDePasseVisible(true)" v-else><i class="material-icons" aria-hidden="true">visibility</i></button>
+							<input id="champ-motdepasse-pad" :type="motsDePasseVisibles['champ-motdepasse-pad'] ? 'text' : 'password'" autocomplete="new-password" aria-describedby="info-motdepasse-pad info-motdepasse" maxlength="48" :value="motDePassePad" :disabled="disabledModale" @input="motDePassePad = $event.target.value" @keydown.enter="creerPad">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse-pad'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse-pad'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse-pad')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse-pad'] ? 'visibility_off' : 'visibility' }}</i></button>
 						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="creerPad" v-if="!chargement">{{ $t('creer') }}</button>
@@ -103,14 +101,12 @@
 					<div class="contenu">
 						<label for="champ-identifiant">{{ $t('identifiant') }}</label>
 						<input id="champ-identifiant" type="text" autocomplete="username" maxlength="48" :value="identifiant" :disabled="disabledModale" @input="identifiant = $event.target.value">
-						<label :for="motDePasseVisible ? 'champ-motdepasse-texte' : 'champ-motdepasse'">{{ $t('motDePasse') }}</label>
+						<label for="champ-motdepasse">{{ $t('motDePasse') }}</label>
 						<div class="conteneur-motdepasse">
-							<input id="champ-motdepasse" type="password" autocomplete="current-password" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value" @keydown.enter="seConnecter" v-if="!motDePasseVisible">
-							<input id="champ-motdepasse-texte" type="text" autocomplete="off" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value" @keydown.enter="seConnecter" v-else>
-							<button type="button" class="icone" :disabled="disabledModale" :title="$t('masquerMotDePasse')" :aria-label="$t('masquerMotDePasse')" @click="modifierMotDePasseVisible(false)" v-if="motDePasseVisible"><i class="material-icons" aria-hidden="true">visibility_off</i></button>
-							<button type="button" class="icone" :disabled="disabledModale" :title="$t('afficherMotDePasse')" :aria-label="$t('afficherMotDePasse')" @click="modifierMotDePasseVisible(true)" v-else><i class="material-icons" aria-hidden="true">visibility</i></button>
+							<input id="champ-motdepasse" :type="motsDePasseVisibles['champ-motdepasse'] ? 'text' : 'password'" autocomplete="current-password" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value" @keydown.enter="seConnecter">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
 						</div>
-						<button type="button" class="mot-de-passe-oublie" :disabled="disabledModale" @click="afficherModaleMotDePasseOublie" v-html="$t('motDePasseOublie')" />
+						<button type="button" class="motdepasse-oublie" :disabled="disabledModale" @click="afficherModaleMotDePasseOublie" v-html="$t('motDePasseOublie')" />
 						<button type="button" class="identifiant-oublie" :disabled="disabledModale" @click="afficherModaleIdentifiantOublie" v-html="$t('identifiantOublie')" />
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="seConnecter" v-if="!chargement">{{ $t('valider') }}</button>
@@ -177,9 +173,15 @@
 						<input id="champ-email" type="email" autocomplete="email" :value="email" :disabled="disabledModale" @input="email = $event.target.value">
 						<label for="champ-motdepasse">{{ $t('motDePasse') }}</label>
 						<p id="info-motdepasse" class="information">{{ $t('infoMotDePasse') }}</p>
-						<input id="champ-motdepasse" type="password" autocomplete="new-password" aria-describedby="info-motdepasse" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value">
+						<div class="conteneur-motdepasse">
+							<input id="champ-motdepasse" :type="motsDePasseVisibles['champ-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" aria-describedby="info-motdepasse" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<label for="champ-confirmation-motdepasse">{{ $t('confirmationMotDePasse') }}</label>
-						<input id="champ-confirmation-motdepasse" type="password" autocomplete="new-password" maxlength="48" :value="confirmationMotDePasse" :disabled="disabledModale" @input="confirmationMotDePasse = $event.target.value" @keydown.enter="sInscrire">
+						<div class="conteneur-motdepasse">
+							<input id="champ-confirmation-motdepasse" :type="motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" maxlength="48" :value="confirmationMotDePasse" :disabled="disabledModale" @input="confirmationMotDePasse = $event.target.value" @keydown.enter="sInscrire">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-confirmation-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="sInscrire" v-if="!chargement">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
@@ -209,6 +211,7 @@ import axios from 'axios'
 import ChargementPage from '#root/components/chargement-page.vue'
 import Message from '#root/components/message.vue'
 import Notification from '#root/components/notification.vue'
+import { allerAuContenu, basculerMotDePasseVisible, definirElementPrecedent, fermerMessage, gererFocus, modifierLangue, piegerFocus } from '#root/renderer/methodes-communes.js'
 
 export default {
 	name: 'DigipadAccueil',
@@ -224,12 +227,12 @@ export default {
 			message: '',
 			notification: '',
 			modale: '',
+			motsDePasseVisibles: {},
 			titre: '',
 			motDePassePad: '',
 			identifiant: '',
 			motDePasse: '',
 			confirmationMotDePasse: '',
-			motDePasseVisible: false,
 			email: '',
 			hub: false,
 			elementPrecedent: null,
@@ -290,16 +293,14 @@ export default {
 		document.removeEventListener('keydown', this.gererClavier, false)
 		window.removeEventListener('message', this.gererMessageHub, false)
 	},
+	watch: {
+		modale () {
+			this.motsDePasseVisibles = {}
+		}
+	},
 	methods: {
-		allerAuContenu () {
-			document.querySelector('#contenu')?.focus()
-		},
-		modifierMotDePasseVisible (valeur) {
-			this.motDePasseVisible = valeur
-			this.$nextTick(() => {
-				document.querySelector('.conteneur-motdepasse .icone')?.focus()
-			})
-		},
+		basculerMotDePasseVisible,
+		allerAuContenu,
 		afficherModaleCreer () {
 			this.elementPrecedent = (document.activeElement || document.body)
 			this.modale = 'creer'
@@ -342,7 +343,6 @@ export default {
 			this.modale = ''
 			this.titre = ''
 			this.motDePassePad = ''
-			this.motDePasseVisible = false
 			this.gererFocus()
 		},
 		afficherModaleConnexion () {
@@ -487,7 +487,6 @@ export default {
 			this.modale = ''
 			this.identifiant = ''
 			this.motDePasse = ''
-			this.motDePasseVisible = false
 			this.gererFocus()
 		},
 		fermerModaleInscription () {
@@ -541,29 +540,7 @@ export default {
 			this.email = ''
 			this.gererFocus()
 		},
-		modifierLangue (langue) {
-			if (this.langue !== langue) {
-				this.chargement = true
-				axios.post(this.hote + '/api/modifier-langue', {
-					identifiant: this.identifiant,
-					langue: langue
-				}).then(() => {
-					this.chargement = false
-					this.$i18n.locale = langue
-					document.getElementsByTagName('html')[0].setAttribute('lang', langue)
-					this.langue = langue
-					this.notification = this.$t('langueModifiee')
-					localStorage.setItem('digipad_lang', langue)
-				}).catch((err) => {
-					this.chargement = false
-					if (err.response?.data === 'non_autorise') {
-						this.message = this.$t('actionNonAutorisee')
-					} else {
-						this.message = this.definirMessageErreur(err)
-					}
-				})
-			}
-		},
+		modifierLangue,
 		ouvrirHub () {
 			this.elementPrecedent = (document.activeElement || document.body)
 			this.hub = true
@@ -582,13 +559,8 @@ export default {
 			this.hub = false
 			this.gererFocus()
 		},
-		fermerMessage () {
-			this.message = ''
-			this.gererFocus()
-		},
-		definirElementPrecedent (element) {
-			this.elementPrecedent = element
-		},
+		fermerMessage,
+		definirElementPrecedent,
 		gererClavier (event) {
 			if (event.key === 'Escape' && this.message !== '') {
 				this.fermerMessage()
@@ -615,33 +587,8 @@ export default {
 				}
 			}
 		},
-		gererFocus () {
-			this.$nextTick(() => {
-				if (this.elementPrecedent) {
-					this.elementPrecedent.focus()
-					this.elementPrecedent = null
-				}
-			})
-		},
-		piegerFocus (event, conteneur) {
-			if (!conteneur) return
-			const verifierElementVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-			const elementsFocalisables = Array.from(conteneur.querySelectorAll('a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
-			if (elementsFocalisables.length === 0) return
-			const premier = elementsFocalisables[0]
-			const dernier = elementsFocalisables[elementsFocalisables.length - 1]
-			if (event.shiftKey) {
-				if (document.activeElement === premier) {
-					event.preventDefault()
-					dernier.focus()
-				}
-			} else {
-				if (document.activeElement === dernier) {
-					event.preventDefault()
-					premier.focus()
-				}
-			}
-		}
+		gererFocus,
+		piegerFocus
 	}
 }
 </script>
@@ -853,7 +800,7 @@ export default {
 	margin-bottom: 10px;
 }
 
-.modale .contenu .mot-de-passe-oublie,
+.modale .contenu .motdepasse-oublie,
 .modale .contenu .identifiant-oublie {
 	font-size: 12px;
 	cursor: pointer;
@@ -867,7 +814,7 @@ export default {
 	color: inherit;
 }
 
-.modale .contenu .mot-de-passe-oublie {
+.modale .contenu .motdepasse-oublie {
 	margin-bottom: 4px;
 }
 

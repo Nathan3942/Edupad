@@ -320,11 +320,20 @@
 				<div class="conteneur">
 					<div class="contenu">
 						<label for="champ-motdepasse-actuel">{{ $t('motDePasseActuel') }}</label>
-						<input id="champ-motdepasse-actuel" type="password" autocomplete="current-password" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value">
+						<div class="conteneur-motdepasse">
+							<input id="champ-motdepasse-actuel" :type="motsDePasseVisibles['champ-motdepasse-actuel'] ? 'text' : 'password'" autocomplete="current-password" maxlength="48" :value="motDePasse" :disabled="disabledModale" @input="motDePasse = $event.target.value">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse-actuel'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse-actuel'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse-actuel')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse-actuel'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<label for="champ-nouveau-motdepasse">{{ $t('nouveauMotDePasse') }}</label>
-						<input id="champ-nouveau-motdepasse" type="password" autocomplete="new-password" maxlength="48" :value="nouveauMotDePasse" :disabled="disabledModale" @input="nouveauMotDePasse = $event.target.value">
+						<div class="conteneur-motdepasse">
+							<input id="champ-nouveau-motdepasse" :type="motsDePasseVisibles['champ-nouveau-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" maxlength="48" :value="nouveauMotDePasse" :disabled="disabledModale" @input="nouveauMotDePasse = $event.target.value">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-nouveau-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-nouveau-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-nouveau-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-nouveau-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<label for="champ-confirmation-motdepasse">{{ $t('confirmationNouveauMotDePasse') }}</label>
-						<input id="champ-confirmation-motdepasse" type="password" autocomplete="new-password" maxlength="48" :value="confirmationNouveauMotDePasse" :disabled="disabledModale" @input="confirmationNouveauMotDePasse = $event.target.value" @keydown.enter="modifierMotDePasse">
+						<div class="conteneur-motdepasse">
+							<input id="champ-confirmation-motdepasse" :type="motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" maxlength="48" :value="confirmationNouveauMotDePasse" :disabled="disabledModale" @input="confirmationNouveauMotDePasse = $event.target.value" @keydown.enter="modifierMotDePasse">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-confirmation-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="modifierMotDePasse">{{ $t('modifier') }}</button>
 						</div>
@@ -431,7 +440,10 @@
 						<label for="champ-identifiant-destination-compte">{{ $t('identifiantDestination') }}</label>
 						<input id="champ-identifiant-destination-compte" type="text" autocomplete="off" :value="identifiantDestinationCompte" :disabled="disabledModale" @input="identifiantDestinationCompte = $event.target.value" @keydown.enter="transfererCompte">
 						<label for="champ-motdepasse-transfert-compte">{{ $t('motDePasseActuel') }}</label>
-						<input id="champ-motdepasse-transfert-compte" type="password" autocomplete="current-password" maxlength="48" :value="motDePasseCompte" :disabled="disabledModale" @input="motDePasseCompte = $event.target.value" @keydown.enter="transfererCompte">
+						<div class="conteneur-motdepasse">
+							<input id="champ-motdepasse-transfert-compte" :type="motsDePasseVisibles['champ-motdepasse-transfert-compte'] ? 'text' : 'password'" autocomplete="current-password" maxlength="48" :value="motDePasseCompte" :disabled="disabledModale" @input="motDePasseCompte = $event.target.value" @keydown.enter="transfererCompte">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse-transfert-compte'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse-transfert-compte'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse-transfert-compte')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse-transfert-compte'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="transfererCompte" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
@@ -452,7 +464,10 @@
 					<div class="contenu">
 						<div class="message" v-html="$t('texteSuppressionCompte')" v-if="!chargementModale" />
 						<label for="champ-motdepasse-suppression-compte" v-if="!chargementModale">{{ $t('motDePasseActuel') }}</label>
-						<input id="champ-motdepasse-suppression-compte" type="password" autocomplete="current-password" maxlength="48" :value="motDePasseCompte" :disabled="disabledModale" @input="motDePasseCompte = $event.target.value" @keydown.enter="supprimerCompte" v-if="!chargementModale">
+						<div class="conteneur-motdepasse" v-if="!chargementModale">
+							<input id="champ-motdepasse-suppression-compte" :type="motsDePasseVisibles['champ-motdepasse-suppression-compte'] ? 'text' : 'password'" autocomplete="current-password" maxlength="48" :value="motDePasseCompte" :disabled="disabledModale" @input="motDePasseCompte = $event.target.value" @keydown.enter="supprimerCompte">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse-suppression-compte'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse-suppression-compte'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse-suppression-compte')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse-suppression-compte'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="supprimerCompte" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
@@ -474,24 +489,21 @@
 					<div class="contenu">
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerCommentaires') }}</span>
-							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.commentaires ? 'true' : 'false'" :aria-label="$t('importerCommentaires')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-commentaires')" @click="activerInput('parametre-commentaires')">
-								<input id="parametre-commentaires" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.commentaires" :disabled="disabledModale" @change="modifierParametresImport($event, 'commentaires')">
+							<button type="button" class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.commentaires ? 'true' : 'false'" :aria-label="$t('importerCommentaires')" :aria-disabled="disabledModale" @click="disabledModale || modifierParametresImport(!parametresImport.commentaires, 'commentaires')">
 								<span class="barre" />
-							</span>
+							</button>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerEvaluations') }}</span>
-							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.evaluations ? 'true' : 'false'" :aria-label="$t('importerEvaluations')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-evaluations')" @click="activerInput('parametre-evaluations')">
-								<input id="parametre-evaluations" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.evaluations" :disabled="disabledModale" @change="modifierParametresImport($event, 'evaluations')">
+							<button type="button" class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.evaluations ? 'true' : 'false'" :aria-label="$t('importerEvaluations')" :aria-disabled="disabledModale" @click="disabledModale || modifierParametresImport(!parametresImport.evaluations, 'evaluations')">
 								<span class="barre" />
-							</span>
+							</button>
 						</div>
 						<div class="conteneur-interrupteur" v-if="progressionImport === 0">
 							<span>{{ $t('importerActivite') }}</span>
-							<span class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.activite ? 'true' : 'false'" :aria-label="$t('importerActivite')" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('parametre-activite')" @click="activerInput('parametre-activite')">
-								<input id="parametre-activite" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="parametresImport.activite" :disabled="disabledModale" @change="modifierParametresImport($event, 'activite')">
+							<button type="button" class="bouton-interrupteur" :tabindex="tabIndexModale" role="switch" :aria-checked="parametresImport.activite ? 'true' : 'false'" :aria-label="$t('importerActivite')" :aria-disabled="disabledModale" @click="disabledModale || modifierParametresImport(!parametresImport.activite, 'activite')">
 								<span class="barre" />
-							</span>
+							</button>
 						</div>
 						<label for="importer-pad" class="bouton" :tabindex="tabIndexModale" :aria-disabled="disabledModale" @keydown.enter.space.prevent="activerInput('importer-pad')" v-if="progressionImport === 0">{{ $t('selectionnerPad') }}</label>
 						<input id="importer-pad" type="file" :disabled="disabledModale" style="display: none" accept=".zip" @change="importerPad" v-if="progressionImport === 0">
@@ -515,7 +527,10 @@
 						<label for="champ-lien-ajouter-pad">{{ $t('lienPad') }}</label>
 						<input id="champ-lien-ajouter-pad" type="text" :value="lienAjouter" :disabled="disabledModale" @input="lienAjouter = $event.target.value">
 						<label for="champ-motdepasse-ajouter-pad">{{ $t('motDePassePad') }}</label>
-						<input id="champ-motdepasse-ajouter-pad" type="password" autocomplete="off" :value="motDePasseAjouter" :disabled="disabledModale" @input="motDePasseAjouter = $event.target.value" @keydown.enter="ajouterPad">
+						<div class="conteneur-motdepasse">
+							<input id="champ-motdepasse-ajouter-pad" :type="motsDePasseVisibles['champ-motdepasse-ajouter-pad'] ? 'text' : 'password'" autocomplete="off" :value="motDePasseAjouter" :disabled="disabledModale" @input="motDePasseAjouter = $event.target.value" @keydown.enter="ajouterPad">
+							<button type="button" class="icone" :disabled="disabledModale" :title="motsDePasseVisibles['champ-motdepasse-ajouter-pad'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-motdepasse-ajouter-pad'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-motdepasse-ajouter-pad')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-motdepasse-ajouter-pad'] ? 'visibility_off' : 'visibility' }}</i></button>
+						</div>
 						<div class="actions">
 							<button type="button" class="bouton" :disabled="disabledModale" @click="ajouterPad" v-if="!chargementModale">{{ $t('valider') }}</button>
 							<div class="conteneur-chargement" v-else>
@@ -608,6 +623,7 @@ import ChargementPage from '#root/components/chargement-page.vue'
 import Chargement from '#root/components/chargement.vue'
 import Message from '#root/components/message.vue'
 import Notification from '#root/components/notification.vue'
+import { activerInput, allerAuContenu, annoncer, basculerMotDePasseVisible, definirCheminFichiers, definirElementPrecedent, fermerMessage, gererDrag, gererFocus } from '#root/renderer/methodes-communes.js'
 
 export default {
 	name: 'DigipadUtilisateur',
@@ -624,6 +640,7 @@ export default {
 			message: '',
 			notification: '',
 			modale: '',
+			motsDePasseVisibles: {},
 			modaleConfirmation: '',
 			chargementModale: false,
 			menu: false,
@@ -696,6 +713,9 @@ export default {
 		}
 	},
 	watch: {
+		modale () {
+			this.motsDePasseVisibles = {}
+		},
 		chargementModale (valeur) {
 			if (valeur) this.annoncer(this.$t('chargementEnCours'))
 		},
@@ -798,9 +818,8 @@ export default {
 		document.removeEventListener('visibilitychange', this.rafraichirFondsVisibles, false)
 	},
 	methods: {
-		allerAuContenu () {
-			document.querySelector('#contenu')?.focus()
-		},
+		basculerMotDePasseVisible,
+		allerAuContenu,
 		gererMenu () {
 			if (!this.menu) {
 				this.elementPrecedent = (document.activeElement || document.body)
@@ -820,9 +839,7 @@ export default {
 		modifierOnglet (onglet) {
 			this.onglet = onglet
 		},
-		activerInput (id) {
-			document.querySelector('#' + id)?.click()
-		},
+		activerInput,
 		rafraichirFondsVisibles () {
 			if (document.visibilityState === 'visible') this.rafraichirFonds()
 		},
@@ -858,13 +875,7 @@ export default {
 		definirNomLienFichier (fichier) {
 			return fichier.split('\\').pop().split('/').pop()
 		},
-		definirCheminFichiers () {
-			if (this.stockage === 's3' && this.lienPublicS3 && this.lienPublicS3 !== '') {
-				return this.lienPublicS3
-			} else {
-				return '/fichiers'
-			}
-		},
+		definirCheminFichiers,
 		afficherModaleCreerPad () {
 			if (this.padsCrees.length < this.limite) {
 				this.elementPrecedent = (document.activeElement || document.body)
@@ -929,8 +940,8 @@ export default {
 				this.message = this.$t('limitePad', { limite: this.limite })
 			}
 		},
-		modifierParametresImport (event, type) {
-			this.parametresImport[type] = event.target.checked
+		modifierParametresImport (valeur, type) {
+			this.parametresImport[type] = valeur
 		},
 		importerPad () {
 			const champ = document.querySelector('#importer-pad')
@@ -1191,10 +1202,7 @@ export default {
 		definirIdPad (event, id) {
 			event.dataTransfer.setData('id', id)
 		},
-		gererDrag (event) {
-			event.preventDefault()
-			event.stopPropagation()
-		},
+		gererDrag,
 		glisserDeplacerPad (event, destination) {
 			let padId = event.dataTransfer.getData('id')
 			if (padId !== '') {
@@ -2008,13 +2016,8 @@ export default {
 				this.gererFocus()
 			}
 		},
-		fermerMessage () {
-			this.message = ''
-			this.gererFocus()
-		},
-		definirElementPrecedent (element) {
-			this.elementPrecedent = element
-		},
+		fermerMessage,
+		definirElementPrecedent,
 		gererClavier (event) {
 			if (event.key === 'Escape' && this.message !== '') {
 				this.fermerMessage()
@@ -2037,21 +2040,8 @@ export default {
 				}
 			}
 		},
-		annoncer (texte) {
-			clearTimeout(this.minuteurAnnonce)
-			this.annonce = ''
-			this.minuteurAnnonce = setTimeout(() => {
-				this.annonce = texte
-			}, 150)
-		},
-		gererFocus () {
-			this.$nextTick(() => {
-				if (this.elementPrecedent) {
-					this.elementPrecedent.focus()
-					this.elementPrecedent = null
-				}
-			})
-		},
+		annoncer,
+		gererFocus,
 		piegerFocus (event, conteneur) {
 			if (!conteneur) return
 			const verifierElementVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
@@ -2636,8 +2626,12 @@ export default {
 	margin: 0;
 }
 
-.modale .bouton-interrupteur input {
-	display: none;
+.modale button.bouton-interrupteur {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
 }
 
 .modale .bouton-interrupteur .barre {
@@ -2664,15 +2658,16 @@ export default {
 	border-radius: 50%;
 }
 
-.modale .bouton-interrupteur input:checked + .barre {
+.modale .bouton-interrupteur[aria-checked="true"] .barre {
 	background-color: #00ced1;
 }
 
-.modale .bouton-interrupteur input:focus + .barre {
-	box-shadow: 0 0 1px #00ced1;
+.modale .bouton-interrupteur:focus-visible {
+	outline: 2px solid #ed5b00;
+	outline-offset: 2px;
 }
 
-.modale .bouton-interrupteur input:checked + .barre:before {
+.modale .bouton-interrupteur[aria-checked="true"] .barre:before {
 	transform: translateX(1.6rem);
 }
 

@@ -386,6 +386,34 @@
 	padding: 0 1rem 0;
 }
 
+#blocs .bloc .texte .contenu-texte {
+	display: flow-root;
+}
+
+#blocs .bloc .texte.reduit .contenu-texte {
+	overflow: hidden;
+	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
+	mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent);
+}
+
+#blocs .bloc .texte .voir-plus {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0;
+	border: none;
+	background: none;
+	font-size: 14px;
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+#blocs .bloc .texte .voir-plus:focus-visible {
+	outline: 2px solid #ed5b00;
+	outline-offset: 2px;
+}
+
 #blocs .bloc .media {
 	display: block;
 	text-align: center;

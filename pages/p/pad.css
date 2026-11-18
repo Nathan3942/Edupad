@@ -1357,14 +1357,6 @@
 	outline-offset: 2px;
 }
 
-.menu .bouton-radio input {
-	position: absolute;
-	opacity: 0;
-	cursor: pointer;
-	height: 0;
-	width: 0;
-}
-
 .menu .coche {
 	position: absolute;
 	top: 0;
@@ -1375,11 +1367,11 @@
 	border-radius: 50%;
 }
 
-.menu .bouton-radio:hover input ~ .coche {
+.menu .bouton-radio:hover .coche {
 	background-color: #bbb;
 }
 
-.menu .bouton-radio input:checked ~ .coche {
+.menu .bouton-radio[aria-checked="true"] .coche {
 	background-color: #00ced1;
 }
 
@@ -1389,7 +1381,7 @@
 	display: none;
 }
 
-.menu .bouton-radio input:checked ~ .coche:after {
+.menu .bouton-radio[aria-checked="true"] .coche:after {
 	display: block;
 }
 
@@ -1427,6 +1419,25 @@
 	font-weight: 400;
 }
 
+.menu .conteneur-interrupteur .estimation-texte-reduit {
+	margin-left: auto;
+	font-size: 14px;
+	color: #666;
+	white-space: nowrap;
+}
+
+.menu .conteneur-interrupteur input[type="number"] {
+	display: block;
+	width: 6rem;
+	flex-shrink: 0;
+	height: 2.6rem;
+	font-size: 16px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	padding: 0 10px;
+	margin-left: 1rem;
+}
+
 .menu .conteneur-interrupteur select {
 	display: block;
 	width: 11rem;
@@ -1450,11 +1461,13 @@
 	margin: 0;
 }
 
-.modale .bouton-interrupteur input,
-.menu .bouton-interrupteur input {
-	opacity: 0;
-	width: 0;
-	height: 0;
+.modale button.bouton-interrupteur,
+.menu button.bouton-interrupteur {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
 }
 
 .modale .bouton-interrupteur .barre,
@@ -1483,18 +1496,19 @@
 	border-radius: 50%;
 }
 
-.modale .bouton-interrupteur input:checked + .barre,
-.menu .bouton-interrupteur input:checked + .barre {
+.modale .bouton-interrupteur[aria-checked="true"] .barre,
+.menu .bouton-interrupteur[aria-checked="true"] .barre {
 	background-color: #00ced1;
 }
 
-.modale .bouton-interrupteur input:focus + .barre,
-.menu .bouton-interrupteur input:focus + .barre {
-	box-shadow: 0 0 1px #00ced1;
+.modale .bouton-interrupteur:focus-visible,
+.menu .bouton-interrupteur:focus-visible {
+	outline: 2px solid #ed5b00;
+	outline-offset: 2px;
 }
 
-.modale .bouton-interrupteur input:checked + .barre:before,
-.menu .bouton-interrupteur input:checked + .barre:before {
+.modale .bouton-interrupteur[aria-checked="true"] .barre:before,
+.menu .bouton-interrupteur[aria-checked="true"] .barre:before {
 	transform: translateX(1.6rem);
 }
 

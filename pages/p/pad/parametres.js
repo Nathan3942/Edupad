@@ -1,5 +1,7 @@
 import axios from 'axios'
 import fileSaver from 'file-saver'
+import interrupteurs from './interrupteurs.js'
+import { modifierLangue } from '#root/renderer/methodes-communes.js'
 const { saveAs } = fileSaver
 
 export default {
@@ -157,29 +159,7 @@ export default {
 			this.chargement = true
 		}
 	},
-	modifierLangue (langue) {
-		if (this.langue !== langue) {
-			this.chargement = true
-			axios.post(this.hote + '/api/modifier-langue', {
-				identifiant: this.identifiant,
-				langue: langue
-			}).then(() => {
-				this.chargement = false
-				this.$i18n.locale = langue
-				document.getElementsByTagName('html')[0].setAttribute('lang', langue)
-				this.langue = langue
-				this.notification = this.$t('langueModifiee')
-				localStorage.setItem('digipad_lang', langue)
-			}).catch((err) => {
-				this.chargement = false
-				if (err.response?.data === 'non_autorise') {
-					this.message = this.$t('actionNonAutorisee')
-				} else {
-					this.message = this.definirMessageErreur(err)
-				}
-			})
-		}
-	},
+	modifierLangue,
 	afficherReinitialiserVues () {
 		this.messageConfirmation = this.$t('confirmationReinitialiserVues')
 		this.typeConfirmation = 'reinitialiser-vues'
@@ -297,91 +277,17 @@ export default {
 			champ.value = ''
 		}
 	},
-	modifierFondRepete (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierfondrepete', this.pad.id, 'active', this.identifiant)
-		} else {
-			this.$socket.emit('modifierfondrepete', this.pad.id, 'desactive', this.identifiant)
-		}
+	modifierInterrupteur (champ, actif) {
+		const parametre = interrupteurs[champ]
+		const statut = actif ? parametre.valeurs[0] : parametre.valeurs[1]
+		this.$socket.emit(parametre.evenement, this.pad.id, statut, this.identifiant)
 		this.chargement = true
 	},
-	modifierActivite (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifieractivite', this.pad.id, 'active', this.identifiant)
-		} else {
-			this.$socket.emit('modifieractivite', this.pad.id, 'desactive', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierConversation (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierconversation', this.pad.id, 'activee', this.identifiant)
-		} else {
-			this.$socket.emit('modifierconversation', this.pad.id, 'desactivee', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierTransfertPropriete (event) {
-		if (event.target.checked) {
+	modifierTransfertPropriete (actif) {
+		if (actif) {
 			this.$socket.emit('modifiertransfertpropriete', this.pad.id, 'active', this.identifiant)
 		} else {
 			this.$socket.emit('modifiertransfertpropriete', this.pad.id, 'desactive', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierListeUtilisateurs (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierlisteutilisateurs', this.pad.id, 'activee', this.identifiant)
-		} else {
-			this.$socket.emit('modifierlisteutilisateurs', this.pad.id, 'desactivee', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierEditionNom (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifiereditionnom', this.pad.id, 'activee', this.identifiant)
-		} else {
-			this.$socket.emit('modifiereditionnom', this.pad.id, 'desactivee', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierFichiers (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierfichiers', this.pad.id, 'actives', this.identifiant)
-		} else {
-			this.$socket.emit('modifierfichiers', this.pad.id, 'desactives', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierEnregistrements (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierenregistrements', this.pad.id, 'actives', this.identifiant)
-		} else {
-			this.$socket.emit('modifierenregistrements', this.pad.id, 'desactives', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierLiens (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierliens', this.pad.id, 'actives', this.identifiant)
-		} else {
-			this.$socket.emit('modifierliens', this.pad.id, 'desactives', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierDocuments (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierdocuments', this.pad.id, 'actives', this.identifiant)
-		} else {
-			this.$socket.emit('modifierdocuments', this.pad.id, 'desactives', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierCommentaires (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifiercommentaires', this.pad.id, 'actives', this.identifiant)
-		} else {
-			this.$socket.emit('modifiercommentaires', this.pad.id, 'desactives', this.identifiant)
 		}
 		this.chargement = true
 	},
@@ -407,22 +313,6 @@ export default {
 		if (this.pad.etiquettes !== 'activees' || !Array.isArray(item.etiquettes)) return false
 		return item.etiquettes.some((etiquette) => (etiquette.nom || '').toLowerCase().includes(requete))
 	},
-	modifierEtiquettes (event) {
-		if (event.target.checked === true) {
-			this.$socket.emit('modifieretiquettes', this.pad.id, 'activees', this.identifiant)
-		} else {
-			this.$socket.emit('modifieretiquettes', this.pad.id, 'desactivees', this.identifiant)
-		}
-		this.chargement = true
-	},
-	modifierEvaluations (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifierevaluations', this.pad.id, 'activees', this.identifiant)
-		} else {
-			this.$socket.emit('modifierevaluations', this.pad.id, 'desactivees', this.identifiant)
-		}
-		this.chargement = true
-	},
 	modifierVisibiliteCommentaires (visibilite) {
 		if (this.pad.visibiliteCommentaires !== visibilite) {
 			this.$socket.emit('modifiervisibilitecommentaires', this.pad.id, visibilite, this.identifiant)
@@ -434,14 +324,6 @@ export default {
 			this.$socket.emit('modifieraccescommentaires', this.pad.id, acces, this.identifiant)
 			this.chargement = true
 		}
-	},
-	modifierModerationCommentaires (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifiermoderationcommentaires', this.pad.id, 'activee', this.identifiant)
-		} else {
-			this.$socket.emit('modifiermoderationcommentaires', this.pad.id, 'desactivee', this.identifiant)
-		}
-		this.chargement = true
 	},
 	modifierVisibiliteEvaluations (visibilite) {
 		if (this.pad.visibiliteEvaluations !== visibilite) {
@@ -455,13 +337,27 @@ export default {
 			this.chargement = true
 		}
 	},
-	modifierCopieBloc (event) {
-		if (event.target.checked) {
-			this.$socket.emit('modifiercopiebloc', this.pad.id, 'activee', this.identifiant)
-		} else {
-			this.$socket.emit('modifiercopiebloc', this.pad.id, 'desactivee', this.identifiant)
-		}
+	modifierTexteReduit (actif) {
+		const statut = actif ? 'active' : 'desactive'
+		this.$socket.emit('modifiertextereduit', this.pad.id, statut, Number(this.pad.lignesTexteReduit) || 8, this.identifiant)
 		this.chargement = true
+	},
+	modifierLignesTexteReduit (event) {
+		const lignes = parseInt(event.target.value, 10)
+		if (!Number.isInteger(lignes) || lignes < 3 || lignes > 50) {
+			event.target.value = Number(this.pad.lignesTexteReduit) || 8
+			return
+		}
+		if (lignes !== Number(this.pad.lignesTexteReduit)) {
+			this.$socket.emit('modifiertextereduit', this.pad.id, this.pad.texteReduit === 'active' ? 'active' : 'desactive', lignes, this.identifiant)
+			this.chargement = true
+		}
+	},
+	estimerCaracteresTexteReduit () {
+		const texte = document.querySelector('#blocs .bloc .contenu-texte')
+		const largeur = texte && texte.clientWidth > 0 ? texte.clientWidth : (this.pad.largeur === 'large' ? 300 : 220)
+		const caracteresParLigne = Math.floor(largeur / (16 * 0.47))
+		return Math.round(caracteresParLigne * (Number(this.pad.lignesTexteReduit) || 8) / 10) * 10
 	},
 	modifierVisionneuse (visionneuse) {
 		if (!this.pad.visionneuse || this.pad.visionneuse !== visionneuse) {
@@ -473,7 +369,7 @@ export default {
 		this.menu = ''
 		const titrePad = document.querySelector('#titre-pad')
 		if (titrePad) titrePad.value = this.pad.titre
-		this.codeVisible = false
+		this.motsDePasseVisibles = {}
 		this.gererFocus()
 	},
 	afficherModifierNom () {

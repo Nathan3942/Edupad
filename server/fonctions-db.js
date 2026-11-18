@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url'
 import axios from 'axios'
 import v from 'voca'
 import bcrypt from 'bcrypt'
-import archiver from 'archiver'
+import { ZipArchive } from 'archiver'
 import checkDiskSpace from 'check-disk-space'
 import { randomBytes, createHash } from 'crypto'
 import { pipeline } from 'stream/promises'
@@ -25,6 +25,7 @@ import {
 	definirModeration,
 	definirNomFichier,
 	definirParametresModeration,
+	definirParametresTexteReduit,
 	definirSalonAdmin,
 	definirSalonUtilisateur,
 	executerTransactions,
@@ -203,7 +204,7 @@ export default function creerFonctions ({
 		}
 		const colonnesImportees = JSON.stringify(normaliserTitresColonnes(analyserJSON(donnees.pad.colonnes, [])))
 		const affichageColonnes = JSON.stringify(normaliserAffichageColonnes(analyserJSON(donnees.pad.colonnes, []), analyserJSON(donnees.pad.affichageColonnes, null)))
-		const champsPad = ['id', id, 'token', donnees.pad.token, 'titre', donnees.pad.titre, 'identifiant', donnees.pad.identifiant, 'fond', donnees.pad.fond, 'acces', donnees.pad.acces, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', etiquettes, 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', donnees.pad.date, 'colonnes', colonnesImportees, 'affichageColonnes', affichageColonnes, 'bloc', donnees.pad.bloc, 'activite', donnees.pad.activite, 'admins', admins, 'activiteColonne', donnees.pad.activite, 'vues', vues, 'digidrive', digidrive, ...definirParametresModeration(donnees.pad)]
+		const champsPad = ['id', id, 'token', donnees.pad.token, 'titre', donnees.pad.titre, 'identifiant', donnees.pad.identifiant, 'fond', donnees.pad.fond, 'acces', donnees.pad.acces, 'contributions', donnees.pad.contributions, 'affichage', donnees.pad.affichage, 'registreActivite', registreActivite, 'conversation', conversation, 'listeUtilisateurs', listeUtilisateurs, 'editionNom', editionNom, 'fichiers', donnees.pad.fichiers, 'enregistrements', enregistrements, 'liens', donnees.pad.liens, 'documents', donnees.pad.documents, 'commentaires', donnees.pad.commentaires, 'evaluations', donnees.pad.evaluations, 'etiquettes', etiquettes, 'copieBloc', copieBloc, 'ordre', ordre, 'largeur', largeur, 'date', donnees.pad.date, 'colonnes', colonnesImportees, 'affichageColonnes', affichageColonnes, 'bloc', donnees.pad.bloc, 'activite', donnees.pad.activite, 'admins', admins, 'activiteColonne', donnees.pad.activite, 'vues', vues, 'digidrive', digidrive, ...definirParametresModeration(donnees.pad), ...definirParametresTexteReduit(donnees.pad)]
 		if (donnees.pad.hasOwnProperty('motdepasse')) {
 			champsPad.push('motdepasse', donnees.pad.motdepasse)
 		}
@@ -898,7 +899,7 @@ export default function creerFonctions ({
 			const cheminArchive = path.join(path.dirname(dossierPad), nomArchive)
 			return new Promise((resolve, reject) => {
 				const sortie = fs.createWriteStream(cheminArchive)
-				const archive = archiver('zip', { zlib: { level: 9 } })
+				const archive = new ZipArchive({ zlib: { level: 9 } })
 				sortie.on('finish', async () => {
 					await fs.remove(dossierPad)
 					resolve(nomArchive)

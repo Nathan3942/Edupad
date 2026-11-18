@@ -260,7 +260,7 @@ function definirIndicesColonnesExport (pad) {
 }
 
 function definirDonneesPadExport (pad) {
-	const champs = ['titre', 'affichage', 'ordre', 'largeur', 'colonnes', 'fond', 'fondRepete', 'commentaires', 'evaluations', 'etiquettes']
+	const champs = ['titre', 'affichage', 'ordre', 'largeur', 'colonnes', 'fond', 'fondRepete', 'commentaires', 'evaluations', 'etiquettes', 'texteReduit', 'lignesTexteReduit']
 	const donneesPadExport = {}
 	champs.forEach((champ) => {
 		if (pad.hasOwnProperty(champ)) donneesPadExport[champ] = pad[champ]
@@ -356,6 +356,26 @@ function definirModeration (donnees) {
 
 function definirParametresModeration (donnees) {
 	return Object.entries(definirModeration(donnees)).flat()
+}
+
+const lignesTexteReduitParDefaut = 8
+const lignesTexteReduitMin = 3
+const lignesTexteReduitMax = 50
+
+function verifierLignesTexteReduit (lignes) {
+	const valeur = Number(lignes)
+	return Number.isInteger(valeur) && valeur >= lignesTexteReduitMin && valeur <= lignesTexteReduitMax
+}
+
+function definirTexteReduit (donnees) {
+	const source = donnees || {}
+	const texteReduit = (source.texteReduit === 'active') ? 'active' : 'desactive'
+	const lignesTexteReduit = verifierLignesTexteReduit(source.lignesTexteReduit) ? Number(source.lignesTexteReduit) : lignesTexteReduitParDefaut
+	return { texteReduit, lignesTexteReduit }
+}
+
+function definirParametresTexteReduit (donnees) {
+	return Object.entries(definirTexteReduit(donnees)).flat()
 }
 
 function definirSalonUtilisateur (pad, identifiant) {
@@ -894,6 +914,9 @@ export {
 	verifierActiviteVisible,
 	definirModeration,
 	definirParametresModeration,
+	definirTexteReduit,
+	definirParametresTexteReduit,
+	verifierLignesTexteReduit,
 	definirSalonUtilisateur,
 	definirSalonAdmin,
 	extraireIdentifiantMasque,

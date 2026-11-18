@@ -1,3 +1,5 @@
+import interrupteurs from './interrupteurs.js'
+
 export default {
 	ecouterSocketPad () {
 		this.$socket.on('modifiernom', (nom, identifiant) => {
@@ -64,7 +66,7 @@ export default {
 			if (this.admin) {
 				if (acces === 'code') {
 					this.pad.code = code
-					this.codeVisible = true
+					this.motsDePasseVisibles['champ-code-acces'] = true
 				}
 				this.notification = this.$t('accesPadModifie')
 			} else if (acces !== 'public') {
@@ -152,25 +154,18 @@ export default {
 				this.notification = this.$t('arrierePlanModifie')
 			}
 		})
-		this.$socket.on('modifierfondrepete', (statut, identifiant) => {
-			this.pad.fondRepete = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreFondModifie')
-			}
+		Object.entries(interrupteurs).forEach(([champ, parametre]) => {
+			this.$socket.on(parametre.evenement, (statut, identifiant) => {
+				this.pad[champ] = statut
+				this.chargement = false
+				if (this.admin && this.identifiant === identifiant) {
+					this.notification = this.$t(parametre.notification)
+				}
+			})
 		})
-		this.$socket.on('modifieractivite', (statut, identifiant) => {
-			this.pad.registreActivite = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreActiviteModifie')
-			}
-		})
-		this.$socket.on('modifierconversation', (statut, identifiant) => {
-			this.pad.conversation = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreConversationModifie')
+		this.$socket.on('modifierlisteutilisateurs', (statut) => {
+			if (statut === 'desactivee' && this.menu === 'utilisateurs') {
+				this.menu = ''
 			}
 		})
 		this.$socket.on('modifiertransfertpropriete', (statut, identifiant) => {
@@ -178,72 +173,6 @@ export default {
 			this.chargement = false
 			if (this.admin && this.identifiant === identifiant) {
 				this.notification = this.$t('parametreTransfertProprieteModifie')
-			}
-		})
-		this.$socket.on('modifierlisteutilisateurs', (statut, identifiant) => {
-			if (statut === 'desactivee' && this.menu === 'utilisateurs') {
-				this.menu = ''
-			}
-			this.pad.listeUtilisateurs = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreListeUtilisateursModifie')
-			}
-		})
-		this.$socket.on('modifiereditionnom', (statut, identifiant) => {
-			this.pad.editionNom = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreEditionNomModifie')
-			}
-		})
-		this.$socket.on('modifierfichiers', (statut, identifiant) => {
-			this.pad.fichiers = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreFichiersModifie')
-			}
-		})
-		this.$socket.on('modifierenregistrements', (statut, identifiant) => {
-			this.pad.enregistrements = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreEnregistrementsModifie')
-			}
-		})
-		this.$socket.on('modifierliens', (statut, identifiant) => {
-			this.pad.liens = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreLiensModifie')
-			}
-		})
-		this.$socket.on('modifierdocuments', (statut, identifiant) => {
-			this.pad.documents = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreDocumentsModifie')
-			}
-		})
-		this.$socket.on('modifiercommentaires', (statut, identifiant) => {
-			this.pad.commentaires = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreCommentairesModifie')
-			}
-		})
-		this.$socket.on('modifieretiquettes', (statut, identifiant) => {
-			this.pad.etiquettes = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreEtiquettesModifie')
-			}
-		})
-		this.$socket.on('modifierevaluations', (statut, identifiant) => {
-			this.pad.evaluations = statut
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreEvaluationModifie')
 			}
 		})
 		this.$socket.on('modifiervisibilitecommentaires', (visibilite, identifiant) => {
@@ -258,13 +187,6 @@ export default {
 		})
 		this.$socket.on('modifieraccescommentaires', (acces, identifiant) => {
 			this.pad.accesCommentaires = acces
-			this.chargement = false
-			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreCommentairesModifie')
-			}
-		})
-		this.$socket.on('modifiermoderationcommentaires', (statut, identifiant) => {
-			this.pad.commentairesModeration = statut
 			this.chargement = false
 			if (this.admin && this.identifiant === identifiant) {
 				this.notification = this.$t('parametreCommentairesModifie')
@@ -287,11 +209,12 @@ export default {
 				this.notification = this.$t('parametreEvaluationModifie')
 			}
 		})
-		this.$socket.on('modifiercopiebloc', (statut, identifiant) => {
-			this.pad.copieBloc = statut
+		this.$socket.on('modifiertextereduit', (statut, lignes, identifiant) => {
+			this.pad.texteReduit = statut
+			this.pad.lignesTexteReduit = lignes
 			this.chargement = false
 			if (this.admin && this.identifiant === identifiant) {
-				this.notification = this.$t('parametreCopieBlocModifie')
+				this.notification = this.$t('parametreTexteReduitModifie')
 			}
 		})
 		this.$socket.on('modifiervisionneuse', (visionneuse, identifiant) => {

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import imagesLoaded from 'imagesloaded'
 import DOMPurify from 'dompurify'
+import { definirCheminFichiers } from '#root/renderer/methodes-communes.js'
 
 export default {
 	definirVignette (item) {
@@ -827,13 +828,7 @@ export default {
 		if (this.donneesBloc.vignetteUrl) return this.donneesBloc.vignetteUrl
 		return this.definirCheminFichiers() + '/' + id + '/' + vignette
 	},
-	definirCheminFichiers () {
-		if (this.stockage === 's3' && this.lienPublicS3 && this.lienPublicS3 !== '') {
-			return this.lienPublicS3
-		} else {
-			return '/fichiers'
-		}
-	},
+	definirCheminFichiers,
 	definirCheminFichiersHote () {
 		if (this.stockage === 's3' && this.lienPublicS3 && this.lienPublicS3 !== '') {
 			return this.lienPublicS3

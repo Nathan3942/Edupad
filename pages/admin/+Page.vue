@@ -153,10 +153,9 @@
 				<div class="conteneur">
 					<div class="conteneur-interrupteur">
 						<span>{{ $t('supprimerFichiersServeur') }}</span>
-						<span class="bouton-interrupteur" :tabindex="tabIndex" role="switch" :aria-checked="suppressionFichiers ? 'true' : 'false'" :aria-label="$t('supprimerFichiersServeur')" :aria-disabled="disabled" @keydown.enter.space.prevent="activerInput('suppression-fichier')" @click="activerInput('suppression-fichier')">
-							<input id="suppression-fichier" type="checkbox" tabindex="-1" aria-hidden="true" hidden :checked="suppressionFichiers" :disabled="disabled" @change="modifierSuppressionFichiers">
+						<button type="button" class="bouton-interrupteur" :tabindex="tabIndex" role="switch" :aria-checked="suppressionFichiers ? 'true' : 'false'" :aria-label="$t('supprimerFichiersServeur')" :aria-disabled="disabled" @click="disabled || modifierSuppressionFichiers(!suppressionFichiers)">
 							<span class="barre" />
-						</span>
+						</button>
 					</div>
 				</div>
 				<div class="conteneur actions">
@@ -226,6 +225,7 @@ const { saveAs } = fileSaver
 import Chargement from '#root/components/chargement.vue'
 import Message from '#root/components/message.vue'
 import Notification from '#root/components/notification.vue'
+import { activerInput, definirElementPrecedent, fermerMessage, gererFocus, modifierLangue, piegerFocus } from '#root/renderer/methodes-communes.js'
 
 export default {
 	name: 'DigipadAdmin',
@@ -334,32 +334,8 @@ export default {
 		allerAuContenu () {
 			document.querySelector('#conteneur')?.focus()
 		},
-		modifierLangue (langue) {
-			if (this.langue !== langue) {
-				this.chargement = true
-				axios.post(this.hote + '/api/modifier-langue', {
-					identifiant: this.identifiant,
-					langue: langue
-				}).then(() => {
-					this.chargement = false
-					this.$i18n.locale = langue
-					document.getElementsByTagName('html')[0].setAttribute('lang', langue)
-					this.langue = langue
-					this.notification = this.$t('langueModifiee')
-					localStorage.setItem('digipad_lang', langue)
-				}).catch((err) => {
-					this.chargement = false
-					if (err.response?.data === 'non_autorise') {
-						this.message = this.$t('actionNonAutorisee')
-					} else {
-						this.message = this.definirMessageErreur(err)
-					}
-				})
-			}
-		},
-		activerInput (id) {
-			document.querySelector('#' + id)?.click()
-		},
+		modifierLangue,
+		activerInput,
 		activerMaintenance () {
 			this.gererMaintenance(true)
 		},
@@ -481,12 +457,8 @@ export default {
 				})
 			}
 		},
-		modifierSuppressionFichiers (event) {
-			if (event.target.checked === true) {
-				this.suppressionFichiers = true
-			} else {
-				this.suppressionFichiers = false
-			}
+		modifierSuppressionFichiers (actif) {
+			this.suppressionFichiers = actif
 		},
 		exporterPad (format) {
 			if (this.padIdE !== '') {
@@ -711,13 +683,8 @@ export default {
 			this.modale = ''
 			this.gererFocus()
 		},
-		fermerMessage () {
-			this.message = ''
-			this.gererFocus()
-		},
-		definirElementPrecedent (element) {
-			this.elementPrecedent = element
-		},
+		fermerMessage,
+		definirElementPrecedent,
 		gererClavier (event) {
 			if (event.key === 'Escape' && this.message !== '') {
 				this.fermerMessage()
@@ -730,33 +697,8 @@ export default {
 				}
 			}
 		},
-		gererFocus () {
-			this.$nextTick(() => {
-				if (this.elementPrecedent) {
-					this.elementPrecedent.focus()
-					this.elementPrecedent = null
-				}
-			})
-		},
-		piegerFocus (event, conteneur) {
-			if (!conteneur) return
-			const verifierElementVisible = el => el.offsetWidth || el.offsetHeight || el.getClientRects().length
-			const elementsFocalisables = Array.from(conteneur.querySelectorAll('a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && el.tabIndex >= 0 && verifierElementVisible(el))
-			if (elementsFocalisables.length === 0) return
-			const premier = elementsFocalisables[0]
-			const dernier = elementsFocalisables[elementsFocalisables.length - 1]
-			if (event.shiftKey) {
-				if (document.activeElement === premier) {
-					event.preventDefault()
-					dernier.focus()
-				}
-			} else {
-				if (document.activeElement === dernier) {
-					event.preventDefault()
-					premier.focus()
-				}
-			}
-		}
+		gererFocus,
+		piegerFocus
 	}
 }
 </script>
@@ -930,8 +872,12 @@ export default {
 	margin: 0!important;
 }
 
-#conteneur .bouton-interrupteur input {
-	display: none;
+#conteneur button.bouton-interrupteur {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	cursor: pointer;
 }
 
 #conteneur .bouton-interrupteur .barre {
@@ -958,15 +904,16 @@ export default {
 	border-radius: 50%;
 }
 
-#conteneur .bouton-interrupteur input:checked + .barre {
+#conteneur .bouton-interrupteur[aria-checked="true"] .barre {
 	background-color: #00ced1;
 }
 
-#conteneur .bouton-interrupteur input:focus + .barre {
-	box-shadow: 0 0 1px #00ced1;
+#conteneur .bouton-interrupteur:focus-visible {
+	outline: 2px solid #ed5b00;
+	outline-offset: 2px;
 }
 
-#conteneur .bouton-interrupteur input:checked + .barre:before {
+#conteneur .bouton-interrupteur[aria-checked="true"] .barre:before {
 	transform: translateX(1.6rem);
 }
 

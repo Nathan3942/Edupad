@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { basculerMotDePasseVisible } from '#root/renderer/methodes-communes.js'
 
 export default {
 	afficherCodeQR () {
@@ -17,37 +18,16 @@ export default {
 			document.querySelector('.modale .fermer')?.focus()
 		})
 	},
-	afficherCodeAcces () {
-		this.modificationCode = false
-		this.codeVisible = true
-		this.$nextTick(() => {
-			if (document.querySelector('#code-acces')) {
-				document.querySelector('#code-acces .icone:last-child')?.focus()
-			} else {
-				document.querySelector('.modale .icone')?.focus()
-			}
-		})
-	},
-	masquerCodeAcces () {
-		this.modificationCode = false
-		this.codeVisible = false
-		this.$nextTick(() => {
-			if (document.querySelector('#code-acces')) {
-				document.querySelector('#code-acces .icone:last-child')?.focus()
-			} else {
-				document.querySelector('.modale .icone')?.focus()
-			}
-		})
-	},
+	basculerMotDePasseVisible,
 	afficherModifierCodeAcces () {
-		this.codeVisible = true
+		this.motsDePasseVisibles['champ-code-acces'] = true
 		this.modificationCode = true
 		this.$nextTick(() => {
 			document.querySelector('#code-acces .icone:first-of-type')?.focus()
 		})
 	},
 	annulerModifierCodeAcces () {
-		this.codeVisible = false
+		this.motsDePasseVisibles['champ-code-acces'] = false
 		this.modificationCode = false
 		this.$nextTick(() => {
 			document.querySelector('#code-acces .icone:first-of-type')?.focus()
@@ -101,7 +81,7 @@ export default {
 		this.codeAcces = ''
 		this.modale = ''
 		this.modificationCode = false
-		this.codeVisible = false
+		this.motsDePasseVisibles = {}
 		this.gererFocus()
 	},
 	deconnexion () {
@@ -223,7 +203,7 @@ export default {
 		this.motDePasse = ''
 		this.modale = ''
 		this.modificationCode = false
-		this.codeVisible = false
+		this.motsDePasseVisibles = {}
 		this.gererFocus()
 	},
 	afficherSeDeconnecterPad () {

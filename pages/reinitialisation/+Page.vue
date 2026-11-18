@@ -10,9 +10,15 @@
 					<div class="conteneur">
 						<div class="contenu">
 							<label for="champ-nouveau-motdepasse">{{ $t('nouveauMotDePasse') }}</label>
-							<input id="champ-nouveau-motdepasse" type="password" autocomplete="new-password" maxlength="48" v-model="nouveauMotDePasse" :disabled="chargement">
+							<div class="conteneur-motdepasse">
+								<input id="champ-nouveau-motdepasse" :type="motsDePasseVisibles['champ-nouveau-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" maxlength="48" v-model="nouveauMotDePasse" :disabled="chargement">
+								<button type="button" class="icone" :disabled="chargement" :title="motsDePasseVisibles['champ-nouveau-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-nouveau-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-nouveau-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-nouveau-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+							</div>
 							<label for="champ-confirmation-motdepasse">{{ $t('confirmationNouveauMotDePasse') }}</label>
-							<input id="champ-confirmation-motdepasse" type="password" autocomplete="new-password" maxlength="48" v-model="confirmationNouveauMotDePasse" :disabled="chargement" @keydown.enter="reinitialiserMotDePasse">
+							<div class="conteneur-motdepasse">
+								<input id="champ-confirmation-motdepasse" :type="motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'text' : 'password'" autocomplete="new-password" maxlength="48" v-model="confirmationNouveauMotDePasse" :disabled="chargement" @keydown.enter="reinitialiserMotDePasse">
+								<button type="button" class="icone" :disabled="chargement" :title="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" :aria-label="motsDePasseVisibles['champ-confirmation-motdepasse'] ? $t('masquerMotDePasse') : $t('afficherMotDePasse')" @click="basculerMotDePasseVisible('champ-confirmation-motdepasse')"><i class="material-icons" aria-hidden="true">{{ motsDePasseVisibles['champ-confirmation-motdepasse'] ? 'visibility_off' : 'visibility' }}</i></button>
+							</div>
 							<div class="actions">
 								<button type="button" class="bouton" :disabled="chargement" @click="reinitialiserMotDePasse" v-if="!chargement">{{ $t('valider') }}</button>
 								<div class="conteneur-chargement" v-else>
@@ -39,6 +45,7 @@
 import axios from 'axios'
 import ChargementPage from '#root/components/chargement-page.vue'
 import Message from '#root/components/message.vue'
+import { basculerMotDePasseVisible } from '#root/renderer/methodes-communes.js'
 
 export default {
 	name: 'DigipadReinitialisation',
@@ -57,7 +64,8 @@ export default {
 			etat: this.$pageContext.pageProps.lienValide === true ? 'formulaire' : 'invalide',
 			nouveauMotDePasse: '',
 			confirmationNouveauMotDePasse: '',
-			message: ''
+			message: '',
+			motsDePasseVisibles: {}
 		}
 	},
 	created () {
@@ -93,6 +101,7 @@ export default {
 		}
 	},
 	methods: {
+		basculerMotDePasseVisible,
 		reinitialiserMotDePasse () {
 			const nouveauMotDePasse = this.nouveauMotDePasse.trim()
 			const confirmationNouveauMotDePasse = this.confirmationNouveauMotDePasse.trim()

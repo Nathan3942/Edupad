@@ -1,3 +1,5 @@
+import { annoncer, definirElementPrecedent, gererDrag, gererFocus } from '#root/renderer/methodes-communes.js'
+
 export default {
 	fermerModaleConfirmation () {
 		this.modaleConfirmation = false
@@ -12,6 +14,14 @@ export default {
 		event.preventDefault()
 		if (event.target.querySelector('.media') && event.target.querySelector('.media').firstElementChild) {
 			event.target.querySelector('.media').firstElementChild.click()
+		}
+	},
+	basculerTexteCapsule (bloc) {
+		const index = this.textesDeplies.indexOf(bloc)
+		if (index === -1) {
+			this.textesDeplies.push(bloc)
+		} else {
+			this.textesDeplies.splice(index, 1)
 		}
 	},
 	definirAriaLabelBloc (item) {
@@ -66,13 +76,7 @@ export default {
 	allerAuContenu () {
 		document.querySelector('#pad')?.focus()
 	},
-	annoncer (texte) {
-		clearTimeout(this.minuteurAnnonce)
-		this.annonce = ''
-		this.minuteurAnnonce = setTimeout(() => {
-			this.annonce = texte
-		}, 150)
-	},
+	annoncer,
 	verifierBlocVisible (bloc, colonne) {
 		if (this.admin || this.pad.affichage !== 'colonnes') return true
 		if (colonne === undefined) {
@@ -147,16 +151,11 @@ export default {
 		this.message = ''
 		this.gererFocus()
 	},
-	definirElementPrecedent (element) {
-		this.elementPrecedent = element
-	},
+	definirElementPrecedent,
 	gererDefilement () {
 		this.fermerMenuCapsule()
 	},
-	gererDrag (event) {
-		event.preventDefault()
-		event.stopPropagation()
-	},
+	gererDrag,
 	gererDrop (event) {
 		event.preventDefault()
 		event.stopPropagation()
@@ -306,14 +305,7 @@ export default {
 			}
 		}
 	},
-	gererFocus () {
-		this.$nextTick(() => {
-			if (this.elementPrecedent) {
-				this.elementPrecedent.focus()
-				this.elementPrecedent = null
-			}
-		})
-	},
+	gererFocus,
 	gererFocusCommentaires (event) {
 		if (event.target.closest('li') === null) {
 			this.focusId = ''

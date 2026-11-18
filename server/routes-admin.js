@@ -61,12 +61,12 @@ export default function enregistrerRoutesAdmin ({
 		if (!verifierMotDePasseAdmin(admin)) return res.status(403).send('non_autorise')
 		const identifiant = req.body.identifiant
 		const email = req.body.email ? req.body.email.toLowerCase() : ''
-		const nouveauMotDePasse = typeof req.body.motdepasse === 'string' ? req.body.motdepasse.trim() : ''
+		const nouveaumotdepasse = typeof req.body.motdepasse === 'string' ? req.body.motdepasse.trim() : ''
 		try {
 			if (identifiant !== '') {
 				const utilisateurExiste = await db.EXISTS('utilisateurs:' + identifiant)
 				if (utilisateurExiste !== 1) return res.status(400).send('identifiant_non_valide')
-				const hash = await bcrypt.hash(nouveauMotDePasse, 10)
+				const hash = await bcrypt.hash(nouveaumotdepasse, 10)
 				await db.HSET('utilisateurs:' + identifiant, 'motdepasse', hash)
 				return res.status(200).send('motdepasse_modifie')
 			}
@@ -89,7 +89,7 @@ export default function enregistrerRoutesAdmin ({
 				// Recherche de l'utilisateur correspondant à l'email
 				const utilisateurEmail = listeEmails.find(user => user && user.email === email)
 				if (utilisateurEmail) {
-					const hash = await bcrypt.hash(nouveauMotDePasse, 10)
+					const hash = await bcrypt.hash(nouveaumotdepasse, 10)
 					await db.HSET('utilisateurs:' + utilisateurEmail.id, 'motdepasse', hash)
 					return res.status(200).send(utilisateurEmail.id)
 				} else {

@@ -7,7 +7,10 @@
 		<span class="lecteur-ecran" :id="'statut-' + item.bloc" aria-hidden="true" v-if="statutCapsule !== ''">{{ statutCapsule }}</span>
 		<span class="lecteur-ecran" :id="'action-' + item.bloc" aria-hidden="true" v-if="item.media && action !== 'organiser'">{{ actionMedia }}</span>
 		<span class="lecteur-ecran" :id="'description-' + item.bloc" aria-live="polite">{{ infoOuverte ? description : '' }}</span>
-		<div class="texte" v-if="item.texte" v-html="item.texte" />
+		<div class="texte" :class="{'reduit': styleTexteReduit !== null}" v-if="item.texte">
+			<div class="contenu-texte" :id="'texte-capsule-' + item.bloc" ref="contenuTexte" :style="styleTexteReduit" @load.capture="mesurerTexte" v-html="item.texte" />
+			<button type="button" class="voir-plus" :style="{'color': item.couleur}" :aria-expanded="texteDeplie ? 'true' : 'false'" :aria-controls="'texte-capsule-' + item.bloc" @click="parent.basculerTexteCapsule(item.bloc)" v-if="texteDebordant && action !== 'organiser'">{{ texteDeplie ? $t('voirMoins') : $t('voirPlus') }}</button>
+		</div>
 		<div class="media" v-if="item.media && action !== 'organiser'">
 			<button type="button" class="bouton-image" :title="libelleMedia" :aria-label="libelleMedia" v-if="item.type === 'image'" @click="parent.afficherVisionneuse(item)"><img :src="parent.stockage === 's3' && item.mediaUrl ? item.mediaUrl : cheminFichiers + '/' + pad.id + '/' + item.media" loading="lazy" alt="" @error="parent.rafraichirUrlFichier(item, 'media')"></button>
 			<button type="button" class="bouton-image" :title="libelleMedia" :aria-label="libelleMedia" v-else-if="item.type === 'lien-image'" @click="parent.afficherVisionneuse(item)"><img :src="item.media" loading="lazy" alt=""></button>
@@ -76,7 +79,11 @@ export default {
 	data () {
 		return {
 			menuOuvert: false,
-			infoOuverte: false
+			infoOuverte: false,
+			hauteurLimite: 0,
+			texteDebordant: false,
+			elementObserve: null,
+			observateurTexte: null
 		}
 	},
 	watch: {
@@ -89,6 +96,29 @@ export default {
 		'item.bloc' (bloc) {
 			this.menuOuvert = (this.parent.menuCapsule === bloc)
 			this.infoOuverte = (this.parent.infoCapsule === bloc)
+			this.$nextTick(this.mesurerTexte)
+		},
+		'item.texte' () {
+			this.$nextTick(this.mesurerTexte)
+		},
+		'pad.texteReduit' () {
+			this.$nextTick(this.mesurerTexte)
+		},
+		'pad.lignesTexteReduit' () {
+			this.$nextTick(this.mesurerTexte)
+		}
+	},
+	mounted () {
+		if (typeof ResizeObserver !== 'undefined') {
+			this.observateurTexte = new ResizeObserver(() => {
+				this.mesurerTexte()
+			})
+		}
+		this.$nextTick(this.mesurerTexte)
+	},
+	beforeUnmount () {
+		if (this.observateurTexte) {
+			this.observateurTexte.disconnect()
 		}
 	},
 	props: {
@@ -104,6 +134,13 @@ export default {
 		visionneuse: String
 	},
 	computed: {
+		texteDeplie () {
+			return this.action !== 'organiser' && this.parent.textesDeplies.includes(this.item.bloc)
+		},
+		styleTexteReduit () {
+			if (this.pad.texteReduit !== 'active' || !this.texteDebordant || this.texteDeplie || this.hauteurLimite === 0) return null
+			return { maxHeight: this.hauteurLimite + 'px' }
+		},
 		vignette () {
 			return this.parent.definirVignette(this.item)
 		},
@@ -168,6 +205,27 @@ export default {
 		},
 		libelleEvaluations () {
 			return this.parent.definirLibelleEvaluations(this.item.evaluations)
+		}
+	},
+	methods: {
+		mesurerTexte () {
+			const element = this.$refs.contenuTexte || null
+			if (this.observateurTexte && this.elementObserve !== element) {
+				if (this.elementObserve) this.observateurTexte.unobserve(this.elementObserve)
+				if (element) this.observateurTexte.observe(element)
+				this.elementObserve = element
+			}
+			if (!element || this.pad.texteReduit !== 'active') {
+				this.texteDebordant = false
+				this.hauteurLimite = 0
+				return
+			}
+			const style = window.getComputedStyle(element)
+			let hauteurLigne = parseFloat(style.lineHeight)
+			if (Number.isNaN(hauteurLigne)) hauteurLigne = parseFloat(style.fontSize) * 1.2
+			const lignes = Number(this.pad.lignesTexteReduit) || 8
+			this.hauteurLimite = Math.round(hauteurLigne * lignes)
+			this.texteDebordant = element.scrollHeight > this.hauteurLimite + hauteurLigne
 		}
 	}
 }

@@ -8,7 +8,8 @@ import {
 	nombreMaxAdmins,
 	verifierIdentifiantPad,
 	verifierIdentifiantUtilisateurExistant,
-	sauvegarderSession
+	sauvegarderSession,
+	verifierLignesTexteReduit
 } from './fonctions.js'
 
 // Paramètres du pad : titre, accès, administrateurs, apparence, fonctionnalités activées et vidage
@@ -55,6 +56,7 @@ export default function creerGestionnairesPad ({
 		accesEvaluations: ['tous', 'admin'],
 		verrouillage: ['active', 'desactive'],
 		epinglage: ['active', 'desactive'],
+		texteReduit: ['active', 'desactive'],
 		copieBloc: ['activee', 'desactivee']
 	}
 	const delaiAttenteOuvertureACL = 10000
@@ -318,42 +320,44 @@ export default function creerGestionnairesPad ({
 			}
 		})
 
-		socket.on('modifierordre', async (pad, ordre, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.ordre.includes(ordre)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'ordre', ordre)
-				io.to('pad-' + pad).emit('modifierordre', ordre, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
+		const parametresSimples = {
+			modifierordre: 'ordre',
+			modifierlargeur: 'largeur',
+			modifierfondrepete: 'fondRepete',
+			modifieractivite: 'registreActivite',
+			modifierconversation: 'conversation',
+			modifierlisteutilisateurs: 'listeUtilisateurs',
+			modifiereditionnom: 'editionNom',
+			modifierfichiers: 'fichiers',
+			modifierenregistrements: 'enregistrements',
+			modifierliens: 'liens',
+			modifierdocuments: 'documents',
+			modifiercommentaires: 'commentaires',
+			modifierevaluations: 'evaluations',
+			modifieretiquettes: 'etiquettes',
+			modifiermoderationcommentaires: 'commentairesModeration',
+			modifiercopiebloc: 'copieBloc'
+		}
 
-		socket.on('modifierlargeur', async (pad, largeur, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.largeur.includes(largeur)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'largeur', largeur)
-				io.to('pad-' + pad).emit('modifierlargeur', largeur, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
+		Object.entries(parametresSimples).forEach(([evenement, champ]) => {
+			socket.on(evenement, async (pad, valeur, identifiant) => {
+				if (etat.maintenance === true) return socket.emit('maintenance')
+				if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
+				try {
+					let donneesPad = await db.HGETALL('pads:' + pad)
+					donneesPad = donneesPad ? { ...donneesPad } : {}
+					const admin = await verifierAdmin(pad, donneesPad, req.session)
+					if (!admin) return socket.emit('nonautorise')
+					if (!valeursParametres[champ].includes(valeur)) return socket.emit('erreur')
+					await db.HSET('pads:' + pad, champ, valeur)
+					io.to('pad-' + pad).emit(evenement, valeur, identifiant)
+					req.session.cookie.expires = new Date(Date.now() + dureeSession)
+					await sauvegarderSession(req)
+				} catch (err) {
+					console.error(err.stack)
+					socket.emit('erreur')
+				}
+			})
 		})
 
 		socket.on('modifierfond', async (pad, fond, identifiant) => {
@@ -405,44 +409,6 @@ export default function creerGestionnairesPad ({
 			}
 		})
 
-		socket.on('modifierfondrepete', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.fondRepete.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'fondRepete', statut)
-				io.to('pad-' + pad).emit('modifierfondrepete', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifieractivite', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.registreActivite.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'registreActivite', statut)
-				io.to('pad-' + pad).emit('modifieractivite', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
 		socket.on('modifiertransfertpropriete', async (pad, statut, identifiant) => {
 			if (etat.maintenance === true) return socket.emit('maintenance')
 			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
@@ -460,196 +426,6 @@ export default function creerGestionnairesPad ({
 						.exec()
 				}
 				io.to('pad-' + pad).emit('modifiertransfertpropriete', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierconversation', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.conversation.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'conversation', statut)
-				io.to('pad-' + pad).emit('modifierconversation', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierlisteutilisateurs', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.listeUtilisateurs.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'listeUtilisateurs', statut)
-				io.to('pad-' + pad).emit('modifierlisteutilisateurs', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifiereditionnom', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.editionNom.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'editionNom', statut)
-				io.to('pad-' + pad).emit('modifiereditionnom', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierfichiers', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.fichiers.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'fichiers', statut)
-				io.to('pad-' + pad).emit('modifierfichiers', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierenregistrements', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.enregistrements.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'enregistrements', statut)
-				io.to('pad-' + pad).emit('modifierenregistrements', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierliens', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.liens.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'liens', statut)
-				io.to('pad-' + pad).emit('modifierliens', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierdocuments', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.documents.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'documents', statut)
-				io.to('pad-' + pad).emit('modifierdocuments', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifiercommentaires', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.commentaires.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'commentaires', statut)
-				io.to('pad-' + pad).emit('modifiercommentaires', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifierevaluations', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.evaluations.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'evaluations', statut)
-				io.to('pad-' + pad).emit('modifierevaluations', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
-		socket.on('modifieretiquettes', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.etiquettes.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'etiquettes', statut)
-				io.to('pad-' + pad).emit('modifieretiquettes', statut, identifiant)
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
 				await sauvegarderSession(req)
 			} catch (err) {
@@ -703,26 +479,6 @@ export default function creerGestionnairesPad ({
 			}
 		})
 
-		socket.on('modifiermoderationcommentaires', async (pad, statut, identifiant) => {
-			if (etat.maintenance === true) return socket.emit('maintenance')
-			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
-			if (!['activee', 'desactivee'].includes(statut)) return socket.emit('erreur')
-			try {
-				let donneesPad = await db.HGETALL('pads:' + pad)
-				donneesPad = donneesPad ? { ...donneesPad } : {}
-				const admin = await verifierAdmin(pad, donneesPad, req.session)
-				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.commentairesModeration.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'commentairesModeration', statut)
-				io.to('pad-' + pad).emit('modifiermoderationcommentaires', statut, identifiant)
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
-				await sauvegarderSession(req)
-			} catch (err) {
-				console.error(err.stack)
-				socket.emit('erreur')
-			}
-		})
-
 		socket.on('modifiervisibiliteevaluations', async (pad, visibilite, identifiant) => {
 			if (etat.maintenance === true) return socket.emit('maintenance')
 			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
@@ -768,7 +524,7 @@ export default function creerGestionnairesPad ({
 			}
 		})
 
-		socket.on('modifiercopiebloc', async (pad, statut, identifiant) => {
+		socket.on('modifiertextereduit', async (pad, statut, lignes, identifiant) => {
 			if (etat.maintenance === true) return socket.emit('maintenance')
 			if (!identifiant || req.session.identifiant !== identifiant) return socket.emit('deconnecte')
 			try {
@@ -776,9 +532,9 @@ export default function creerGestionnairesPad ({
 				donneesPad = donneesPad ? { ...donneesPad } : {}
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!admin) return socket.emit('nonautorise')
-				if (!valeursParametres.copieBloc.includes(statut)) return socket.emit('erreur')
-				await db.HSET('pads:' + pad, 'copieBloc', statut)
-				io.to('pad-' + pad).emit('modifiercopiebloc', statut, identifiant)
+				if (!valeursParametres.texteReduit.includes(statut) || !verifierLignesTexteReduit(lignes)) return socket.emit('erreur')
+				await db.HSET('pads:' + pad, ['texteReduit', statut, 'lignesTexteReduit', Number(lignes)])
+				io.to('pad-' + pad).emit('modifiertextereduit', statut, Number(lignes), identifiant)
 				req.session.cookie.expires = new Date(Date.now() + dureeSession)
 				await sauvegarderSession(req)
 			} catch (err) {

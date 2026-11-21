@@ -12,9 +12,9 @@ const locales = {
 }
 
 async function render (pageContext) {
-	let hote = import.meta.env.DOMAIN || 'https://digipad.app'
+	let hote = process.env.DOMAIN || 'https://digipad.app'
 	let titre = 'Digipad by La Digitale'
-	let langueParDefaut = import.meta.env.VITE_DEFAULT_LANGUAGE || 'fr'
+	let langueParDefaut = process.env.VITE_DEFAULT_LANGUAGE || 'fr'
 	if (!locales.hasOwnProperty(langueParDefaut)) {
 		langueParDefaut = 'fr'
 	}
@@ -41,8 +41,8 @@ async function render (pageContext) {
 	}
 	const locale = locales[langue]
 	let umami = ''
-	if (process.env.NODE_ENV === 'production' && import.meta.env.UMAMI_SCRIPT_URL && import.meta.env.UMAMI_SCRIPT_URL !== '' && import.meta.env.UMAMI_WEBSITE_ID && import.meta.env.UMAMI_WEBSITE_ID !== '') {
-		umami = dangerouslySkipEscape('<script defer src="' + import.meta.env.UMAMI_SCRIPT_URL + '" data-website-id="' + import.meta.env.UMAMI_WEBSITE_ID + '"></script>')
+	if (process.env.NODE_ENV === 'production' && process.env.UMAMI_SCRIPT_URL && process.env.UMAMI_SCRIPT_URL !== '' && process.env.UMAMI_WEBSITE_ID && process.env.UMAMI_WEBSITE_ID !== '') {
+		umami = dangerouslySkipEscape('<script defer src="' + process.env.UMAMI_SCRIPT_URL + '" data-website-id="' + process.env.UMAMI_WEBSITE_ID + '"></script>')
 	}
 	const documentHtml = escapeInject`<!DOCTYPE html>
 		<html lang="${langue}">

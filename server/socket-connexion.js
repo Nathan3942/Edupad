@@ -95,14 +95,17 @@ export default function creerGestionnairesConnexion ({
 			}
 		})
 
-		socket.on('sortie', (pad, identifiant) => {
+		socket.on('sortie', (pad) => {
+			if (!verifierIdentifiantPad(pad)) return
+			pad = String(pad)
+			const verificationConnexion = socket.rooms.has('pad-' + pad)
 			socket.leave('pad-' + pad)
 			socket.leave(definirSalonAdmin(pad))
 			if (req.session.identifiant) {
 				socket.leave(definirSalonUtilisateur(pad, req.session.identifiant))
 			}
 			viderCacheAdmins(pad)
-			socket.to('pad-' + pad).emit('deconnexion', identifiant)
+			if (verificationConnexion) socket.to('pad-' + pad).emit('deconnexion', socket.data.identifiant)
 		})
 
 		socket.on('disconnecting', () => {

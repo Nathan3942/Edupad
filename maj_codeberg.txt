@@ -1,0 +1,24 @@
+
+clean repo
+
+// recupere les commit codeberg
+git fetch upstream
+
+// nouveau commit
+git --online master..upstream/master
+
+// fichier touche
+git diff master upstream/master --stat
+
+// voir si il faut modifier le .env
+git diff master upstream/master -- README.md Dockerfile docker-compose.yml package.json
+
+// mettre master a jour
+git switch master
+git merge --ff-only upstream/master
+git push
+
+// integrer a la branche educlasse
+git switch educlasse
+git merge master
+

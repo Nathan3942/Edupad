@@ -177,8 +177,13 @@ async function demarrerServeur () {
 	// Ancien domaine Etherpad encore stocké dans les blocs créés avant le changement de domaine
 	const ancienDomaineEtherpad = 'https://env-7747481.jcloud-ver-jpe.ik-server.com'
 
-	const creationCompte = parseInt(process.env.VITE_CREATE_ACCOUNT) || 1
-	const creationPadSansCompte = parseInt(process.env.VITE_PAD_WITHOUT_ACCOUNT) || 1
+	// parseInt(...) || 1 transformait 0 en 1 : impossible de désactiver ces options côté serveur
+	const lireOptionEntier = (valeur, parDefaut) => {
+		const nombre = parseInt(valeur, 10)
+		return Number.isNaN(nombre) ? parDefaut : nombre
+	}
+	const creationCompte = lireOptionEntier(process.env.VITE_CREATE_ACCOUNT, 1)
+	const creationPadSansCompte = lireOptionEntier(process.env.VITE_PAD_WITHOUT_ACCOUNT, 1)
 
 
 	if (production && process.env.UPLOAD_HOST && !process.env.UPLOAD_TOKEN_SECRET) {

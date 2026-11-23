@@ -58,6 +58,7 @@ services:
     volumes:
       - digipad_fichiers:/app/static/fichiers
       - digipad_temp:/app/static/temp
+      - digipad_pads:/app/static/pads
     networks:
       - web
       - internal
@@ -92,4 +93,5 @@ volumes:
   traefik_letsencrypt:
   digipad_fichiers:
   digipad_temp:
+  digipad_pads:
   digipad_redis:

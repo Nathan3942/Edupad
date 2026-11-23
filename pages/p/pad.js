@@ -467,7 +467,8 @@ export default {
 			window.location.replace('/')
 		}
 
-		if (!this.fichiersAutorises || this.fichiersAutorises.trim() === '') {
+
+		if (typeof this.fichiersAutorises !== 'string' || !this.fichiersAutorises.split(',').some((extension) => /^\.?[a-z0-9]+$/i.test(extension.trim()))) {
 			this.fichiersAutorises = '.jpg,.jpeg,.png,.gif,.mp4,.m4v,.mp3,.m4a,.ogg,.wav,.pdf,.ppt,.pptx,.odp,.doc,.docx,.odt,.ods,.odg,.xls,.xlsx'
 		}
 		if (this.limite === null || this.limite === undefined || isNaN(this.limite)) {

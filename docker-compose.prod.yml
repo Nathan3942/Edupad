@@ -1,0 +1,16 @@
+# Surcouche de production pour educlasse.ch : Apache sert de reverse proxy, donc Traefik est désactivé.
+# Utilisation : docker compose -f docker-compose.yml -f docker-compose.prod.yml ...
+# Sur le serveur, mettre COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml dans .env
+# pour que "docker compose" sans -f charge ces deux fichiers (et jamais docker-compose.override.yml).
+
+name: digipad
+
+services:
+  traefik:
+    profiles:
+      - with-traefik
+
+  app:
+    image: digipad:latest
+    ports:
+      - "127.0.0.1:3000:3000"

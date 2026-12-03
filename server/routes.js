@@ -13,6 +13,7 @@ import enregistrerRoutesPads from './routes-pads.js'
 import enregistrerRoutesAdmin from './routes-admin.js'
 import enregistrerRoutesFichiers from './routes-fichiers.js'
 import enregistrerRoutesLadigitale from './routes-ladigitale.js'
+import enregistrerRoutesEduclasse from './routes-educlasse.js'
 
 const production = process.env.NODE_ENV === 'production'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -65,7 +66,8 @@ export default async function initialiserRoutes ({
 	limiteLienFichier,
 	limiteImportApi,
 	cheminLienFichier,
-	fonctions
+	fonctions,
+	educlasse_api_secret
 }) {
 	const { verifierEspaceDisque, verifierAccesLectureDonnees } = fonctions
 
@@ -360,6 +362,13 @@ export default async function initialiserRoutes ({
 		televerserTemp,
 		limiteImportApi,
 		fonctions
+	})
+
+	enregistrerRoutesEduclasse({
+		app,
+		db,
+		fonctions,
+		educlasse_api_secret
 	})
 
 	app.use((req, res) => {

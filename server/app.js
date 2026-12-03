@@ -23,6 +23,7 @@ import creerFonctions from './fonctions-db.js'
 import initialiserRoutes from './routes.js'
 import initialiserSocket from './socket.js'
 
+
 const production = process.env.NODE_ENV === 'production'
 let cluster = false
 if (production) {
@@ -190,6 +191,12 @@ async function demarrerServeur () {
 		throw new Error('UPLOAD_TOKEN_SECRET manquante dans les variables d\'environnement alors qu\'UPLOAD_HOST est configuré. Arrêt du serveur.')
 	}
 	const secretJetonTeleversement = process.env.UPLOAD_TOKEN_SECRET || 'cle-par-defaut-dev'
+
+	if (production && !process.env.EDUCLASSE_API_SECRET)
+	{
+		throw new Error('EDUCLASSE_API_SECRET manquante dans les variables d\'environnement. Arrêt du serveur.')
+	}
+	const educlasse_api_secret = process.env.EDUCLASSE_API_SECRET || ''
 
 	const secretJetonFichier = createHmac('sha256', process.env.SESSION_KEY || 'cle-par-defaut-dev').update('jeton-fichier').digest()
 
@@ -545,7 +552,8 @@ async function demarrerServeur () {
 		limiteLienFichier,
 		limiteImportApi,
 		cheminLienFichier,
-		fonctions
+		fonctions,
+		educlasse_api_secret
 	})
 	if (cluster === true) {
 		if (typeof process.send !== 'function') {

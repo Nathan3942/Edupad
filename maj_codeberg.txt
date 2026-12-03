@@ -5,7 +5,7 @@ clean repo
 git fetch upstream
 
 // nouveau commit
-git --online master..upstream/master
+git --oneline master..upstream/master
 
 // fichier touche
 git diff master upstream/master --stat

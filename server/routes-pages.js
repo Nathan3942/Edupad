@@ -1,6 +1,7 @@
 import path from 'path'
 import fs from 'fs-extra'
 import axios from 'axios'
+import dayjs from 'dayjs'
 import genererXML from './generer-xml.js'
 import { renderPage } from 'vike/server'
 import { fileURLToPath } from 'url'
@@ -226,29 +227,71 @@ export default function enregistrerRoutesPages ({
 				const codeJournal = String(req.params.id).replace(/[^\w-]/g, '').substring(0, 40)
 				try {
 					const base = process.env.DIGIDRIVE_BASE
-					if (!base) throw new Error('DIGIDRIVE_BASE absente')
+					const secretEduclasse = process.env.EDUCLASSE_API_SECRET
+
+					if (!base || !secretEduclasse)
+					{
+						throw new Error('DIGIDRIVE_BASE ou EDUCLASSE_API_SECRET absente')
+					}
+
 					const pad = req.params.id
-					const { data } = await axios.post(base + 'inc/echanger_ticket.php', {
-						ticket: req.query.dgt,
-						outil: 'digipad',
-						contenu: pad
-					}, { timeout: 5000 })
-					if (data.statut === 'ticket_valide' && data.contenu === pad && data.identifiant) {
+					const corps = { ticket: req.query.dgt, outil: 'digipad', contenu: pad }
+					const options = { timeout: 5000, headers: { Authorization: 'Bearer ' + secretEduclasse } }
+
+					const { data } = await axios.post(base + 'inc/echanger_ticket.php', corps, options)
+
+					// Étape 4 : seul le propriétaire est accepté (participant / lecteur à l'étape 6)
+					const identifiantValide = typeof data?.identifiant === 'string' && /^edu-(ens|elv)-[0-9]{1,10}$/.test(data.identifiant)
+					const ticketAccepte = data?.statut === 'ticket_valide' && data.contenu === pad && identifiantValide && data.role === 'proprietaire'
+
+					if (!ticketAccepte)
+					{
+						console.warn('[ÉduPad] Ticket refusé pour le pad ' + codeJournal + ' : ' + JSON.stringify({ statut: data?.statut ?? null, role: data?.role ?? null }))
+					}
+					else
+					{
+						// Compte fantôme sans mot de passe : créé au premier passage, nom tenu à jour ensuite
+						const cleUtilisateur = 'utilisateurs:' + data.identifiant
+						let nom = String(data.nom ?? '').trim().slice(0, 100)
+
+						if (nom === '')
+						{
+							nom = 'Enseignant·e'
+						}
+
+						const existe = await db.EXISTS(cleUtilisateur)
+
+						if (existe === 0)
+						{
+							const date = dayjs().format()
+							await db.HSET(cleUtilisateur, ['id', data.identifiant, 'date', date, 'nom', nom, 'langue', langueParDefaut])
+						}
+						else
+						{
+							await db.HSET(cleUtilisateur, 'nom', nom)
+						}
+
 						const { acces, utilisateur } = await verifierAccesTicket(pad, data.identifiant)
-						if (acces !== 'pad_debloque') console.warn('[Digidrive] Ticket valide mais accès refusé au pad ' + codeJournal + ' : ' + acces)
-						if (acces === 'pad_debloque') {
+
+						if (acces !== 'pad_debloque')
+						{
+							console.warn('[ÉduPad] Ticket valide mais accès refusé au pad ' + codeJournal + ' : ' + acces)
+						}
+						else
+						{
 							req.session.identifiant = utilisateur.id
 							req.session.motdepasse = ''
 							req.session.nom = utilisateur.nom
 							req.session.statut = 'auteur'
 							req.session.langue = utilisateur.langue
-							if (!req.session.pads.includes(parseInt(pad, 10))) {
+
+							if (!req.session.pads.includes(parseInt(pad, 10)))
+							{
 								req.session.pads.push(parseInt(pad, 10))
 							}
+
 							req.session.cookie.expires = new Date(Date.now() + dureeSession)
 						}
-					} else {
-						console.warn('[Digidrive] Ticket refusé pour l\'accès au pad ' + codeJournal + ' : statut ' + JSON.stringify(data?.statut ?? null) + (data?.contenu && data.contenu !== pad ? ', contenu ' + JSON.stringify(data.contenu) : '') + (data?.statut === 'ticket_valide' && !data.identifiant ? ', identifiant absent' : ''))
 					}
 				} catch (err) {
 					console.error('[Digidrive] Échange du ticket impossible pour l\'accès au pad ' + codeJournal + ' : ' + decrireErreurRequete(err))

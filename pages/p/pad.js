@@ -168,6 +168,7 @@ export default {
 			statut: this.$pageContext.pageProps.statut,
 			langue: this.$pageContext.pageProps.langue,
 			pads: this.$pageContext.pageProps.pads,
+			roleEduclasse: this.$pageContext.pageProps.roleEduclasse ?? null,
 			pad: this.$pageContext.pageProps.pad,
 			blocs: this.$pageContext.pageProps.blocs,
 			activite: this.$pageContext.pageProps.activite,
@@ -448,7 +449,7 @@ export default {
 
 		this.ecouterSocket()
 
-		if (this.pad.acces === 'public' || (this.pad.acces === 'prive' && this.admin)) {
+		if (this.pad.acces === 'public' || (this.pad.acces === 'prive' && (this.admin || this.roleEduclasse !== null))) {
 			this.accesAutorise = true
 			this.$socket.emit('connexion', { pad: this.pad.id, identifiant: this.identifiant, nom: this.nom })
 		} else if (this.pad.acces === 'code' && !this.admin) {

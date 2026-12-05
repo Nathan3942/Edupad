@@ -360,6 +360,9 @@ export default function enregistrerRoutesPages ({
 				donneesPad = 'erreur'
 				console.error(err.stack)
 			}
+
+			const rolePad = lireRoleEduclasse(id, req.session)
+
 			const pageContextInit = {
 				urlOriginal: req.originalUrl,
 				params: req.query,
@@ -373,6 +376,7 @@ export default function enregistrerRoutesPages ({
 				langue: req.session.langue,
 				statut: req.session.statut,
 				pads: req.session.pads,
+				roleEduclasse: rolePad,
 				donneesPad: donneesPad
 			}
 			const pageContext = await renderPage(pageContextInit)

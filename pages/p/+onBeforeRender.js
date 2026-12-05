@@ -9,6 +9,13 @@ function onBeforeRender (pageContext) {
 	const statut = pageContext.statut
 	let pads = pageContext.pads
 	const donneesPad = pageContext.donneesPad
+	const roleEduclasse = pageContext.roleEduclasse ?? null
+	let accesEduclasse = false
+
+	if (roleEduclasse === 'participant' || roleEduclasse === 'lecteur')
+	{
+		accesEduclasse = true
+	}
 	if (donneesPad === 'pad_inexistant') {
 		throw render(404, 'pad_inexistant')
 	} else if (donneesPad === 'erreur') {
@@ -23,10 +30,10 @@ function onBeforeRender (pageContext) {
 		if ((statut === 'utilisateur' && ((donneesPad.pad.hasOwnProperty('identifiant') && donneesPad.pad.identifiant === identifiant) || (donneesPad.pad.hasOwnProperty('admins') && donneesPad.pad.admins.includes(identifiant)))) || (statut === 'auteur' && donneesPad.pad.hasOwnProperty('identifiant') && donneesPad.pad.identifiant === identifiant && donneesPad.pad.hasOwnProperty('id') && pads.includes(parseInt(donneesPad.pad.id, 10)))) {
 			admin = true
 		}
-		if (!admin && donneesPad.pad.acces === 'prive' && statut === 'utilisateur') {
+		if (!admin && !accesEduclasse && donneesPad.pad.acces === 'prive' && statut === 'utilisateur') {
 			redirection = '/u/' + identifiant
 			pageProps = { redirection }
-		} else if (!admin && donneesPad.pad.acces === 'prive' && statut !== 'utilisateur') {
+		} else if (!admin && !accesEduclasse && donneesPad.pad.acces === 'prive' && statut !== 'utilisateur') {
 			pageProps = { redirection }
 		} else {
 			const urlOriginal = pageContext.urlOriginal
@@ -44,7 +51,7 @@ function onBeforeRender (pageContext) {
 			if (!admin) {
 				pads = []
 			}
-			pageProps = { urlOriginal, params, hote, hoteTeleversement, userAgent, langues, identifiant, nom, langue, statut, pads, pad, blocs, activite, titre }
+			pageProps = { urlOriginal, params, hote, hoteTeleversement, userAgent, langues, identifiant, nom, langue, statut, pads, pad, blocs, activite, titre, roleEduclasse }
 		}
 	}
 	return {

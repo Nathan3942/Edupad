@@ -44,6 +44,7 @@ services:
         - VITE_DOCX_VIEWER=${VITE_DOCX_VIEWER}
         - VITE_DOCX_VIEWER_ALT=${VITE_DOCX_VIEWER_ALT}
         - VITE_LEGAL_TERMS_LINK=${VITE_LEGAL_TERMS_LINK}
+        - VITE_EDUCLASSE_LINK=${VITE_EDUCLASSE_LINK}
     restart: unless-stopped
     env_file: .env
     environment:

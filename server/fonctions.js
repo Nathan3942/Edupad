@@ -460,10 +460,47 @@ function supprimerDoublons (pads) {
 	)
 }
 
+// Rôle ÉduPad de la session pour ce pad : 'participant', 'lecteur' ou null
+function lireRoleEduclasse (pad, session)
+{
+	const roles = session?.rolesEduclasse
+
+	if (!roles || typeof roles !== 'object')
+	{
+		return null
+	}
+
+	const cle = String(parseInt(pad, 10))
+	const role = roles[cle]
+
+	if (role !== 'participant' && role !== 'lecteur')
+	{
+		return null
+	}
+
+	return role
+}
+
+function verifierEcriture (pad, admin, session)
+{
+	if (admin)
+	{
+		return true
+	}
+
+	return lireRoleEduclasse(pad, session) !== 'lecteur'
+}
+
 function definirAccesLecture (pad, donneesPad, admin, session) {
 	const accesCode = donneesPad.hasOwnProperty('code') && donneesPad.acces === 'code'
 	const accesPrive = donneesPad.acces === 'prive'
 	if (admin || (!accesCode && !accesPrive)) return true
+
+	if (lireRoleEduclasse(pad, session) !== null)
+	{
+		return true
+	}
+
 	if (!accesCode || !session || !session.hasOwnProperty('acces')) return false
 	return session.acces.some((e) => e.hasOwnProperty('pad') && parseInt(e.pad, 10) === parseInt(pad, 10) && e.code === donneesPad.code)
 }
@@ -988,5 +1025,7 @@ export {
 	verifierFichierAudio,
 	definirExtensionsAutorisees,
 	verifierExtensionAutorisee,
-	formaterDate
+	formaterDate,
+	lireRoleEduclasse,
+	verifierEcriture
 }

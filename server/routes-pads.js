@@ -34,7 +34,8 @@ import {
 	normaliserAffichageColonnes,
 	normaliserTitresColonnes,
 	comparerHash,
-	verifierMotDePasseAdmin
+	verifierMotDePasseAdmin,
+	lireRoleEduclasse
 } from './fonctions.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -95,8 +96,15 @@ export default function enregistrerRoutesPads ({
 			}
 			let donneesPadBrut = await db.HGETALL('pads:' + id)
 			donneesPadBrut = donneesPadBrut ? { ...donneesPadBrut } : {}
-			if (donneesPadBrut.acces === 'prive' && !await verifierAdmin(id, donneesPadBrut, req.session)) return res.status(403).send('non_autorise')
-			const donneesPad = await recupererDonneesPad(id, token, identifiant, statut, pads, donneesPadBrut)
+						const roleEduclasse = lireRoleEduclasse(id, req.session)
+
+			// Pad privé : réservé aux admins et aux rôles ÉduPad
+			if (donneesPadBrut.acces === 'prive' && roleEduclasse === null && !await verifierAdmin(id, donneesPadBrut, req.session))
+			{
+				return res.status(403).send('non_autorise')
+			}
+
+			const donneesPad = await recupererDonneesPad(id, token, identifiant, statut, pads, donneesPadBrut, roleEduclasse)
 			if (typeof donneesPad === 'object' && donneesPad && donneesPad.hasOwnProperty('pad') && donneesPad.hasOwnProperty('blocs') && donneesPad.hasOwnProperty('activite')) {
 				res.status(200).json(donneesPad)
 			} else {

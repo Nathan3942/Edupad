@@ -14,7 +14,8 @@ import {
 	supprimerSession,
 	executerTransactions,
 	comparerHash,
-	decrireErreurRequete
+	decrireErreurRequete,
+	lireRoleEduclasse
 } from './fonctions.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -240,13 +241,22 @@ export default function enregistrerRoutesPages ({
 
 					const { data } = await axios.post(base + 'inc/echanger_ticket.php', corps, options)
 
-					// Étape 4 : seul le propriétaire est accepté (participant / lecteur à l'étape 6)
+					// Rôles ÉduPad acceptés : le rôle est calculé par Educlasse et lu dans la ligne du ticket
+					const rolesAcceptes = ['proprietaire', 'participant', 'lecteur']
 					const identifiantValide = typeof data?.identifiant === 'string' && /^edu-(ens|elv)-[0-9]{1,10}$/.test(data.identifiant)
-					const ticketAccepte = data?.statut === 'ticket_valide' && data.contenu === pad && identifiantValide && data.role === 'proprietaire'
+					const roleValide = typeof data?.role === 'string' && rolesAcceptes.includes(data.role)
+					const ticketAccepte = data?.statut === 'ticket_valide' && data.contenu === pad && identifiantValide && roleValide
 
 					if (!ticketAccepte)
 					{
-						console.warn('[ÉduPad] Ticket refusé pour le pad ' + codeJournal + ' : ' + JSON.stringify({ statut: data?.statut ?? null, role: data?.role ?? null }))
+						let apercu = { statut: data?.statut ?? null, role: data?.role ?? null }
+
+						if (typeof data === 'string')
+						{
+							apercu = data.slice(0, 300)
+						}
+
+						console.warn('[ÉduPad] Ticket refusé pour le pad ' + codeJournal + ' : ' + JSON.stringify(apercu))
 					}
 					else
 					{
@@ -257,6 +267,11 @@ export default function enregistrerRoutesPages ({
 						if (nom === '')
 						{
 							nom = 'Enseignant·e'
+
+							if (data.identifiant.startsWith('edu-elv-'))
+							{
+								nom = 'Élève'
+							}
 						}
 
 						const existe = await db.EXISTS(cleUtilisateur)
@@ -271,7 +286,7 @@ export default function enregistrerRoutesPages ({
 							await db.HSET(cleUtilisateur, 'nom', nom)
 						}
 
-						const { acces, utilisateur } = await verifierAccesTicket(pad, data.identifiant)
+						const { acces, utilisateur } = await verifierAccesTicket(pad, data.identifiant, data.role)
 
 						if (acces !== 'pad_debloque')
 						{
@@ -279,15 +294,43 @@ export default function enregistrerRoutesPages ({
 						}
 						else
 						{
+							// Autre personne dans le même navigateur (ordinateur partagé) : on repart sans aucun droit
+							if (req.session.identifiant !== utilisateur.id)
+							{
+								req.session.pads = []
+								req.session.acces = []
+								req.session.rolesEduclasse = {}
+							}
+
+							if (!req.session.rolesEduclasse || typeof req.session.rolesEduclasse !== 'object')
+							{
+								req.session.rolesEduclasse = {}
+							}
+
 							req.session.identifiant = utilisateur.id
 							req.session.motdepasse = ''
 							req.session.nom = utilisateur.nom
 							req.session.statut = 'auteur'
 							req.session.langue = utilisateur.langue
 
-							if (!req.session.pads.includes(parseInt(pad, 10)))
+							const padNumero = parseInt(pad, 10)
+							const cleRole = String(padNumero)
+
+							if (data.role === 'proprietaire')
 							{
-								req.session.pads.push(parseInt(pad, 10))
+								// Le propriétaire est administrateur : pas de rôle ÉduPad en plus
+								delete req.session.rolesEduclasse[cleRole]
+
+								if (!req.session.pads.includes(padNumero))
+								{
+									req.session.pads.push(padNumero)
+								}
+							}
+							else
+							{
+								// Participant / lecteur : jamais dans session.pads (sinon administrateur)
+								req.session.rolesEduclasse[cleRole] = data.role
+								req.session.pads = req.session.pads.filter((p) => p !== padNumero)
 							}
 
 							req.session.cookie.expires = new Date(Date.now() + dureeSession)
@@ -310,7 +353,8 @@ export default function enregistrerRoutesPages ({
 					donneesPad = 'pad_inexistant'
 				}
 				if (donneesPad !== 'pad_inexistant') {
-					donneesPad = await recupererDonneesPad(id, token, req.session.identifiant, req.session.statut, req.session.pads)
+					const roleEduclasse = lireRoleEduclasse(id, req.session)
+					donneesPad = await recupererDonneesPad(id, token, req.session.identifiant, req.session.statut, req.session.pads, null, roleEduclasse)
 				}
 			} catch (err) {
 				donneesPad = 'erreur'
@@ -365,7 +409,8 @@ export default function enregistrerRoutesPages ({
 			if (padExiste !== 1) return res.redirect(302, '/')
 			let donneesPad = await db.HGETALL('pads:' + id)
 			donneesPad = donneesPad ? { ...donneesPad } : {}
-			const donneesBlocs = await recupererDonneesBlocs(id, token, identifiant, statut, pads)
+			const roleEduclasse = lireRoleEduclasse(id, req.session)
+			const donneesBlocs = await recupererDonneesBlocs(id, token, identifiant, statut, pads, roleEduclasse)
 			if (typeof donneesBlocs !== 'object' || !donneesBlocs) return res.redirect(302, '/')
 			if (!donneesBlocs.accesLecture) return res.redirect(302, '/p/' + id + '/' + token)
 			const titre = donneesPad.titre

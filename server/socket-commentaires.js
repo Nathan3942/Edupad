@@ -9,7 +9,8 @@ import {
 	definirSalonAdmin,
 	sauvegarderSession,
 	assainirHTML,
-	analyserJSON
+	analyserJSON,
+	verifierEcriture
 } from './fonctions.js'
 
 // Commentaires et évaluations des blocs + modération
@@ -40,6 +41,7 @@ export default function creerGestionnairesCommentaires ({
 				if (donneesPad.commentaires !== 'actives') return socket.emit('nonautorise')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session)) return socket.emit('nonautorise')
 				if ((donneesPad.accesCommentaires === 'admin' || donneesPad.visibiliteCommentaires === 'admin') && !admin) return socket.emit('nonautorise')
 				let donneesBloc = await db.HGETALL('pad-' + pad + ':' + bloc)
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}

@@ -17,7 +17,8 @@ import {
 	assainirIframe,
 	assainirTexteAlternatif,
 	assainirEtiquettes,
-	analyserJSON
+	analyserJSON,
+	verifierEcriture
 } from './fonctions.js'
 
 // Cycle de vie des blocs : ajout, modification, duplication, copie, validation, déplacement et suppression
@@ -68,6 +69,7 @@ export default function creerGestionnairesBlocs ({
 				if (!padValide) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session)) return socket.emit('nonautorise')
 				const autorisation = (donneesPad.id === pad && donneesPad.token === token && (donneesPad.contributions !== 'fermees' || admin))
 				if (!autorisation) return socket.emit('nonautorise')
 				colonne = validerIndexColonne(colonne, analyserJSON(donneesPad.colonnes, []).length)

@@ -334,7 +334,7 @@ export default function creerFonctions ({
 		return { padsCrees, padsAdmins }
 	}
 
-	async function recupererDonneesPad (id, token, identifiant, statut, pads, donneesPad = null) {
+	async function recupererDonneesPad (id, token, identifiant, statut, pads, donneesPad = null, roleEduclasse = null) {
 		const nomsUtilisateurs = new Map()
 		const commentairesMasquesParBloc = new Map()
 		let pad = donneesPad || await db.HGETALL('pads:' + id)
@@ -355,7 +355,7 @@ export default function creerFonctions ({
 		const admin = (statut === 'utilisateur' && administrateurs.includes(identifiant)) || (statut === 'auteur' && pads && pads.includes(parseInt(id, 10)))
 		const accesCode = pad.hasOwnProperty('code') && pad.acces === 'code'
 		const accesPrive = pad.acces === 'prive'
-		const accesLecture = admin || (!accesCode && !accesPrive)
+		const accesLecture = admin || (!accesCode && !accesPrive) || roleEduclasse !== null
 		// Valeurs par défaut et compatibilité
 		if (!pad.hasOwnProperty('digidrive')) pad.digidrive = 0
 		if (!pad.hasOwnProperty('fondRepete')) pad.fondRepete = 'desactive'
@@ -378,7 +378,7 @@ export default function creerFonctions ({
 		const filtreColonneMasquee = creerFiltreColonneMasquee(pad, pad.affichageColonnes)
 		if (!admin) {
 			if (pad.hasOwnProperty('code')) pad.code = ''
-			if (accesCode || accesPrive) {
+			if (!accesLecture) {
 				pad.colonnes = []
 				pad.affichageColonnes = []
 			}
@@ -724,7 +724,7 @@ export default function creerFonctions ({
 		io.to(salonPad).except(exclusions).emit(evenement, { ...donneesReduites, ...commentaires })
 	}
 
-	async function recupererDonneesBlocs (id, token, identifiant, statut, pads) {
+	async function recupererDonneesBlocs (id, token, identifiant, statut, pads, roleEduclasse = null) {
 		let pad = await db.HGETALL('pads:' + id)
 		pad = pad ? { ...pad } : {}
 		if (!pad.id || pad.id !== id || !pad.token || pad.token !== token) return 'erreur'
@@ -733,7 +733,7 @@ export default function creerFonctions ({
 		const admin = (statut === 'utilisateur' && administrateurs.includes(identifiant)) || (statut === 'auteur' && pads && pads.includes(parseInt(id, 10)))
 		const accesCode = pad.hasOwnProperty('code') && pad.acces === 'code'
 		const accesPrive = pad.acces === 'prive'
-		const accesLecture = admin || (!accesCode && !accesPrive)
+		const accesLecture = admin || (!accesCode && !accesPrive) || roleEduclasse !== null
 		const affichageColonnes = normaliserAffichageColonnes(pad.colonnes, pad.affichageColonnes)
 		const filtreColonneMasquee = creerFiltreColonneMasquee(pad, affichageColonnes)
 		const nombreColonnes = analyserJSON(pad.colonnes, []).length
@@ -775,13 +775,20 @@ export default function creerFonctions ({
 	}
 
 	// Accès par ticket Digidrive
-	async function verifierAccesTicket (pad, identifiant) {
+	async function verifierAccesTicket (pad, identifiant, role = 'proprietaire') {
 		const reponseErreur = { acces: 'erreur', utilisateur: {} }
 		let donneesPad = await db.HGETALL('pads:' + pad)
 		donneesPad = donneesPad ? { ...donneesPad } : {}
 		if (!donneesPad.identifiant) return reponseErreur
-		if (identifiant !== donneesPad.identifiant) return reponseErreur
+
+		// Seul le propriétaire doit être le créateur du pad : les droits des participants et lecteurs ont été vérifiés par Educlasse
+		if (role === 'proprietaire' && identifiant !== donneesPad.identifiant)
+		{
+			return reponseErreur
+		}
+
 		let donneesUtilisateur = await db.HGETALL('utilisateurs:' + identifiant)
+		// … la suite ne change pas
 		donneesUtilisateur = donneesUtilisateur ? { ...donneesUtilisateur } : {}
 		if (!donneesUtilisateur.hasOwnProperty('id') || !donneesUtilisateur.hasOwnProperty('nom') || !donneesUtilisateur.hasOwnProperty('langue')) return reponseErreur
 		const digidrive = parseInt(donneesPad.digidrive, 10) || 0

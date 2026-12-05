@@ -162,6 +162,10 @@ export default function creerGestionnairesCommentaires ({
 				if (!donneesBloc.hasOwnProperty('bloc')) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				if (donneesPad.visibiliteCommentaires === 'admin' && !admin) return socket.emit('nonautorise')
 				if (commentairesJSON.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				texte = assainirHTML(texte)
@@ -201,6 +205,10 @@ export default function creerGestionnairesCommentaires ({
 				if (Object.keys(donneesBloc).length === 0) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				if (donneesPad.visibiliteCommentaires === 'admin' && !admin) return socket.emit('nonautorise')
 				if (commentaireJSON.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				const date = dayjs().format()
@@ -269,6 +277,10 @@ export default function creerGestionnairesCommentaires ({
 				if (donneesPad.evaluations !== 'activees') return socket.emit('nonautorise')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				if ((donneesPad.accesEvaluations === 'admin' || donneesPad.visibiliteEvaluations === 'admin') && !admin) return socket.emit('nonautorise')
 				let donneesBloc = await db.HGETALL('pad-' + pad + ':' + bloc)
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
@@ -321,6 +333,10 @@ export default function creerGestionnairesCommentaires ({
 				if (Object.keys(donneesBloc).length === 0) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				if (donneesPad.visibiliteEvaluations === 'admin' && !admin) return socket.emit('nonautorise')
 				if (evaluationJSON.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				const date = dayjs().format()
@@ -363,6 +379,10 @@ export default function creerGestionnairesCommentaires ({
 				if (Object.keys(donneesBloc).length === 0) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				if (donneesPad.visibiliteEvaluations === 'admin' && !admin) return socket.emit('nonautorise')
 				if (evaluationJSON.identifiant !== identifiant && !admin) return socket.emit('nonautorise')
 				const date = dayjs().format()

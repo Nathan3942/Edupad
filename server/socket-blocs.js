@@ -174,6 +174,10 @@ export default function creerGestionnairesBlocs ({
 				if (Object.keys(donneesBloc).length === 0) return socket.emit('erreur')
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				const autorisation = (donneesBloc.identifiant === identifiant || admin || (donneesPad.contributions === 'modifiables' && verifierCapsuleLisible(donneesPad, donneesBloc, false, identifiant)))
 				if (!autorisation) return socket.emit('nonautorise')
 				let visibilite = donneesBloc.visibilite || 'visible'
@@ -527,6 +531,10 @@ export default function creerGestionnairesBlocs ({
 				donneesBloc = donneesBloc ? { ...donneesBloc } : {}
 				const admin = await verifierAdmin(pad, donneesPad, req.session)
 				if (!definirAccesLecture(pad, donneesPad, admin, req.session)) return socket.emit('nonautorise')
+				if (!verifierEcriture(pad, admin, req.session))
+				{
+					return socket.emit('nonautorise')
+				}
 				const autorisation = (donneesBloc.identifiant === identifiant || admin === true)
 				if (!autorisation) return socket.emit('nonautorise')
 				if (!donneesBloc.hasOwnProperty('bloc') || donneesBloc.bloc !== bloc) return socket.emit('erreur')

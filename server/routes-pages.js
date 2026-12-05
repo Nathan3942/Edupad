@@ -203,20 +203,28 @@ export default function enregistrerRoutesPages ({
 		}
 	})
 
+	// Session d'invité vierge, comme Digipad la crée à la première visite (+ aucun rôle ÉduPad)
+	function ouvrirSessionInvite (req)
+	{
+		const identifiant = 'u' + Math.random().toString(16).slice(3)
+
+		req.session.identifiant = identifiant
+		req.session.motdepasse = ''
+		req.session.nom = identifiant.slice(0, 8).toUpperCase()
+		req.session.email = ''
+		req.session.langue = langueParDefaut
+		req.session.statut = 'invite'
+		req.session.acces = []
+		req.session.pads = []
+		req.session.rolesEduclasse = {}
+		req.session.cookie.expires = new Date(Date.now() + dureeSession)
+	}
+
 	app.get('/p/:id/:token', async (req, res, next) => {
 		if (etat.maintenance === true) return res.redirect(302, '/maintenance')
 		try {
 			if (req.session.identifiant === '' || req.session.identifiant === undefined) {
-				const identifiant = 'u' + Math.random().toString(16).slice(3)
-				req.session.identifiant = identifiant
-				req.session.motdepasse = ''
-				req.session.nom = identifiant.slice(0, 8).toUpperCase()
-				req.session.email = ''
-				req.session.langue = langueParDefaut
-				req.session.statut = 'invite'
-				req.session.acces = []
-				req.session.pads = []
-				req.session.cookie.expires = new Date(Date.now() + dureeSession)
+				ouvrirSessionInvite(req)
 			}
 			if (!req.session.hasOwnProperty('acces')) {
 				req.session.acces = []
@@ -245,7 +253,9 @@ export default function enregistrerRoutesPages ({
 					const rolesAcceptes = ['proprietaire', 'participant', 'lecteur']
 					const identifiantValide = typeof data?.identifiant === 'string' && /^edu-(ens|elv)-[0-9]{1,10}$/.test(data.identifiant)
 					const roleValide = typeof data?.role === 'string' && rolesAcceptes.includes(data.role)
-					const ticketAccepte = data?.statut === 'ticket_valide' && data.contenu === pad && identifiantValide && roleValide
+										// Visiteur sans compte (code.php) : identifiant vide, toujours lecteur
+					const visiteur = data?.identifiant === '' && data?.role === 'lecteur'
+					const ticketAccepte = data?.statut === 'ticket_valide' && data.contenu === pad && roleValide && (identifiantValide || visiteur)
 
 					if (!ticketAccepte)
 					{
@@ -257,6 +267,29 @@ export default function enregistrerRoutesPages ({
 						}
 
 						console.warn('[ÉduPad] Ticket refusé pour le pad ' + codeJournal + ' : ' + JSON.stringify(apercu))
+					}
+					else if (visiteur)
+					{
+						// Navigateur qui portait une session edu-… (ordinateur partagé) : le visiteur repart sans aucun droit
+						if (req.session.statut !== 'invite')
+						{
+							ouvrirSessionInvite(req)
+						}
+
+						if (!req.session.rolesEduclasse || typeof req.session.rolesEduclasse !== 'object')
+						{
+							req.session.rolesEduclasse = {}
+						}
+
+						const padNumero = parseInt(pad, 10)
+						const cleRole = String(padNumero)
+
+						// 'lecteur' en dur : on ne fait pas confiance à data.role pour un visiteur
+						req.session.rolesEduclasse[cleRole] = 'lecteur'
+						req.session.pads = req.session.pads.filter((p) => p !== padNumero)
+						req.session.cookie.expires = new Date(Date.now() + dureeSession)
+
+						console.log('[ÉduPad] Visiteur lecteur sur le pad ' + codeJournal)
 					}
 					else
 					{

@@ -231,7 +231,8 @@ export default {
 			creationCompte: 1,
 			creationPadSansCompte: 0,
 			version: app_version,
-			mentionsLegales: import.meta.env.VITE_LEGAL_TERMS_LINK || ''
+			mentionsLegales: import.meta.env.VITE_LEGAL_TERMS_LINK || '',
+			lienEduclasse: import.meta.env.VITE_EDUCLASSE_LINK || ''
 		}
 	},
 	computed: {

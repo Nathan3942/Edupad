@@ -32,15 +32,9 @@
 					</h1>
 					<div>
 						<p v-html="$t('slogan')" />
-						<ul id="actions">
-							<li>
-								<button type="button" class="bouton" :disabled="disabled" @click="afficherModaleConnexion">{{ $t('seConnecter') }}</button>
-							</li>
-							<li v-if="creationCompte === 1">
-								<button type="button" class="bouton" :disabled="disabled" @click="afficherModaleInscription">{{ $t('sInscrire') }}</button>
-							</li>
-							<li class="creer-pad" v-if="creationPadSansCompte === 1">
-								<button type="button" class="bouton" :disabled="disabled" @click="afficherModaleCreer">{{ $t('creerPad') }}</button>
+						<ul id="action">
+							<li v-if="lienEduclasse !== ''">
+								<a class="bouton" :href="lienEduclasse">Ouvrir l'activite Edupad</a>
 							</li>
 						</ul>
 					</div>

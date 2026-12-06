@@ -32,7 +32,7 @@
 					</h1>
 					<div>
 						<p v-html="$t('slogan')" />
-						<ul id="action">
+						<ul id="actions">
 							<li v-if="lienEduclasse !== ''">
 								<a class="bouton" :href="lienEduclasse">Ouvrir l'activite Edupad</a>
 							</li>

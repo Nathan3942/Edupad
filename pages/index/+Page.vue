@@ -690,9 +690,7 @@ export default {
 }
 
 #actions a.bouton {
-	width: auto;
 	color: #001d1d;
-	text-decoration: none;
 }
 
 #credits {
